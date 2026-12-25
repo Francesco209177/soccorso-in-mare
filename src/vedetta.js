@@ -43,7 +43,7 @@ function guida(dt,vic){const P=chi();if(!P)return;P.g.visible=vic;if(!vic)return
  L(pt(tG,.30-dR));tg(tX,.30-dR);if(tX.y<0)tX.negate();presa(P,'vS','S',tG,tX,.0155,tP.set(.8,-1,-.2),dt);L(pt(tG,Math.PI-.30-dR));tg(tX,Math.PI-.30-dR);if(tX.y<0)tX.negate();presa(P,'vD','D',tG,tX,.0155,tP.set(-.8,-1,-.2),dt);P.faccia?.(dt);P.fine()}
 /* ── ogni fotogramma ── */
 function passo(dt){if(!s.pronta||!s.g.visible)return;const k=q=>1-Math.exp(-dt*q),mio=MZ.t==='ved',d=camera.position.distanceTo(boat.position);if(s.tim)s.tim.b[s.tim.i('testa')].scale.setScalar(1);
- const l=d>46?1:0;if(l!==s.lod){s.lod=l;MEZ.lod(s.pz,l)}s.in_.visible=d<70;
+ const l=d>46?1:0;if(l!==s.lod){s.lod=l;MEZ.lod(s.pz,l)}const lon=d>1100;if(lon!==s.lon){s.lon=lon;for(const q of s.pz)q.visible=!lon}s.in_.visible=d<70;if(lon)return;
  s.vr+=(B.rud*2.1+.03*Math.sin(time*2.3)*cur-s.vr)*k(10);s.vol.quaternion.copy(s.voq).multiply(q1.setFromAxisAngle(AVANTI,-s.vr));s.man.forEach((m,i)=>{m.rotation.x+=(clamp(S.thr*.75-.15,-.7,.7)-m.rotation.x)*k(9)});const gi=SNB.stato.acc?1:0;s.el+=S.thr*dt*48;s.eS.rotation.z=s.el;s.eD.rotation.z=-s.el;s.rad.rotation.y+=dt*(gi||mio?2.6:0);
  const pi=SKU.rain.value>.04||B.hit>.3||s.spr>0?1:0;s.spr=Math.max(0,(s.spr||0)-dt+(B.hit>.3?2:0));s.tf=(s.tf||0)+(pi||Math.cos((s.tf||0))<.995?dt*(3.4+3*cur):0);s.tg.forEach(t=>{t.rotation.set(0,0,0);t.rotateOnAxis(a1.set(0,.62,.78),.62*(1-Math.cos(s.tf))-.62)});
  uBagn.value+=(clamp(Math.max(SKU.rain.value,.28+.55*cur+.5*(B.hit||0)),0,1)-uBagn.value)*k(B.hit>.3?4:.25);if(nave.visible===false)G.scafoBagna?.(dt,.62);
@@ -54,6 +54,12 @@ function passo(dt){if(!s.pronta||!s.g.visible)return;const k=q=>1-Math.exp(-dt*q
  if(spots[1].parent===boat){const v=s.varco||0,l=spots[1],e=k(3);s.lv=(s.lv||0)+((v?1:0)-(s.lv||0))*e;const g=v||s.lg||1;s.lg=g;l.position.set(g*1.9*s.lv,lerp(5.9,6.0,s.lv),lerp(-3.0,-2.3,s.lv));l.target.position.set(g*3.95*s.lv,lerp(.6,-.2,s.lv),lerp(-6.4,-1.8,s.lv));l.userData.i=lerp(60,105,s.lv);l.angle=lerp(.80,.78,s.lv);LGT.lk.value[1].set(lerp(.62,.68,s.lv),lerp(.97,.98,s.lv));l.userData.lk=[lerp(.62,.68,s.lv),lerp(.97,.98,s.lv)]}
  if(mio)MEZ.cabina(boat,[0,2.08,-.38],[1.70,1.10,2.72])}
 G.ogni.push(passo);
+/* capovolta: un'onda anomala al traverso la mette a testa in giu'; tuga stagna e peso in basso la riportano su da sola in sei secondi. d lato verso cui rotola */
+function capovolgi(d=1){if(B.capo||MZ.t!=='ved')return;B.capo=1;s.cp={t:0,d,f:0};B.w.set(0,0,0);G.shake=1;wet=1.2;thrS(0);SNB.stato.acc=0;SU.allarme();SU.urto(2);say('Capovolti: tenetevi, si raddrizza da sola','male',4.5);vib([200,60,300])}
+const giro_=t=>{const a=sstep(0,1.5,t)*.44,b=sstep(1.3,3.2,t)*.12,c=sstep(3.0,5.6,t)*.44;return(a+b+c)*Math.PI*2};
+G.ogni.push(dt=>{const c=s.cp;if(!c||dt<=0)return;c.t+=dt;const f=giro_(c.t);B.q.multiply(q1.setFromAxisAngle(AVANTI,(f-c.f)*c.d)).normalize();c.f=f;B.w.multiplyScalar(Math.exp(-dt*3));B.v.multiplyScalar(Math.exp(-dt*.6));thrS(0);S.rud=0;wet=Math.min(1.2,wet+dt);G.shake=Math.max(G.shake,.5*(1-sstep(3,6,c.t)));
+ if(c.t<5)for(let i=Math.floor(dt*420);i>0;i--){const z=rnd(7,-8);a1.set(rnd(3.2,-3.2),0,z).applyQuaternion(B.q).add(B.p);a1.y=waterAt(9)+.2;emit(a1.x,a1.y,a1.z,rnd(5,-5),rnd(8,2),rnd(5,-5),rnd(1.5,.6),Math.random()<.7)}
+ if(c.t>5.9){s.cp=null;B.capo=0;SNB.avviamento();say('Raddrizzata. Motori di nuovo in moto','bene',3.5);radioDi('Tutti legati, tutti interi. Andiamo avanti.','Comandante')}});
 /* i fari: il cercatore segue lo sguardo. mira punto del mondo */
 function punta(p,dt){const l=spots[0];a1.copy(p);boat.worldToLocal(a1);const g=a1.x>=0?0:1;s.lato=g;const o=J.far[g];l.position.set(o[0],o[1]+.16,o[2]+.1);a2.copy(a1).sub(l.position);a2.y=Math.min(a2.y,.5);s.mira??=a2.clone();const e=1-Math.exp(-dt*4);s.mira.lerp(a2,e);l.userData.i+=(clamp(12*a2.lengthSq(),500,16000)*clamp(.165/nkS,.2,1)-l.userData.i)*(1-Math.exp(-dt*3));l.target.position.copy(l.position).add(s.mira);const h=Math.atan2(s.mira.x,s.mira.z),v=-Math.atan2(s.mira.y,Math.hypot(s.mira.x,s.mira.z));s.farG.forEach((q,i)=>{q.rotation.order='YXZ';q.rotation.y=h;q.rotation.x=v});s.occ.forEach((q,i)=>{q.position.copy(s.farG[i].position).addScaledVector(a3.copy(s.mira).normalize(),.16);a4.copy(camera.position);boat.worldToLocal(a4).sub(q.position).normalize();const c=Math.max(0,a4.dot(a3));q.material.opacity=lightK*(i===g?1:0)*Math.min(1,.12+c*c*.9)*Math.min(1,nkS*8);q.scale.setScalar(.7+5*c*c*c)})}
 /* ── riprese a bordo: 1 dal posto di guida, 2 dal varco di recupero ── */
@@ -69,5 +75,5 @@ function schizzi(dt){if(!s.pronta||!s.g.visible)return;const f=a4.set(0,0,1).app
  const th=Math.abs(S.thr);for(let i=Math.floor(dt*(8+60*th)*(.4+sstep(2,9,sp))*kq+Math.random());i>0;i--){const p=W_(a1,rnd(1.5,-1.5),0,-8.7);p.y=waterAt(1)+.04;emit(p.x,p.y,p.z,rnd(1,-1)-fx*th*1.6,rnd(2.2,.4)*(.4+th),rnd(1,-1)-fz*th*1.6,rnd(.9,.4),Math.random()<.55)}
  if(SNB.stato.acc)for(let i=Math.floor(dt*(8+26*th)*kq+Math.random());i>0;i--){const q=Math.random()<.5?-1:1,p=W_(a1,q*1.70,.42,-8.55);emit(p.x,p.y,p.z,B.v.x*.4-fx*1.6+rnd(.3,-.3),rnd(.7,.2),B.v.z*.4-fz*1.6+rnd(.3,-.3),rnd(2,1.1),.24)}
  if(B.hit>.45&&!B.cool){B.cool=1.1;wet=Math.min(1.1,wet+(MZ.t==='ved'?.45*B.hit:0))}B.cool=Math.max(0,(B.cool||0)-dt)}
-Object.assign(s,{carica,scafo,mW,ponte,largo,fari,LUCI,punta,cam,dentro:dentro_,schizzi,passo,presa,F});return s})();
+Object.assign(s,{capovolgi,carica,scafo,mW,ponte,largo,fari,LUCI,punta,cam,dentro:dentro_,schizzi,passo,presa,F});return s})();
 G.dev={...G.dev,VED};

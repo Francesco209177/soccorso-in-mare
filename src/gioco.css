@@ -116,9 +116,13 @@
 #radio{left:max(16px,env(safe-area-inset-left));bottom:max(24px,env(safe-area-inset-bottom));max-width:min(430px,38vw);background:rgba(10,20,24,.82);border-left:4px solid #7fd0c0;border-radius:4px;padding:9px 14px 10px;font-size:16px;line-height:1.35;opacity:0;transition:opacity .25s;pointer-events:none}
 #radio.on{opacity:1}#radio b{display:block;font:600 14px/1.3 "Barlow Condensed",sans-serif;color:#7fd0c0;letter-spacing:.02em}
 #mir{inset:0;display:grid;place-items:center;pointer-events:none}#mir svg{width:min(96vw,150vh);opacity:.75}
-#carta{position:fixed;inset:0;z-index:3;display:grid;place-items:center;background:rgba(4,10,13,.35);cursor:pointer}#carta canvas{width:min(1040px,78vw);height:auto;border-radius:6px;box-shadow:0 18px 60px rgba(0,0,0,.6)}
+#carta{position:fixed;inset:0;z-index:3;display:grid;place-items:center;background:rgba(4,10,13,.35);cursor:pointer}#carta canvas{width:min(1040px,78vw,118vh);height:auto;border-radius:6px;box-shadow:0 18px 60px rgba(0,0,0,.6)}
 .pnl h3{font:600 18px/1.2 "Barlow Condensed",sans-serif;color:var(--dim);margin:12px 0 7px}.corpo>h3:first-child{margin-top:0}
 #misL,#mezL{display:grid;gap:7px}#misL .zona,#mezL .zona{margin:0;padding:9px 13px 10px}#misL .zona b+span,#mezL .zona b+span{grid-column:1/-1;color:var(--dim);font-size:14.5px;line-height:1.32}
 .dati{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:10px}.dati span{display:block;font-size:13px;color:var(--dim)}.dati b{font:600 19px/1.2 "Barlow Condensed",sans-serif}
 .tasti{list-style:none;margin:0 0 6px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:5px 16px;font-size:15px}.tasti li{display:flex;gap:9px;align-items:baseline}.tasti kbd{font:600 14px/21px "Barlow Condensed",sans-serif;background:#26383e;border-radius:4px;padding:0 7px;white-space:nowrap}
 #esito .conto li span:first-child::first-letter{text-transform:uppercase}
+#pausa .corpo>.tasti,#pausa .corpo>.nota{grid-column:1/-1;margin:0}#pausa .tasti{grid-template-columns:auto 1fr;gap:6px 12px}#pausa .tasti li{display:contents}#pausa .tasti kbd{justify-self:start}
+.gioco:not(.volo) #radio{left:calc(max(20px,env(safe-area-inset-left)) + 80px)}
+@media(max-width:1740px){.gioco:not(.volo) #dash{left:max(230px,calc(100vw - 900px))}.gioco:not(.volo) #radio{bottom:112px}}
+@media(max-width:1250px){.volo #dash{left:calc(100vw - 640px)!important;gap:18px}.volo #radio{bottom:104px}}

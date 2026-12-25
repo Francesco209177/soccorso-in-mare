@@ -66,7 +66,7 @@ function passo(dt){razzoStep(dt);if(dt<=0||!s.l.length)return;const m=MZ.pos(),L
    if(!s.fatto&&d.mente>.4&&D<620&&U&&U.t>(U.razT||22)&&!d.raz){d.raz=1;s.fatto=1;razzo_(c.p)}
    if(d.T<26.8)perduto(d)}
   // lucetta stroboscopica sul giubbotto: un lampo ogni secondo e mezzo; il lampo illumina l'acqua attorno
-  const ac=(d.st==='acqua'||d.st==='preso')&&S.tod!=='day',fa=(time*.66+d.lp)%1,b=ac&&(fa<.05||fa>.11&&fa<.14)?1:0;P.g.updateMatrixWorld();a2.copy(P.mp[P.i('collo')]);a2.x+=.13;a2.z+=.10;a2.applyMatrix4(P.g.matrixWorld);d.luce.visible=ac;d.luce.position.copy(a2);const D2=camera.position.distanceTo(a2);d.luce.material.opacity=b*Math.min(1,.2+nkS*6)*Math.exp(-D2*uFog.value*.6);d.luce.scale.setScalar(.45+D2*.020);if(b&&(!tw||D2<tw)){tw=D2;L.set(a2.x,a2.y+.12,a2.z,1.1*nkS*4);LGT.torC.value.setRGB(.92,.97,1)}
+  const ac=(d.st==='acqua'||d.st==='preso')&&S.tod!=='day',fa=(time*.66+d.lp)%1,b=ac&&(fa<.05||fa>.11&&fa<.14)?1:0;P.g.updateMatrixWorld();a2.copy(P.mp[P.i('collo')]);a2.x+=.13;a2.z+=.10;a2.applyMatrix4(P.g.matrixWorld);d.luce.visible=ac;d.luce.position.copy(a2);const D2=camera.position.distanceTo(a2);d.luce.material.opacity=b*Math.min(1,.2+nkS*6)*Math.exp(-D2*uFog.value*.6);d.luce.scale.setScalar(.45+D2*.020);if(MZ.termo&&d.st==='acqua'){d.luce.visible=true;d.luce.position.y+=.2;d.luce.material.opacity=clamp((d.T-20)/12,.35,1);d.luce.scale.setScalar(1+D2*.017)}{const m=d.luce.material,q=m.userData;q.c??=m.color.clone();m.color.copy(q.c);if(MZ.termo&&d.st==='acqua')m.color.setScalar(34/Math.max(pal.exp,.4))}if(b&&(!tw||D2<tw)){tw=D2;L.set(a2.x,a2.y+.12,a2.z,1.1*nkS*4);LGT.torC.value.setRGB(.92,.97,1)}
   // termocamera: il calore del corpo
   const ca=MZ.termo?clamp((d.T-22)/14,.25,1)*11/Math.max(pal.exp,.4):0;P.mat.emissive.setScalar(ca)}
  if(!tw&&!REC.lampada)L.w=0}
@@ -143,13 +143,13 @@ function insieme(d,dt){const g=s.S.P.g,N=d.n,P=N.P;g.updateMatrixWorld();a1.set(
 function rientro(dt){const S_=s.S,g=S_.P.g,k=sstep(0,2.2,s.t),d=s.d&&s.d.st==='preso'?s.d:null;a1.set(-.80,ELI.J.pav,.62);g.position.lerpVectors(s.pd,a1,k);g.position.y+=.25*Math.sin(k*Math.PI);g.quaternion.slerp(q2.setFromAxisAngle(SU_,-Math.PI/2),1-Math.exp(-dt*4));if(k<.4)d?poseCoppia():poseAppeso(0);else poseBordo(1-k);S_.risolvi(dt);ELI.gancio(a0);if(k<.7){g.updateMatrixWorld();a2.set(0,lerp(0,.62,k),0).applyMatrix4(g.matrixWorld);cavo(a0,a2)}else{ca.g.visible=gan.visible=false}
  if(d){const P=d.n.P;a2.set(.05,ELI.J.pav+.85,.30);P.g.position.lerpVectors(s.qd,a2,k);poseBraca(d);d.n.risolvi(dt);bra.visible=k<.6;if(bra.visible){P.g.updateMatrixWorld();bra.position.setFromMatrixPosition(P.g.matrixWorld);P.g.getWorldQuaternion(bra.quaternion)}if(s.t>1.9){const i=DIS.l.filter(x=>x.st==='bordo').length;bra.visible=false;sali(d,Math.min(2,i));U&&(U.salvi=(U.salvi||0)+1);G.di('salvataggio',d);s.d=null;say(d.nome.charAt(0).toUpperCase()+d.nome.slice(1)+' a bordo','bene',3);nota(660,.16,.08);nota(880,.2,.08,.16)}}
  if(s.t>2.4){// ancora qualcuno in acqua? si resta pronti sul bordo, altrimenti si chiude
-  if(DIS.inAcqua().length){s.st='bordo';s.t=.95;s.k=0;s.pu=1;s.on=2;s.attesa=1;s.st='pronto'}else{zero();ELI.porT=0}}}
+  if(DIS.inAcqua().length){s.k=0;s.on=2;s.st='pronto';ELI.verr=0;ELI.tiro=null;ELI.carico=0}else{zero();ELI.porT=0}}}
 function pronto(dt){if(s.st!=='pronto')return;poseBordo(0);s.S.risolvi(dt)}
 /* cavo e gancio. b null: tutto raccolto sotto l'argano */
 function cavo(a,b){ca.g.visible=gan.visible=true;if(!b){a1.copy(a);a1.y-=.32;gan.position.copy(a1).setY(a1.y+.12);gan.quaternion.identity();ca.tendi(a,a2.copy(a1).setY(a1.y+.14),0);ELI.manoCavo=null;return}
  a2.copy(b);a2.y+=.30;const l=a.distanceTo(b);n.copy(b).sub(a).normalize();a2.copy(b).addScaledVector(n,-.30);gan.position.copy(b).addScaledVector(n,-.20);gan.quaternion.setFromUnitVectors(a1.set(0,-1,0),n);ca.tendi(a,a2,clamp((s.L-l)/Math.max(l,1)*1.3,0,.45));const y=ELI.J.pav+1.05;ELI.manoCavo=(s.mc??=V3()).copy(a).addScaledVector(n,clamp((a.y-ELI.p.y-y)/Math.max(.2,-n.y),.3,1.9))}
 G.ogni.push(dt=>{if(!ELI.pronta||!ELI.g.visible){return}try{if(s.st==='pronto'){passoCabina(dt);pronto(dt)}else passo(dt)}catch(e){if(!s.guai){s.guai=1;console.error(e)}}});
 const passoCabina=dt=>{const o=s.on;s.on=0;passo(dt);s.on=o};
-function ricala(){if(s.st!=='pronto')return cala();s.st='bordo';s.t=.95;s.L=1.05;s.d=null;s.k=0}
+function ricala(){if(s.st!=='pronto')return cala();s.on=1;s.st='bordo';s.t=.95;s.L=1.05;s.d=null;s.k=0;ELI.porT=1;ELI.verr=1}
 Object.assign(s,{carica,zero,cala:()=>s.st==='pronto'?ricala():cala(),sali,LM,chiudi:()=>{if(s.st==='pronto'||s.st==='dentro'){zero()}}});return s})();
 G.dev={...G.dev,PIAZ,DIS,VER};

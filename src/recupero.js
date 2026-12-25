@@ -73,5 +73,5 @@ function passo(dt){if(!VED.pronta||!VED.g.visible||dt<=0||!GENTE)return;s.t+=dt;
   // passare sopra qualcuno e' l'errore da non fare mai
   if(Math.abs(d.lx)<XV()+.1&&d.lz>-9&&d.lz<9&&v>1.6){d.v.x+=e[0]*Math.sign(d.lx||1)*6*dt*8;d.v.z+=e[2]*Math.sign(d.lx||1)*6*dt*8;if((s.avv=(s.avv||0)-dt)<0){s.avv=3;d.T-=.5;danno(2);say('Attento: ci sei sopra! Ferma le macchine','male',2.5)}}}}
 G.ogni.push(dt=>{try{passo(dt)}catch(e){if(!s.guai){s.guai=1;console.error(e)}}});
-Object.assign(s,{zero,puo,lancia,fai});return s})();
+Object.assign(s,{zero,puo,lancia,fai,scalda(v){fai();ste.visible=!!v;for(const c of cin)c.g.visible=!!v}});return s})();
 G.dev={...G.dev,REC};

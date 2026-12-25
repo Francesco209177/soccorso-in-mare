@@ -169,5 +169,5 @@ function plStrum(dt){const u=modo==='uscita'?U:null,hull=u?.hull??PG.hull,k=d=>1
  plVa.visible=dentro&&lv<6;if(plVa.visible){const c=plVa.material.uniforms;c.c.value.set(pal.fog.r,pal.fog.g,pal.fog.b).multiplyScalar(.55*PL.ik/2.5).addScaledVector(uLaC.value,.10);c.in_.value.set(0,1,0).applyQuaternion(plQ.copy(B.q).invert())}
  plPu.visible=dentro&&lv<5&&cur<.5&&S.tod!=='night';if(plPu.visible){const c=plPu.material.uniforms;c.su.value.copy(sunDir).applyQuaternion(plQ.copy(B.q).invert());c.c.value.set(pal.sun.r,pal.sun.g,pal.sun.b).multiplyScalar(.30*(1-cur*1.6));c.h.value=hdr.height}}
 /* le persone arrivano a parte: la barca si vede subito, il timoniere un attimo dopo */
-setTimeout(()=>loadGente().then(plCrea).then(()=>loadBraccia()).catch(()=>{bracP=null}),cfg.manual?0:900);
+if(nave.visible)setTimeout(()=>loadGente().then(plCrea).then(()=>loadBraccia()).catch(()=>{bracP=null}),cfg.manual?0:900);
 G.di('plancia');G.dev={...G.dev,PL,plS,plD,plCrea,plCam,PLT};

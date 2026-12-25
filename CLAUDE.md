@@ -5,7 +5,7 @@ Gioco 3D di soccorso in mare nel browser. Leggi `PROMPT.md` per cosa costruire e
 - L'utente è italiano e non è un programmatore: rispondi sempre in italiano, con parole semplici e brevi. Lavora in autonomia e consegna solo versioni complete e giocabili.
 - Risultato iper realistico, ricco di dettagli, animazioni fluide. Guarda davvero le fotografie prima di dire che una cosa è fatta.
 - Il deposito `Francesco209177/peschereccio` è di un altro gioco: si può solo leggere. Mai scriverci, mai usare i suoi salvataggi (chiavi `tempesta*`).
-- Dopo ogni modifica: `bash strumenti/controlla.sh` e `node strumenti/partita.cjs`. Se una prova non passa, dillo.
+- Dopo ogni modifica: `bash strumenti/controlla.sh` e `node strumenti/partita.cjs` (quattro missioni). Prima di pubblicare anche `python3 strumenti/sito.py` e `node strumenti/vero.cjs eli`. Se una prova non passa, dillo.
 - Solo materiale libero (CC0, pubblico dominio, licenze commerciali libere), segnato in `LICENZE.md`. Niente servizi a pagamento senza chiedere prima. Nessuna chiamata a servizi esterni dalla pagina.
 - Nomi, stemmi e livree dei corpi di soccorso sono inventati.
 - Testi del gioco in italiano corretto, senza trattini lunghi e senza emoji al posto delle icone.

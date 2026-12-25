@@ -8,7 +8,7 @@ const RAD=process.env.ROOT||path.resolve(__dirname,'..'),OUT=path.join(__dirname
 const TIPI={'.json':'application/json','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.mp3':'audio/mpeg','.woff2':'font/woff2','.js':'text/javascript','.wasm':'application/wasm','.html':'text/html; charset=utf-8'};
 const RUMORE=/GPU stall|swiftshader|UniformsUtils|Failed to load|PIXEL_PACK|too many errors/i;
 module.exports=async(cfg={},o={})=>{
- const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+ const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required']});
  const c=await b.newContext({viewport:{width:o.w||700,height:o.h||460},hasTouch:!!o.touch,isMobile:!!o.touch,deviceScaleFactor:o.dpr||1}),p=await c.newPage(),letti=new Set,manca=new Set;
  p.on('console',m=>{const t=m.text();if(RUMORE.test(t))return;console.log(m.type(),t.slice(0,1500));if(/Shader Error/.test(t)&&!o.soft)process.exit(2)});
  p.on('pageerror',e=>{console.log('ERRORE',e.name,e.message.slice(0,300),(e.stack||'').slice(0,900));if(!o.soft)process.exit(2)});

@@ -1,4 +1,6 @@
-# Guida tecnica della base
+# Guida tecnica
+
+> Aggiornata con la Tappa 1: elicottero, motovedetta, verricello, recupero dal fianco, due chiamate, pagina di prova. Le parti nuove stanno nella sezione 5 bis.
 
 Per chi scrive il codice. La base è un gioco 3D in una sola pagina web (WebGL2, three.js r170, nessun framework) ricavato da un gioco di pesca già pubblicato e molto rifinito. Tolta la pesca, resta quello che costa di più rifare: mare, cielo, tempeste, un porto intero, navi che galleggiano, persone animate, suono. Tutto quello che c'è scritto qui è stato provato sulla base così com'è.
 
@@ -45,8 +47,16 @@ python3 -m http.server 8000               # per giocarci in un browser vero: htt
 | `plancia.js` | interno della plancia, timoniere, radar, ecoscandaglio, carta, strumenti vivi |
 | `suono.js` | motore audio: mare, vento, pioggia, motori, porto, avvisi, musica leggera |
 | `pezzi.js` | attrezzi per i modelli fatti in Blender: maglie compresse, materiale unico a tavolozza, cavi e tubi che si piegano |
-| `barchetta.js` | la motobarca di 6 metri: esempio completo di **secondo mezzo guidabile** |
-| `gioco.js` | il gioco di partenza: porto, chiamata, ricerca, recupero, rientro, esito, HUD. Va ampliato o riscritto |
+| `mezzi.js` | `MEZ`: carica i mezzi nuovi, vernici, vetri con le gocce, scritte e stemmi, schermi vivi, attrezzi addosso alle persone |
+| `vedetta.js` | `VED`: la motovedetta autoraddrizzante «Procella», equipaggio, plancia, capovolgimento |
+| `soccorso.js` | `PIAZ` la piazzola, `DIS` le persone in acqua, `VER` il verricello e il soccorritore |
+| `elicottero.js` | `ELI`: volo, rotori, vento delle pale, faro, piloti, operatore al portellone |
+| `recupero.js` | `REC`: recupero dal fianco della motovedetta (cima, marinaio in acqua, culla che rotola, coperta) |
+| `suono_mezzi.js` | rotore da fuori e da dentro, turbine, acqua sotto le pale, verricello |
+| `gioco.js` | la partita: base, scelta di chiamata, mezzo e mare, ricerca, avvisi, radio, carta, esito, HUD, gamepad |
+| `prova.js` | il pannello dei comandi della pagina `/prova/` (tasto F2) |
+
+`barchetta.js` ora sta in `riferimento/`: esempio di secondo mezzo guidabile piccolo.
 
 ## 3. Il fotogramma
 
@@ -98,8 +108,23 @@ const s=CORPI.nuovo({g:mioModello,L:18,B:5.4,dr:1.5,sp:2.2}); // un mezzo a moto
 
 Tipi già modellati, con tre livelli di dettaglio: `gozzetto` 4,6 m, `gozzo` 5,9, `lancia` 4,7, `gommone` 5,6, `latina` 7,4 (vela), `sloop` 9,8 (vela), `lampara` 10,6, `pesca` 13, `traghetto` 32. Tinte in `FLOTTA.PAL_`, pezzi in `FLOTTA.TT[tipo].l[0].gr`.
 
-### Volare (da fare)
-La base non ha ancora mezzi volanti, ma il motore è pronto. Schema consigliato: un oggetto `VOLO` con posizione, assetto, velocità e rotazione propri, il modello in un gruppo aggiunto a `scene`, la fisica in `G.ogni` o in `G.step`, la vista in `G.cam`, `G.centro` sul punto sorvolato. La barca `B` intanto continua a galleggiare per conto suo (tieni `S.thr=S.rud=0`). I tre fari veri sono in `spots` (figli di `boat`) e illuminano anche il mare attraverso `LGT`: per il faro di ricerca si può spostarne uno sull'elicottero, riscrivendo posizione, bersaglio, `userData.i` (intensità), `angle`, `distance`.
+## 5 bis. I mezzi e il soccorso (Tappa 1)
+
+**Il mezzo in uso** è `MZ` (in `gioco.js`): `MZ.t` vale `'eli'` o `'ved'`, `MZ.pos()` e `MZ.hd()` dicono dov'è e dove guarda. Radar, segnali, carta, faro e fine missione passano tutti di lì: un mezzo nuovo va aggiunto a `MEZZI` e a `MZ`.
+
+**Elicottero `ELI`.** Stato: `p q v hd h hm` (quota sul mare, quota media) `giri ac terra c{av,la,gi,su} aiuto carb porT`. I comandi `c` chiedono una velocità, il mezzo ci arriva inclinandosi: per questo si impara subito ma va fermato in anticipo. L'aiuto a stare fermi (`aiuto`) insegue il punto sorvolato e lascia uno scarto di uno o due metri; spento, il vento lo porta via. `metti(x,y,z,prua,velocità,acceso)` lo posa dove serve. `gancio(v)` è il punto da cui scende il cavo. Con mare di tempesta: 57 m/s di massima, 30 m/s in 12 s, si ferma in circa 470 m.
+**Vento delle pale.** `ROT.rot` (posizione, forza) e `ROT.eli` sono uniform letti dal mare e dalle onde vive: cerchio schiacciato, increspature che scappano, acqua polverizzata.
+**Faro stretto.** `LGT.lk` è il cono di ogni faro: `spot.userData.lk=[interno,esterno]`. La forza cresce con la distanza, se no da vicino brucia tutto.
+**Cabine asciutte.** `CAB_` è la scatola dove non piove quando la vista è dentro.
+**Termocamera.** `mPost` ha `ter` da 0 a 1; il calore lo danno sprite apposta, la vista è `camTermo` (torretta sotto il muso).
+**Verricello `VER`.** `on` 0 riposto, 1 in uso, 2 da riporre; `st` `dentro bordo giu su dentro_ pronto`. Il cavo è un pendolo vero con la sua lunghezza `L`: quando l'onda scende e il cavo è corto, tira (`ten`, `k`). `cala(±1)`, `chiudi()`, `zero()`.
+**Persone in acqua `DIS`.** `DIS.nuovo(k,x,z,{T,vest,nome})`. Stati `acqua preso bordo perso`. La temperatura decide cosa sa fare: sopra 33 saluta e aiuta, sotto 30,2 non risponde più, sotto 26,8 è tardi.
+**Recupero dal fianco `REC`.** `f` da 0 a 7: accosta, cima al volo, tira, culla, a bordo, panca con coperta. Se la persona non risponde un marinaio si butta con la cima.
+**Motovedetta `VED`.** Stessa fisica dello scafo grande (`HUL[3]`, numeri in `FBV`). `capovolgi(verso)`: il giro completo e il raddrizzamento, una volta per uscita se un'onda anomala la prende di fianco.
+**Modelli.** `pipeline/mezzi_kit.py` è la cassetta degli attrezzi: `Pelle` è un guscio che si taglia, si dipinge e si buca con funzioni di distanza, così finestrini, portelli e righe di vernice sono precisi. Poi `elicottero3d.py`, `motovedetta3d.py`, `attrezzi3d.py` (attrezzi, aereo, piazzola). Comando: `python pipeline/elicottero3d.py CARTELLA_GIOCO LAVORO PYTHON_CON_BPY CARTELLA_MESHOPTIMIZER [veloce]`.
+
+### Il cavo e i fari della base
+I tre fari veri sono in `spots` e illuminano anche il mare attraverso `LGT`.
 Cavo del verricello: `SBQ.cima({mat,mi,r,n}).tendi(a,b,molle)` è un cavo che si piega e si tende; il materiale viene da `SBQ.mate(...)` del modello a cui è attaccato. Il suono del verricello lo comanda `G.verr={s:3,k:.3,kg:90,ten:.4}` con `SU.verricello(1)`.
 
 ## 6. Modelli
@@ -124,12 +149,14 @@ Cavo del verricello: `SBQ.cima({mat,mi,r,n}).tendi(a,b,molle)` è un cavo che si
 
 ## 9. Suono
 
-Registrazioni libere tagliate in strisce mp3 (`suoni/`, tabella `FETTE` in `suono.js`, fonti in `suoni/FONTI.txt`), più suoni e musica generati. `SU.ok() SU.allarme() SU.sos() SU.radio() SU.campana() SU.urto(k) SU.verricello(v)`, `nota(f,durata,volume)`, `burst(...)`, `horn()`. `SNB` espone gli strumenti interni per un modulo nuovo (esempio: `riferimento/suono2.js`). Per aggiungere registrazioni: `pipeline/suoni.py`. I rotori non ci sono ancora.
+Registrazioni libere tagliate in strisce mp3 (`suoni/`, tabella `FETTE` in `suono.js`, fonti in `suoni/FONTI.txt`), più suoni e musica generati. `SU.ok() SU.allarme() SU.sos() SU.radio() SU.campana() SU.urto(k) SU.verricello(v)`, `nota(f,durata,volume)`, `burst(...)`, `horn()`. `SNB` espone gli strumenti interni per un modulo nuovo (esempio: `riferimento/suono2.js`). Per aggiungere registrazioni: `pipeline/suoni.py`. Rotori e turbine: `pipeline/suoni_mezzi.py`, `suoni/mezzi.mp3`, `suono_mezzi.js`.
 Voci: il sistema è in `riferimento/voci.js` (strisce di voce, labbra che si muovono). Le registrazioni non sono incluse perché in parte vengono da un servizio con licenza non commerciale. Si possono fare in locale con modelli liberi: Kokoro (Apache 2.0) e Chatterbox (MIT; richiede `setuptools<81`).
 
 ## 10. Prove
 
-- `strumenti/partita.cjs` è la prova da rifare a ogni modifica importante: gioca da sola una missione intera senza disegnare (mare calcolato in JavaScript, `mare_cpu.js`; pilota automatico, `pilota.js`). `MARE=2` per la notte di burrasca. Va ampliata insieme al gioco.
+- `strumenti/partita.cjs` è la prova da rifare a ogni modifica importante: gioca da sola quattro missioni intere (due chiamate, due mezzi) senza disegnare (mare calcolato in JavaScript, `mare_cpu.js`; pilota automatico, `pilota.js`). Una sola: `node strumenti/partita.cjs eli uomo 2`.
+- `strumenti/vero.cjs` prova il pacchetto `sito/` come lo userebbe una persona: clicca, preme i tasti, controlla errori, file mancanti e chiamate esterne. `node strumenti/vero.cjs eli`, `node strumenti/vero.cjs ved prova/`.
+- `strumenti/vetrina.cjs` fotografa un modello da solo, senza mare.
 - `strumenti/vivo.cjs` tiene la pagina aperta e risponde in pochi secondi a `curl`: è il modo più rapido per provare e fotografare. `strumenti/foto.cjs` fa fotografie da un file JSON. Le immagini vanno **guardate**, con occhio severo: lì si vedono i difetti che i controlli non trovano.
 - Nella pagina: `__sim` (avanti con `tick`, `frame`, `settle`, `setCam`) e `G.dev` (tutto quello che i moduli espongono).
 - Le prove usano Playwright con Chromium: nell'ambiente cloud di Claude Code c'è già; altrove `npm install playwright && npx playwright install chromium`.
@@ -147,7 +174,7 @@ Trappole già incontrate:
 
 ## 11. Prestazioni
 
-Livelli di qualità in `LV` (0 il massimo, 7 il minimo sul computer) con un regolatore che scende e risale da solo per tenere i 60 fotogrammi. Le cose nuove devono alleggerirsi ai livelli alti (`lv>=4`) e non costare niente quando non si vedono: livelli di dettaglio per distanza, istanze, materiali condivisi. Riferimento, misurato sulla base a livello 2, ombre e riflessi compresi: dalla banchina 1,9 milioni di triangoli e 440 chiamate di disegno, in mare aperto 750 mila e 140; la nave grande a media distanza ne ha 135 mila. Sul computer dell'utente (Windows, schermo largo circa 2090×990) il gioco di pesca, più pesante di questa base, gira intorno ai 140 fotogrammi al secondo: c'è spazio, ma i mezzi nuovi vanno tenuti sotto i 150 mila triangoli da vicino, con almeno due livelli di dettaglio.
+Livelli di qualità in `LV` (0 il massimo, 7 il minimo sul computer) con un regolatore che scende e risale da solo per tenere i 60 fotogrammi. Le cose nuove devono alleggerirsi ai livelli alti (`lv>=4`) e non costare niente quando non si vedono: livelli di dettaglio per distanza, istanze, materiali condivisi. Tappa 1 a livello 2: elicottero da fuori 1,21 milioni di triangoli e 224 chiamate, portellone 1,25 e 228, verricello da dietro 1,79 e 329, motovedetta 1,20 e 244, recupero 1,44 e 262. Riferimento, misurato sulla base a livello 2, ombre e riflessi compresi: dalla banchina 1,9 milioni di triangoli e 440 chiamate di disegno, in mare aperto 750 mila e 140; la nave grande a media distanza ne ha 135 mila. Sul computer dell'utente (Windows, schermo largo circa 2090×990) il gioco di pesca, più pesante di questa base, gira intorno ai 140 fotogrammi al secondo: c'è spazio, ma i mezzi nuovi vanno tenuti sotto i 150 mila triangoli da vicino, con almeno due livelli di dettaglio.
 
 ## 12. Pubblicare
 
