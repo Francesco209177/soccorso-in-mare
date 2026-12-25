@@ -1,0 +1,154 @@
+# Guida tecnica della base
+
+Per chi scrive il codice. La base è un gioco 3D in una sola pagina web (WebGL2, three.js r170, nessun framework) ricavato da un gioco di pesca già pubblicato e molto rifinito. Tolta la pesca, resta quello che costa di più rifare: mare, cielo, tempeste, un porto intero, navi che galleggiano, persone animate, suono. Tutto quello che c'è scritto qui è stato provato sulla base così com'è.
+
+## 1. Cosa c'è nella cartella
+
+| Cartella o file | Cosa contiene |
+|---|---|
+| `src/` | i sorgenti: il motore (`index.src.html`) e i moduli. È qui che si lavora |
+| `index.html` | la pagina costruita da `src/build.py`. Non si modifica a mano |
+| `*.json`, `*.webp`, `gente/`, `suoni/` | dati pesanti: si scaricano con `strumenti/prendi_dati.py` |
+| `librerie/` | three.js r170 e i caratteri Barlow, in locale: la pagina non chiama nessun servizio esterno |
+| `strumenti/` | prove automatiche, fotografie, controllo dei nomi, preparazione del sito |
+| `riferimento/` | moduli del gioco di pesca **non montati**: esempi pronti da cui prendere idee e pezzi (vedi `riferimento/LEGGIMI.md`) |
+| `pipeline/` | i programmi Python e Blender con cui sono stati fatti modelli, persone, porti, stanze e suoni |
+
+Si parte così:
+
+```bash
+python3 strumenti/prendi_dati.py          # circa 36 MB, pochi secondi
+python3 src/build.py                      # scrive index.html
+(cd strumenti && npm install)             # solo la prima volta, per il controllo dei nomi
+bash strumenti/controlla.sh               # costruisce, controlla sintassi e nomi
+node strumenti/partita.cjs                # una partita intera da sola, circa mezzo minuto: deve finire con TUTTO BENE
+python3 -m http.server 8000               # per giocarci in un browser vero: http://localhost:8000
+```
+
+## 2. Come è fatto il codice
+
+- `src/build.py` incolla CSS, HTML e moduli dentro `index.src.html`, nei segnaposto `/*MONDI*/`, `/*GIOCOCSS*/`, `<!--GIOCO-->`, `/*GIOCO*/`. **Tutti i moduli finiscono nello stesso `<script type="module">`**: niente `import`/`export` fra loro, niente nomi doppi a livello alto (chiudi i moduli nuovi in una funzione che restituisce solo l'interfaccia, come `CORPI`, `PIC`, `FLOTTA`). Un modulo nuovo va aggiunto alla lista `MODULI`.
+- L'ordine conta solo per il codice che gira al caricamento; dentro le funzioni si può usare tutto.
+- Lo stile è compatto, con nomi e commenti in italiano. Il codice nuovo può essere più arioso (vedi `gioco.js` e `corpi.js`), basta che resti coerente.
+
+### I moduli montati
+
+| File | Cosa fa |
+|---|---|
+| `index.src.html` | motore: renderer, mare FFT, cielo, scafo grande, scia, superficie, onde vive, pioggia, spruzzi, fulmini, resa finale, fisica della barca, telecamere, meteo, comandi, ciclo principale, regolatore di qualità |
+| `mondi.js`, `mondi_dati.json` | i tre mondi (Liguria, Nord, Tropici): costa, moli, isole, colori del cielo |
+| `barca.js` | tutto ciò che a bordo si muove col mare, pezzi strappati dalle onde che poi galleggiano, acqua in coperta |
+| `porto.js`, `tropici.js`, `vita.js`, `pescatori.js`, `flotta.js` | porto e paese, luci, gabbiani, gente, traffico di barche |
+| `corpi.js` | **nuovo**: galleggiamento vero per quanti oggetti si vuole |
+| `persone.js`, `umano.js`, `braccia.js` | persone con scheletro e cinematica inversa; versione realistica da vicino; braccia in prima persona |
+| `naufraghi.js` | zattera con tre naufraghi, segnali, lancio della cima, recupero dalla scaletta, coperte e tazze calde |
+| `plancia.js` | interno della plancia, timoniere, radar, ecoscandaglio, carta, strumenti vivi |
+| `suono.js` | motore audio: mare, vento, pioggia, motori, porto, avvisi, musica leggera |
+| `pezzi.js` | attrezzi per i modelli fatti in Blender: maglie compresse, materiale unico a tavolozza, cavi e tubi che si piegano |
+| `barchetta.js` | la motobarca di 6 metri: esempio completo di **secondo mezzo guidabile** |
+| `gioco.js` | il gioco di partenza: porto, chiamata, ricerca, recupero, rientro, esito, HUD. Va ampliato o riscritto |
+
+## 3. Il fotogramma
+
+`frame(dt)` in fondo a `index.src.html`, in quest'ordine:
+
+1. se c'è `G.sott(dt,sync,muto)` prende il posto di tutto (serviva per il mondo sott'acqua);
+2. tasti, poi `weather(dt)`, `stepOcean(dt)`, `physics(dt)` (la barca), **`G.step(dt)`** (la regola della scena in corso);
+3. onde vive `OV.passo`, scia `stepWake`, poi tutte le funzioni in **`G.ogni`**;
+4. spruzzi, fulmini, `camStep(dt)` (o **`G.cam(dt)`** se c'è), lettura delle sonde dell'acqua, cielo;
+5. disegno: `present()`, oppure `G.altra(dt)` se una scena 3D separata prende il posto del mare (una stanza, un hangar: esempi in `riferimento/bottega.js`, `lobby.js`);
+6. suono e cruscotto.
+
+### Lo stato
+
+- `S` comandi e meteo: `storm` 0..1, `rain` 0..1, `tod` `'day'|'dusk'|'night'|'sunset'`, `thr` motore -.5..1, `rud` timone -1..1, `cam`, `lights`, `vol`, `mus`, `res`.
+- `cur` intensità vera della tempesta (insegue `S.storm` con calma), `time` e `uT`, `nkS` luce del giorno (.9 giorno, .075 notte), `windD`/`windA` direzione del vento, `uWind.value` vento in m/s.
+- `B` la barca del giocatore: `p` posizione, `q` assetto, `v` velocità, `w` rotazione, `spd` m/s, `hd` prua, `hit`/`slam` colpi di prua. `boat` è il suo gruppo three: z+ prua, x+ sinistra, y+ alto; dentro ci sono `nave` (scafo grande) e il gruppo della barchetta.
+- `G` i ganci: `step`, `cam`, `ogni[]`, `tasti[]`, `key`, `punta` (mouse sulla scena prima della telecamera), `radar[]`, `mete[]`, `mol[]`, `att` (attività che occupa il giocatore), `centro`, `verr`, `tempo` (rallentatore), `shake`, `dev` (maniglie per le prove).
+- `G.su('nome',f)` ascolta, `G.di('nome',...)` avvisa. Eventi emessi: `entra`, `porto`, `prepara`(u), `salpa`(u), `scalda`(1/0), `sos`(s), `salvataggio`(i), `salvi`(n), `onda`(R), `colpo`(R,c,s,h), `danno`(x), `attracca`(u), `pausa`, `libero`, `barca`(modello), `corpo`(c,cosa,forza), `razzo`(p), `tonfo`, `sbatte`, `dentro`.
+- `U` l'uscita in corso, `PG` il salvataggio (`salva()`), `modo` la scena (`''`, `porto`, `uscita`, `esito`, `libero`).
+
+**Salvataggi.** Il gioco di pesca sta sullo stesso dominio (`francesco209177.github.io`), quindi i due giochi condividono `localStorage`. Le chiavi qui sono `soccorso_gioco` e `soccorso_mare`: non usare mai quelle che cominciano per `tempesta`.
+
+## 4. Il mare
+
+- Spettro JONSWAP con mare di vento e onda lunga incrociata, tre cascate FFT sulla scheda grafica (`LS` = 560, 83, 13 metri), 256×256. L'altezza significativa va da 0,9 a 11,5 m con `cur` (`weather()`), la lunghezza d'onda da 48 a 158 m.
+- **Altezza dell'acqua sulla CPU**: si scrive un punto del mondo in `probeD[i*4]`, `probeD[i*4+1]` (x, z) e il fotogramma dopo `waterAt(i)` dice la quota; `pV[i]` la velocità verticale, `pDx[i]`, `pDz[i]` lo spostamento orizzontale. Le sonde sono 256, lette tutte insieme senza fermare la scheda: 0-20 scafo, 21-22 telecamera, 29 e 31 zattera, 32-43 pezzi in mare, 72-119 barche del porto, 120-127 pescatori, **128-255 `CORPI`**. Per una sonda propria usa un numero libero (44-71) e riscrivi la posizione a ogni fotogramma.
+- `quiet(p)` spegne le onde vicino al porto (`SEA.hb`, `SEA.hs`). Lo stesso trucco serve per il **mare ridossato** dietro una nave grande.
+- **Onda anomala**: `SEA.rw` (direzione x, z, altezza, 0) e `SEA.rx` (x, z del fronte, larghezza, lunghezza). Esempio completo in `gioco.js`, `anomala()`. `SEA.vo` è un gorgo (centro, profondità, raggio).
+- **Onde vive** `OV`: una vasca di 128 m, 512×512, dove l'acqua reagisce davvero a scafi e colpi. `OV.colpo(x,z,raggio,forza)` fino a 12 per fotogramma. Le barche in `FLOTTA.mossi` ci fanno la loro scia.
+- **Schiuma e scia**: texture di 170 m; `G.schiuma(x,z,raggio,forza)` fino a 8 macchie per fotogramma (forza 0,3 leggera, 3-6 forte).
+- **`G.centro`** (nuovo): vasca, scia e ombra del sole stanno attorno alla barca; mettendo qui un `Vector3` si spostano dove serve, per esempio sotto l'elicottero. Provato a 140 m dalla barca: l'acqua si increspa sotto le pale. Per il cerchio di acqua schiacciata e polverizzata conviene aggiungere un termine apposta negli shader `mIn` (in `OV`) e `mWake`, invece di molti colpi a caso.
+- **Buco nell'acqua**: dentro lo scafo del giocatore il mare si scarta con la formula dello scafo (`hullD`, `HULL`). Per le altre barche aperte si usa un coperchio invisibile che scrive solo la profondità (`CORPI.coperchio(orlo)`); il mare si disegna dopo (`renderOrder` 1). La zattera usa l'uniform `zat` (cerchio).
+- La griglia del mare è tonda e segue la telecamera. **Dall'alto**: provato da 60 a 500 m. Salendo, la griglia si allarga (`uQuo`), la foschia si dirada con la quota e il piano lontano della telecamera si allontana da solo. Il paese visto dall'alto (70, 120, 260 m) è già bello così; i monti lontani sono solo fondali, pensati per chi sta in basso: se si vola sopra l'entroterra vanno arricchiti.
+
+## 5. Mezzi
+
+### La barca del giocatore
+`physics(dt)` spinge 21 punti dello scafo sull'onda vera. I numeri di ogni scafo stanno in `FB` (pescaggio, smorzamenti, inerzie, spinta, resistenza, planata); `FBM` per i tre scafi grandi, `FBP` in `barchetta.js` per la barchetta. Un mezzo nuovo che galleggia ed è guidato dal giocatore può seguire la strada della barchetta: modello in un gruppo dentro `boat`, numeri suoi in `FB`, punti di galleggiamento suoi in `pts`, maschera dello scafo riscalata.
+
+### Tutti gli altri corpi: `CORPI`
+Leggi l'intestazione di `corpi.js`. In breve:
+
+```js
+const c=CORPI.barca('sloop',{t:'bianco',n:3,gr:['cose']});   // una barca di barche.json, con la sua fisica
+c.metti(x,z,prua); c.acqua=.6; c.sb=.25;                      // mezza allagata e sbandata; oltre 1 affonda
+const s=CORPI.nuovo({g:mioModello,L:18,B:5.4,dr:1.5,sp:2.2}); // un mezzo a motore: s.thr, s.rud
+```
+
+Tipi già modellati, con tre livelli di dettaglio: `gozzetto` 4,6 m, `gozzo` 5,9, `lancia` 4,7, `gommone` 5,6, `latina` 7,4 (vela), `sloop` 9,8 (vela), `lampara` 10,6, `pesca` 13, `traghetto` 32. Tinte in `FLOTTA.PAL_`, pezzi in `FLOTTA.TT[tipo].l[0].gr`.
+
+### Volare (da fare)
+La base non ha ancora mezzi volanti, ma il motore è pronto. Schema consigliato: un oggetto `VOLO` con posizione, assetto, velocità e rotazione propri, il modello in un gruppo aggiunto a `scene`, la fisica in `G.ogni` o in `G.step`, la vista in `G.cam`, `G.centro` sul punto sorvolato. La barca `B` intanto continua a galleggiare per conto suo (tieni `S.thr=S.rud=0`). I tre fari veri sono in `spots` (figli di `boat`) e illuminano anche il mare attraverso `LGT`: per il faro di ricerca si può spostarne uno sull'elicottero, riscrivendo posizione, bersaglio, `userData.i` (intensità), `angle`, `distance`.
+Cavo del verricello: `SBQ.cima({mat,mi,r,n}).tendi(a,b,molle)` è un cavo che si piega e si tende; il materiale viene da `SBQ.mate(...)` del modello a cui è attaccato. Il suono del verricello lo comanda `G.verr={s:3,k:.3,kg:90,ten:.4}` con `SU.verricello(1)`.
+
+## 6. Modelli
+
+- Tre formati, tutti JSON con blocchi compressi letti da `unpack()`: **scafo grande** (`boat.json`: ogni pezzo ha nome, perno e livelli di dettaglio, si muove con `PZ.m(nome,matrice)` e si toglie con `PZ.via` + `filtra()`), **flotta** (`barche.json`, `FLOTTA.fai`), **pezzi** (`barchetta.json`, `SBQ`). Per i mezzi nuovi il formato migliore è l'ultimo: pezzi con nome, colori e trame per vertice, occlusione cotta, due livelli, un solo materiale.
+- Come si fa un mezzo nuovo: copia l'impostazione di `pipeline/barchetta3d.py` (tutto modellato per formule con `sub_kit.py`, poi occlusione e livelli con `sub_esporta.py`) e il modo in cui `barchetta.js` lo carica, lo anima e ci mette sopra chi guida. Comando: `python3 pipeline/barchetta3d.py USCITA LAVORO PYTHON_CON_BPY CARTELLA_MESHOPTIMIZER`.
+- Blender come modulo Python: `uv venv --python 3.13 env && uv pip install --python env/bin/python bpy==5.3.1 numpy`. Importa `bpy` prima di `mathutils`. Per i livelli di dettaglio serve `meshoptimizer` da npm.
+- Interni realistici (cabina dell'elicottero vista da dentro, sala operativa): si cuociono con Cycles in un foglio solo, come in `pipeline/bottega.py` + `bottega_stanza.py`.
+- Un `GLTFLoader` non c'è: se servisse un modello CC0 in glTF, convertilo con Blender nel formato dei pezzi, così prende la luce e l'usura degli altri.
+
+## 7. Persone
+
+- `await loadGente()`, poi `const P=new Persona({col:{giubbotto:'#e4572e'},vicino:1})`, `scene.add(P.g)`. Ogni fotogramma: `P.zero()`, pose con `P.e('torace',x,y,z)`, `P.fk(0,5)`, piedi con `P.piede('S',punto,polo)`, mani con `P.mano('D',punto,dita,palmo,polo)`, presa di un oggetto con `P.stringi('D',punto,asse,raggio,chiusura)`, infine `P.fine()`. Ossa: `bacino vita torace collo testa bra ava man dit fal pol cos gam pie`, più `S` o `D`. `inPiedi(P,{lar,gi,peso})` è la posa in piedi con i piedi piantati.
+- Realistici da vicino: `const P=await creaUmano('capitano')`, stesse pose, in più il viso: `P.viso.ride`, `.palpebre`, `.bocca`, `.ciglia` da 0 a 1, applicati da `P.faccia(dt)` a ogni fotogramma (batte da sé le palpebre). Gli altri otto si scaricano con `prendi_dati.py uomini`: `moz`, `cuo`, `ved` (donna), `mot`, `gui`, `nos`, `car` (donna), `fio` (donna). `P.tinte({maglia,calzoni,berretto,stivali},1)` cambia i colori della divisa e mette la cerata.
+- `naufraghi.js` ha la classe `Naufrago` con pose in zattera e in acqua, il marinaio che cammina a bordo, lancia la cima, tira e aiuta a salire: è la base per soccorritori e persone in mare. Il recupero animato è legato alle misure della nave grande (`STZ`, `NZX`, `perMurata`): con un altro scafo vanno rifatte.
+- Cammino e corsa naturali: `riferimento/andatura.js` (`ANDA.posa`), esempio d'uso in `riferimento/riva.js`. Nuoto: `riferimento/sub.js` e `manovre.js`.
+- Una folla lontana costa poco: `vita.js` (figure a istanze con animazioni in texture).
+
+## 8. Interfaccia
+
+`say(testo,tipo,secondi)` avviso in alto (`''`, `male`, `bene`, `sos`); `segna`/`segnaX` cartello che segue un punto del mare; `azione(id,{testo,sotto,tasto,lettera,quando,fai})` bottone tondo che compare quando serve; `G.mete.push(u=>testo)` riga dell'obiettivo; `G.radar.push((punto,g,pr,k,c,r)=>{})` segni sul radar; `buio(1)`/`buio(0)` dissolvenza; `cls(modo)` cambia pannello. Sul computer si gioca con tastiera e mouse; il tocco funziona ma per ora non è la priorità.
+
+## 9. Suono
+
+Registrazioni libere tagliate in strisce mp3 (`suoni/`, tabella `FETTE` in `suono.js`, fonti in `suoni/FONTI.txt`), più suoni e musica generati. `SU.ok() SU.allarme() SU.sos() SU.radio() SU.campana() SU.urto(k) SU.verricello(v)`, `nota(f,durata,volume)`, `burst(...)`, `horn()`. `SNB` espone gli strumenti interni per un modulo nuovo (esempio: `riferimento/suono2.js`). Per aggiungere registrazioni: `pipeline/suoni.py`. I rotori non ci sono ancora.
+Voci: il sistema è in `riferimento/voci.js` (strisce di voce, labbra che si muovono). Le registrazioni non sono incluse perché in parte vengono da un servizio con licenza non commerciale. Si possono fare in locale con modelli liberi: Kokoro (Apache 2.0) e Chatterbox (MIT; richiede `setuptools<81`).
+
+## 10. Prove
+
+- `strumenti/partita.cjs` è la prova da rifare a ogni modifica importante: gioca da sola una missione intera senza disegnare (mare calcolato in JavaScript, `mare_cpu.js`; pilota automatico, `pilota.js`). `MARE=2` per la notte di burrasca. Va ampliata insieme al gioco.
+- `strumenti/vivo.cjs` tiene la pagina aperta e risponde in pochi secondi a `curl`: è il modo più rapido per provare e fotografare. `strumenti/foto.cjs` fa fotografie da un file JSON. Le immagini vanno **guardate**, con occhio severo: lì si vedono i difetti che i controlli non trovano.
+- Nella pagina: `__sim` (avanti con `tick`, `frame`, `settle`, `setCam`) e `G.dev` (tutto quello che i moduli espongono).
+- Le prove usano Playwright con Chromium: nell'ambiente cloud di Claude Code c'è già; altrove `npm install playwright && npx playwright install chromium`.
+- Con la grafica software un fotogramma costa da 1 a 7 secondi: poche pagine insieme, misure piccole, comandi lunghi sullo sfondo. I fotogrammi al secondo veri si misurano solo sul computer di chi gioca: il contatore è in basso al centro.
+
+Trappole già incontrate:
+
+1. Dopo `tick` (senza disegno) la telecamera e le onde vive restano indietro: prima di fotografare fai `__sim.settle(5)` e qualche `frame(.033,true)` di fila, se no la barca sembra sott'acqua o fuori campo.
+2. Il mare in JavaScript e quello sulla scheda hanno onde diverse: tornando da uno all'altro le barche si riassestano in un paio di secondi.
+3. Ogni materiale regge al massimo 16 texture (contando ombre e ambiente) e circa 15 varying: il mare è già vicino al limite.
+4. Gli shader si compilano la prima volta che un oggetto si vede, e il gioco si blocca un attimo: all'evento `scalda`(1) rendi visibili i tuoi oggetti per tre fotogrammi, a `scalda`(0) rimettili com'erano.
+5. Nessuna lettura dalla scheda grafica nel ciclo di gioco e niente oggetti nuovi a ogni fotogramma: usa vettori riusati.
+6. `alPorto()` e `salpa()` non partono se un cambio di scena è in corso (`occupato`): nelle prove aspetta `!G.dev.occupato()`.
+7. Non costruire la pagina mentre una prova la sta caricando.
+
+## 11. Prestazioni
+
+Livelli di qualità in `LV` (0 il massimo, 7 il minimo sul computer) con un regolatore che scende e risale da solo per tenere i 60 fotogrammi. Le cose nuove devono alleggerirsi ai livelli alti (`lv>=4`) e non costare niente quando non si vedono: livelli di dettaglio per distanza, istanze, materiali condivisi. Riferimento, misurato sulla base a livello 2, ombre e riflessi compresi: dalla banchina 1,9 milioni di triangoli e 440 chiamate di disegno, in mare aperto 750 mila e 140; la nave grande a media distanza ne ha 135 mila. Sul computer dell'utente (Windows, schermo largo circa 2090×990) il gioco di pesca, più pesante di questa base, gira intorno ai 140 fotogrammi al secondo: c'è spazio, ma i mezzi nuovi vanno tenuti sotto i 150 mila triangoli da vicino, con almeno due livelli di dettaglio.
+
+## 12. Pubblicare
+
+`python3 strumenti/sito.py` prepara `sito/` con il solo necessario. Va caricato in un deposito GitHub **nuovo**, con GitHub Pages acceso sul ramo principale. Il deposito `peschereccio` è di un altro gioco: si legge soltanto.

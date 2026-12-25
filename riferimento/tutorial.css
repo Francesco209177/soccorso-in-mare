@@ -1,0 +1,30 @@
+/* ───────── Tutorial: il cartello di Berto, il riflettore sul menu del porto, il benvenuto ───────── */
+.tt{position:fixed;z-index:9;left:max(16px,env(safe-area-inset-left));top:250px;width:clamp(300px,23vw,392px);box-sizing:border-box;padding:16px 18px 14px;border-radius:14px;background:rgba(8,22,30,.90);border:1px solid rgba(190,220,235,.18);box-shadow:0 18px 50px rgba(0,0,0,.42);color:#eaf1f2;overflow:hidden;opacity:0}
+.tt[hidden]{display:none}.tt.va{opacity:1;animation:ttin .42s cubic-bezier(.2,.8,.2,1)}@keyframes ttin{from{opacity:0;translate:-22px 0}}
+.fermo .tt{visibility:hidden}.tt.ds{left:auto;right:24px;top:auto;bottom:28px}.tt.su{top:auto;bottom:150px;left:24px}
+.tt header{display:flex;gap:13px;align-items:center}.ttF{flex:none;width:58px;height:58px;border-radius:50%;background:#2a4452 url(guida.webp) 50% 24%/150% auto;box-shadow:0 0 0 2px rgba(255,207,92,.85)}
+.tt small{display:block;font-size:14px;line-height:1.2;color:var(--dim)}.tt header b{display:block;font:600 27px/1.08 "Barlow Condensed",sans-serif;color:#fff;margin-top:2px;text-wrap:balance}
+.tt p{margin:12px 0 0;font-size:16.5px;line-height:1.46;color:#d5e1e4;text-wrap:pretty}
+.ttK{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:14px}.ttK[hidden]{display:none}.ttT{display:flex;align-items:center;gap:7px}.ttT em{font-style:normal;font-size:15px;color:#b6c8cd}
+.ttK kbd{display:grid;place-items:center;min-width:42px;height:42px;box-sizing:border-box;padding:0 6px;border-radius:9px;background:#eef3f2;color:#10222b;font:600 22px/1 "Barlow Condensed",sans-serif;box-shadow:0 4px 0 #8fa5ac;transition:transform .07s,box-shadow .07s,background .07s}.ttK kbd.l{padding:0 13px;font-size:18px}
+.ttK kbd.giu{transform:translateY(3px);box-shadow:0 1px 0 #8f6a14;background:#ffcf5c}
+.ttM{width:36px;height:44px;display:block}.ttM svg{width:100%;height:100%;fill:none;stroke:#eef3f2;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible}.ttM .p{fill:rgba(255,207,92,.55);stroke:none;animation:ttpul 1.5s infinite}.ttM .f{stroke:#ffcf5c}.ttM.giu .p{fill:#ffcf5c;animation:none}@keyframes ttpul{50%{fill:rgba(255,207,92,.16)}}
+.tt ul{list-style:none;margin:13px 0 0;padding:0;display:grid;gap:7px}.tt ul[hidden]{display:none}.tt li{position:relative;padding-left:30px;font-size:16px;line-height:1.35;color:#c3d2d6}.tt li::before{content:'';position:absolute;left:0;top:0;width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.38)}
+.tt li.si{color:#8fe3b4}.tt li.si::before{border-color:#4fc98a;background:#4fc98a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4 9.500l3.300 3.300L14 6' fill='none' stroke='%23082018' stroke-width='2.600' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 50%/100%;animation:tttic .3s cubic-bezier(.3,1.7,.5,1)}@keyframes tttic{from{transform:scale(.4)}}
+.tt footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}.ttZ{min-height:36px;padding:0;background:none;color:#9fb4ba;font-size:15px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.22)}.ttZ:hover{color:#fff}.ttA{min-height:44px;padding:0 20px;border-radius:9px;background:#d8402a;color:#fff;font:600 20px/1 "Barlow Condensed",sans-serif}.ttA:hover{filter:brightness(1.12)}.ttA[hidden],.ttZ[hidden]{display:none}.ttA:only-of-type{margin-left:auto}
+.ttP{position:absolute;left:0;right:0;top:0;height:4px;background:rgba(255,255,255,.12)}.ttP i{display:block;height:100%;background:#ffcf5c;transform-origin:0 50%;transform:scaleX(0);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.tt.fatto{border-color:rgba(79,201,138,.8)}.tt.fatto header b{color:#8fe3b4}.tt.fatto .ttF{box-shadow:0 0 0 3px #4fc98a;transition:box-shadow .2s}
+/* in mare, durante la lezione: via i cartelli che dicono la stessa cosa */
+.tuto #tmp,.tuto #goal{visibility:hidden}.tuto .mk{font-size:19px}.ttseg #mkA b,.ttseg #mkP b{animation:ttseg 1.2s infinite}@keyframes ttseg{50%{opacity:.45}}
+.lenza.gioco .tt{top:246px}.lelotta .tt p{font-size:15.5px}
+@media(max-height:800px){.tt{top:236px;padding:13px 15px 11px}.tt p{font-size:15.5px;margin-top:9px}.tt header b{font-size:24px}.ttF{width:48px;height:48px}.ttK kbd{min-width:36px;height:36px;font-size:19px}.lenza.gioco .tt{top:232px}}
+.tt.mappa{top:268px}.tt.via{opacity:0;pointer-events:none}.tthl{animation:tthl 1.25s infinite}@keyframes tthl{0%{box-shadow:0 0 0 0 rgba(255,207,92,.85)}80%,100%{box-shadow:0 0 0 16px rgba(255,207,92,0)}}
+/* riflettore */
+#ttV{position:fixed;z-index:8;pointer-events:none;border-radius:16px;border:2px solid #ffcf5c;box-shadow:0 0 0 200vmax rgba(4,12,17,.60),0 0 26px 4px rgba(255,207,92,.42);transition:left .42s cubic-bezier(.2,.8,.2,1),top .42s cubic-bezier(.2,.8,.2,1),width .42s cubic-bezier(.2,.8,.2,1),height .42s cubic-bezier(.2,.8,.2,1)}#ttV.pag{box-shadow:0 0 0 200vmax rgba(4,12,17,.10),0 0 26px 6px rgba(255,207,92,.55)}#ttV[hidden]{display:none}#ttX{position:fixed;inset:0;z-index:7}#ttX[hidden]{display:none}
+.lobby .tt{width:392px}
+/* benvenuto */
+.ttW>div{display:grid;grid-template-columns:minmax(220px,340px) 1fr;width:min(960px,92vw);padding:0!important;overflow:hidden!important}.ttR{display:block;min-height:min(440px,62vh);background:#2a4452 url(guida.webp) 50% 20%/cover}.ttW>div>div{padding:38px 40px 34px;display:flex;flex-direction:column;justify-content:center}
+.ttW h2{font-size:46px;line-height:1.04;text-wrap:balance}.ttW p{margin:16px 0 0;font-size:19px;line-height:1.5;color:#d5e1e4;text-wrap:pretty}.ttW .ttG{color:#ffd98a}
+.ttB{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}.lbU .ttB .go{margin:0}.lbU .no{min-height:56px;padding:0 22px;border-radius:10px;background:rgba(255,255,255,.09);color:#eaf1f2;font:600 20px/1 "Barlow Condensed",sans-serif}.lbU .no:hover{background:rgba(255,255,255,.18)}
+.lbU .pi{display:flex;justify-content:flex-end;align-items:center;gap:12px}.lbU .pi .go{margin:0}
+@media(prefers-reduced-motion:reduce){.tt.va,.tt li.si::before,.ttM .p,.ttseg #mkA b,.ttseg #mkP b{animation:none}#ttV{transition:none}}

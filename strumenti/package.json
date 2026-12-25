@@ -1,0 +1,6 @@
+{
+  "name": "strumenti-soccorso",
+  "private": true,
+  "description": "Controllo dei nomi della pagina costruita. Playwright non serve installarlo se c'e' gia' nel sistema.",
+  "devDependencies": { "eslint": "^9.39.5", "globals": "^17.15.1" }
+}

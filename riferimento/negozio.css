@@ -1,0 +1,38 @@
+/* ── Negozio ── */
+.neg{display:flex;flex-direction:column;min-height:100%}
+.nT{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}.pnl .nT button{min-height:36px;padding:0 11px;background:#1b2a2f;font-size:15px}.pnl .nT button:hover{background:#29393f}.pnl .nT button[aria-pressed=true]{background:var(--ink);color:#132024}
+.nG{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.nG.pv{grid-template-columns:repeat(3,1fr)}
+.pnl .nC{position:relative;display:grid;grid-template-rows:64px auto auto;justify-items:center;align-items:center;padding:8px 8px 9px;min-height:0;background:#17262b;border:2px solid transparent;border-radius:8px;text-align:center;transition:background .15s,transform .15s}.pnl .nC:hover{background:#20343a;transform:translateY(-2px)}.pnl .nC.su{border-color:var(--ink);background:#20343a}
+.nI{width:92px;height:52px;object-fit:contain;display:block}.nI.pr{width:66px;height:66px;background:url(oggetti.webp) 0 0/500% 200% no-repeat}img.nI{width:84px;height:54px;border-radius:2px;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.nC b{font:600 17px/1.12 "Barlow Condensed",sans-serif;color:#fff}.nC span{font-size:15px;color:#ffd76a;font-variant-numeric:tabular-nums}
+.nC .sc,.nC .qt{position:absolute;top:6px;font-style:normal;font-size:13px;line-height:18px;padding:0 6px;border-radius:3px;background:#1d7a4c;color:#fff}.nC .sc{right:6px}.nC .qt{left:6px;background:#0b1316;color:#ffd76a}
+.nD{margin-top:auto;padding:14px 0 10px;position:sticky;bottom:-18px;background:linear-gradient(0deg,#0b1417 88%,transparent)}.nD h3{margin:4px 0 4px;font:600 26px/1.1 "Barlow Condensed",sans-serif}.nD p{margin:0 0 12px;color:#cdd8d9}
+.nB{display:flex;gap:8px}.nB .go{flex:1.3}.pnl .nB button:not(.go){flex:1;background:#29424a}.pnl .nB button:not(.go):hover{background:#365760}.pnl .nB button:disabled{color:#93a4a7;background:#1a262a;cursor:default}.pnl .nB button[aria-pressed=true]{background:var(--ink);color:#132024}
+.nZ{display:flex;align-items:center;gap:8px;margin-top:12px}.nZ span{flex:1;color:var(--dim);font-size:15px}.nZ i{width:46px;height:46px;border-radius:6px;border:1px dashed #4b5d62;display:grid;place-items:center}.nZ i.on{border:1px solid #6d8288;background:#1b2a2f}.nZ .nI.pr{width:40px;height:40px;border:0}
+/* negozio a tutto schermo: scaffale a sinistra, banco in mezzo, scheda del pezzo a destra */
+body[data-sez=N] #porto.lob .lbP{width:min(620px,33vw);min-width:430px}
+.neg.largo{min-height:0;display:block}.neg[hidden]{display:none!important}
+.pnl .largo .nT{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:10px}.pnl .largo .nT button{display:grid;justify-items:center;align-content:center;gap:4px;min-height:66px;padding:0;font:500 15px/1 "Barlow Condensed",sans-serif;background:#12303c;border-radius:10px;color:#c9d8dc}.largo .nT svg{width:27px;height:27px}.pnl .largo .nT button:hover{background:#1c4352}.pnl .largo .nT button[aria-pressed=true]{background:#e9eff0;color:#10222b}
+.neg:not(.largo) .nT svg{display:none}
+.nI_{margin:0 0 12px;font-size:16px;color:#ffcf5c}
+.pnl .largo .nG.pv{grid-template-columns:repeat(4,1fr)}.pnl .largo .nG{grid-template-columns:repeat(3,1fr);gap:10px;padding:2px 4px 14px 2px}.pnl .largo .nC{grid-template-rows:96px 1fr auto;gap:2px;padding:12px 8px 11px;background:linear-gradient(180deg,#1a3f4e,#102a35);border:2px solid transparent;border-radius:12px}.pnl .largo .nC:hover{background:linear-gradient(180deg,#235467,#153642)}.pnl .largo .nC.su{border-color:#ffcf5c;background:linear-gradient(180deg,#2a6076,#173c4a);box-shadow:0 8px 24px rgba(0,10,16,.4)}
+.largo .nI{width:120px;height:78px}.largo .nI.pr{width:96px;height:96px;filter:drop-shadow(0 6px 8px rgba(0,10,16,.45))}.largo img.nI{width:112px;height:72px}
+.largo .nC b{font-size:18px}.largo .nC span{font:600 19px/1.2 "Barlow Condensed",sans-serif;color:#ffd76a}.nC span.uso{color:#8fe3b0}.nC span.tuo{color:#9fd0de}.nC span.caro{color:#e59a86}
+.largo .nC .sc,.largo .nC .qt{top:8px;font-size:14px;line-height:21px;padding:0 8px;border-radius:11px}.largo .nC .sc{right:8px;background:#d8402a}.largo .nC .qt{left:8px;background:#0a1a22}
+/* scheda del pezzo */
+.lbL{position:absolute;right:var(--lm);top:104px;width:min(410px,23vw);min-width:330px;max-height:calc(100% - 128px);overflow:auto;background:rgba(8,20,28,.93);border:1px solid var(--bo);border-radius:14px;padding:20px 22px 20px;box-shadow:0 18px 60px rgba(0,8,14,.42)}
+.lbL .nD{margin:0;padding:0;position:static;background:none}.lbL h3{margin:0 0 6px;font:600 34px/1.08 "Barlow Condensed",sans-serif;color:#fff;text-wrap:balance}.lbL .nD p.nS{margin:0}
+.lbL .nS{font-size:18px;line-height:1.42;color:#e3ecee}.nE{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 0}.nE i{font-style:normal;font-size:16px;line-height:1.2;padding:6px 11px 7px;border-radius:8px;background:rgba(120,225,165,.15);color:#a4efc0}
+.lbL .nD .nU{margin:14px 0 0;padding:12px 14px 13px;border-radius:10px;background:#12303c;font-size:16px;line-height:1.5;color:#c6d5d9}.nU b{display:block;font-weight:500;font-size:14px;color:#8fd8ea}.nU kbd{margin:0 0 0 2px}
+.nP{display:flex;align-items:baseline;gap:10px;margin:18px 0 10px}.nP b{font:600 36px/1 "Barlow Condensed",sans-serif;color:#ffd76a}.nP s{font-size:18px;color:#93a9b0}.nP span{margin-left:auto;font-size:16px;color:#bccdd2}
+.lbL .nB{display:grid;gap:8px}.lob .lbL .nB button{min-height:50px;font:600 21px/1 "Barlow Condensed",sans-serif;border-radius:10px;background:#1c4352}.lob .lbL .nB button:not(.go):hover:not(:disabled){background:#2a6076}.lob .lbL .nB .go{min-height:66px;font-size:30px;background:linear-gradient(180deg,#e9523a,#c8371f)}.lob .lbL .nB .go:hover:not(:disabled){filter:brightness(1.1)}.lob .lbL .nB button:disabled{background:#1a2b33;color:#7f959c;box-shadow:none}.lob .lbL .nB button[aria-pressed=true]{background:#e9eff0;color:#10222b}
+.lbL .nota{margin-top:10px!important;font-size:16px;color:#f0b2a2}
+.lbL .nZ{display:block;margin-top:18px;padding-top:16px;border-top:1px solid var(--bo)}.lbL .nZ b{display:block;font:600 20px/1.2 "Barlow Condensed",sans-serif;color:#fff}.lbL .nZ div>span{font-size:15px;color:#bccdd2}.nZs{display:flex;gap:9px;margin-top:10px}.lob .lbL .nZs>*{flex:1;height:98px;min-height:0;width:auto;border-radius:10px;border:1.500px dashed rgba(190,220,235,.30);background:none;padding:4px;display:grid;justify-items:center;align-content:center;gap:2px}.lob .lbL .nZs>.on{border:1.500px solid rgba(190,220,235,.24);background:#12303c}.lob .lbL .nZs>.on:hover{background:#4a2620}.lbL .nZs .nI.pr{width:58px;height:58px}.nZs span{font-size:12.500px!important;line-height:1.12;text-align:center;color:#dbe6e8}
+.neg:not(.largo) .nZs{display:flex}.neg:not(.largo) .nZs span{display:none}
+/* fumetto del bottegaio */
+.bgF{position:fixed;left:0;top:0;z-index:4;max-width:290px;padding:13px 17px 14px;border-radius:16px 16px 4px 16px;background:#fbf6e8;color:#1b2a30;font-size:18px;line-height:1.36;font-weight:500;text-wrap:pretty;box-shadow:0 12px 34px rgba(0,10,16,.32);opacity:0;pointer-events:none;transition:opacity .28s}
+.bgF::after{content:'';position:absolute;right:-13px;bottom:0;border:7px solid transparent;border-left-color:#fbf6e8;border-bottom-color:#fbf6e8}
+.bgF.va{opacity:1}body:not([data-sez=N]) .bgF{opacity:0}
+@media(max-width:1700px){.pnl .largo .nG.pv{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:1300px){.pnl .largo .nG,.pnl .largo .nG.pv{grid-template-columns:repeat(2,1fr)}.bgF{max-width:210px;font-size:16px}}
+@media(max-height:900px){.lbL{top:96px;padding:16px 18px}.lbL h3{font-size:29px}.pnl .largo .nC{grid-template-rows:78px auto auto}.largo .nI.pr{width:78px;height:78px}.lob .lbL .nZs>*{height:76px}.lbL .nZs .nI.pr{width:44px;height:44px}.nP{margin:12px 0 8px}}

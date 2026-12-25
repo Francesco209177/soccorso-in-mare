@@ -1,0 +1,11 @@
+// Pagina di prova sempre aperta: si carica una volta (un minuto con la grafica software) e poi si prova in pochi secondi.
+//   node strumenti/vivo.cjs 8123 '{"w":960,"h":540,"px":300000,"lv":3,"S":{"tod":"day","storm":0.3}}' &     aspetta la riga PRONTA
+//   curl -s --data-binary @prova.js http://127.0.0.1:8123/            esegue prova.js nella pagina: s = __sim, d = G.dev; si puo' usare await e return
+//   curl -s --data-binary @prova.js http://127.0.0.1:8123/f/nome      esegue e fotografa la scena in strumenti/foto/nome.jpg
+//   curl -s -XPOST http://127.0.0.1:8123/s/nome                       fotografa la pagina intera, comandi compresi
+//   curl -s -XPOST http://127.0.0.1:8123/fine                         chiude
+const fs=require('fs'),http=require('http'),path=require('path'),PO=+process.argv[2]||8123,J=JSON.parse(process.argv[3]||'{}');
+require('./lib.cjs')({px:J.px||150000,dw:J.dw||128,lv:J.lv??4,...(J.S?{S:J.S}:{}),...(J.cfg||{})},{w:J.w||640,h:J.h||400,dpr:1,touch:J.touch,soft:1}).then(async({b,p,OUT})=>{await p.evaluate(fs.readFileSync(path.join(__dirname,'mare_cpu.js'),'utf8'));
+ const ev=js=>p.evaluate(async js=>{const s=__sim,d=s.G.dev;try{return JSON.stringify(await(0,eval)('(async(s,d)=>{'+js+'\n})')(s,d))}catch(e){return 'ERR '+e.message+(e.stack||'').slice(0,300)}},js);
+ const foto=n=>p.evaluate(()=>{const s=__sim;s.frame(.001,true);const c=document.querySelector('canvas'),k=document.createElement('canvas');k.width=innerWidth;k.height=innerHeight;k.getContext('2d').drawImage(c,0,0,k.width,k.height);return k.toDataURL('image/jpeg',.92)}).then(u=>fs.writeFileSync(path.join(OUT,n+'.jpg'),Buffer.from(u.split(',')[1],'base64')));
+ let coda=Promise.resolve();http.createServer((q,r)=>{let t='';q.on('data',c=>t+=c).on('end',()=>{coda=coda.then(async()=>{const T0=Date.now();if(q.url==='/fine'){r.end('chiusa\n');await b.close();process.exit(0)}const o=t.trim()?await ev(t):'',n=path.basename(q.url);if(q.url.startsWith('/f/'))await foto(n);if(q.url.startsWith('/s/')){await p.evaluate(()=>{__sim.frame(.001,true)});await p.screenshot({path:path.join(OUT,n+'.jpg'),type:'jpeg',quality:88,timeout:60000})}r.end((o??'')+' ['+(Date.now()-T0)+' ms]\n')}).catch(e=>r.end('ERR '+e.message.slice(0,400)+'\n'))})}).listen(PO,'127.0.0.1',()=>console.log('PRONTA'))});

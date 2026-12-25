@@ -1,0 +1,7 @@
+#!/bin/bash
+# scarica dal sito ufficiale di Mesh2Motion (CC0) le animazioni usate per la folla e gli animali. uso: bash m2m_get.sh cartella
+D=$1;mkdir -p $D;B=https://app.mesh2motion.org/assets
+for f in human/skeleton human/model human/variations/base human/variations/mannequin-female fox/skeleton fox/model fox/variations/base fox/variations/dog bird/skeleton bird/model \
+ $(for a in rest-pose walk walk-female walk-formal walk-relaxed walk-happy walk-carry walk-large walk-cautious jog run-female run-stealth sprint idle-a idle-subtle idle-foldarms idle-listening idle-talking idle-talkingphone idle-rail idle-rail-call idle-shakeoff sitting-idle sitting-talking sitting-writing sit-ground-idle sitting-enter sitting-exit fishing-cast fishing-reel fishing-catch fixing-kneeling hammering pick-up pickup-table push rope-pull interact greeting texting-walk farm-watering farm-harvest farm-plantseed consume clapping yes driving guitar-playing crouch-idle shovel-dig shiver head-nod tired-hunched mount-idle singing knock turn-left-90 turn-right-90 idle-lantern kneel drumming cheer-one-arms; do echo human/animations/$a; done) \
+ $(for a in rest-pose idle idle-alert walk trot run sit sleep scratch-ear bark shake-off sneak play-bow; do echo fox/animations/$a; done) $(for a in rest-pose idle walk hop take-off flap glide land; do echo bird/animations/$a; done); do
+ o=$D/$(echo $f | tr / _).glb;[ -s $o ] && continue;curl -sS -m 60 --fail -A "asset-fetch" -o $o $B/$f.glb || { echo manca $f;rm -f $o; };sleep .15;done;ls $D | wc -l;du -sh $D

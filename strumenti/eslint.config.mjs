@@ -1,0 +1,3 @@
+import globals from 'globals';
+const g={...globals.browser};for(const k of ['name','event','status','top','parent','length','origin','screenX','screenY','scrollX','scrollY','open','close','stop','find','focus','blur','print','self','history','location','menubar','external','closed'])delete g[k];
+export default [{files:['*.mjs'],languageOptions:{ecmaVersion:2024,sourceType:'module',globals:g},rules:{'no-undef':'error','no-redeclare':'error','no-const-assign':'error','no-dupe-keys':'error','no-func-assign':'error','no-use-before-define':['off'],'no-unreachable':'warn','no-self-assign':'warn','no-dupe-else-if':'warn'}}];

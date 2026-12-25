@@ -1,0 +1,115 @@
+/* ───────── Tramontana e Levante: tuga, ponti, alberi e attrezzi che il Maestrale non ha (serve solo all'esportazione, come barca_geo.js) ─────────
+   Tramontana: acciaio, prua alta e chiusa, corridoi coperti con le finestrature, plancia avanzata sopra il ponte, due fumaioli, gommone con la sua gru.
+   Levante: legno, poppa tonda, plancia bassa e arretrata, prora lunga e libera con la capra, l'osteriggio e la lancia rovesciata, vele raccolte */
+const FUMO=[[[0,0,0]],[[1.78,.12,-.45],[-1.78,.12,-.45]],[[-.95,-.42,-1.05]]],DIVX=[2.68,2.95,2.63];
+/* ringhiera: punti [x,y,z] alla base, altezze delle traverse (l'ultima e' il corrimano) */
+function ringhiera(P,H,m='white',mc='white',rc=.03,passoM=1){const C=new T.CatmullRomCurve3(P.map(p=>V3(...p)),false,'catmullrom',.02),L=C.getLength(),n=Math.max(1,Math.round(L/passoM)),h=H[H.length-1];for(let i=0;i<=n;i++){const p=C.getPointAt(i/n).toArray();rod(m,p,[p[0],p[1]+h,p[2]],.021);cyl(m,.045,.045,.014,[p[0],p[1]+.007,p[2]],0,14)}for(const q of H)tube(q===h?mc:m,Array.from({length:Math.max(3,Math.ceil(L/.5))+1},(_,i,)=>{const N=Math.max(3,Math.ceil(L/.5)),p=C.getPointAt(i/N);return[p.x,p.y+q,p.z]}),q===h?rc:.015,Math.ceil(L*6))}
+/* salvagente e zattera gonfiabile, coi nomi che il mare puo' strappare */
+function salvagente(s,x,y,z){TAG='sal'+(s>0?'P':'M');perno(TAG,[s*x,y+.34,z],[1,0,0]);tor('float',.3,.078,[s*x,y,z],[0,Math.PI/2,0]);for(let k=0;k<4;k++){const g=new T.TorusGeometry(.3,.083,10,6,.32);g.rotateZ(k*Math.PI/2+.625);g.rotateY(Math.PI/2);add('crate',g,[s*x,y,z])}rope('rope',Array.from({length:17},(_,k)=>{const a=k/16*6.2832,r=.40+.035*Math.abs(Math.sin(a*2));return[s*(x+.03),y+Math.sin(a)*r,z+Math.cos(a)*r]}),.011,70);TAG=''}
+function zattera(s,x,y,z){TAG='zat'+(s>0?'P':'M');perno(TAG,[x,y,z]);cyl('white',.32,.32,1.15,[x,y,z],[Math.PI/2,0,0],26);for(const dz of[-.35,0,.35])tor('dark',.325,dz?.016:.028,[x,y,z+dz]);for(const e of[1,-1]){const g=new T.SphereGeometry(.32,24,8,0,6.2832,0,1.5708);g.scale(1,.35,1);add('white',g,[x,y,z+e*.575],[e*Math.PI/2,0,0])}for(const dz of[-.35,.35])rbox('steel',.07,.055,.035,[x,y+.335,z+dz],0,.01);TAG='';
+ for(const dz of[-.3,.3]){box('steel',.6,.07,.08,[x,y-.40,z+dz]);for(const e of[1,-1])box('steel',.05,.25,.08,[x+e*.27,y-.30,z+dz],[0,0,-e*.35])}rbox('steel',.10,.10,.08,[x-s*.37,y-.30,z+.25],0,.015);rope('rope',[[x-s*.33,y-.25,z+.25],[x-s*.28,y-.13,z+.28],[x-s*.25,y+.10,z+.32],[x,y+.35,z+.35]],.008,30)}
+/* parabordi appesi alla murata: cilindri neri con le catene, o palloni bianchi con la cima */
+function parabordo(s,q,z){const t=tAt(z,1.1),x=s*(halfW(t,1.3)+.20),y=sheer(t),X=s*(halfW(t,y)+.03);TAG='gom'+(s>0?'P':'M')+q;perno(TAG,[X,y+.06,z]);
+ if(MOD===1){cyl('rubber',.19,.19,1.25,[x,1.0,z],[Math.PI/2,0,0],26);for(const e of[1,-1]){const g=new T.SphereGeometry(.19,22,8,0,6.2832,0,1.57);g.scale(1,.4,1);RAW=1;add('rubber',g,[x,1.0,z+e*.625],[e*Math.PI/2,0,0]);RAW=0;for(const o of[.18,.42])tor('rubber',.192,.014,[x,1.0,z+e*o]);tor('steel',.05,.012,[x,1.02,z+e*.72],[0,Math.PI/2,0]);chain([x,1.06,z+e*.72],[X,y-.02,z+e*.50],8,.026)}}
+ else{const r=.20;cyl('crate',r,r,.62,[x,.98,z],0,26);for(const e of[1,-1]){const g=new T.SphereGeometry(r,24,10,0,6.2832,0,1.5708);if(e<0)g.rotateX(Math.PI);RAW=1;add('crate',g,[x,.98+e*.31,z]);RAW=0}cyl('blue',.055,.09,.12,[x,1.52,z],0,18);tor('blue',.045,.016,[x,1.60,z],[0,Math.PI/2,0]);rope('rope',[[x,1.60,z],[x-s*.02,1.66,z],[X,y+.09,z],[X-s*.16,y+.10,z+.02],[X-s*.22,y-.26,z+.03]],.014,40)}TAG=''}
+/* bulbo di prua sotto il galleggiamento */
+function bulbo(s){if(s<0)return;const g=new T.SphereGeometry(1,44,28);g.scale(.56,.60,1.70);g.translate(0,-1.26,zBow(-1.26)+.15);const P=g.attributes.position,U=g.attributes.uv;for(let i=0;i<P.count;i++)U.setXY(i,.93+.02*P.getX(i),(P.getY(i)+2)/6.4);RAW=1;add('hull',g,undefined,undefined,1);RAW=0}
+/* ponte di lavoro e, piu' in alto, quello del castello; fra i due la paratia */
+function ponte1(){const G=(t0,t1,f,n)=>add('deck',grid(n,12,(k,u)=>{const t=lerp(t0,t1,k),y=f(t);return[(u*2-1)*Math.max(0,halfW(t,y)-(t>.7?.03:.1)),y+.05*(1-(u*2-1)**2),zAt(t,y)]})),b=t=>bordoB(t)-.95;G(.004,.735,b,74);G(.7005,.990,t=>sheer(t)-.30,60);
+ const t=.7015,y1=sheer(.7055)-.27;add('white',flip(grid(24,8,(u,v)=>{const y=lerp(b(t),y1,v);return[(u*2-1)*(halfW(t,y)-.03),y,zAt(t,1.2)]})))}
+/* ── Tramontana ── */
+function tuga1(prof,finestrino){const Y=3.42,Z0=-3.50,Z1=5.92,W=z=>halfW(tAt(z,1.70),1.70),H=Math.PI/2;
+ prof([[-3.4,.95],[5.80,.95],[5.80,3.27],[-3.4,3.27]],4.3,'white');
+ for(const s of[1,-1]){for(let i=0;i<5;i++)finestrino(s,4.7-i*1.62);rod('inox',[s*2.26,1.62,-3.2],[s*2.26,1.62,5.4],.020);for(let i=0;i<9;i++)rod('steel',[s*2.18,1.62,-3+i*1.02],[s*2.26,1.62,-3+i*1.02],.014);
+  rod('steel',[s*2.22,3.10,-3.3],[s*2.22,3.10,5.5],.030);rod('red',[s*2.23,3.00,-3.3],[s*2.23,3.00,5.5],.018)}
+ RAW=1;add('deck',grid(52,14,(k,u)=>{const z=lerp(Z0,Z1,k);return[(u*2-1)*(W(z)-.01),Y+.035*(1-(u*2-1)**2),z]}));add('white',flip(grid(52,14,(k,u)=>{const z=lerp(Z0,Z1,k);return[(u*2-1)*(W(z)-.01),Y-.13,z]})));RAW=0;
+ box('white',2*W(Z0)-.02,.16,.05,[0,Y-.055,Z0]);tube('white',[[-W(Z0)+.03,Y,Z0],[0,Y+.035,Z0],[W(Z0)-.03,Y,Z0]],.030,60);for(let i=0;i<9;i++)box('white',.05,.14,1.0,[-3.0+i*.75,Y-.20,Z0+.55]);
+ /* fiancata coperta: tre finestrature ovali per lato, appoggiate sul capo di banda */
+ const AP=[-2.15,.25,2.65],AW=.98,AH=.57,AY=2.45,ex=5,ZA=-3.46,ZB=4.95,top=Y-.03,bas=z=>Math.min(sheer(tAt(z,1.75))-.02,top-.02),ap=z=>{for(const c of AP){const a=Math.abs(z-c)/AW;if(a<1)return AH*Math.pow(1-Math.pow(a,ex),1/ex)}return 0},X=(z,y,o)=>W(z)-.035*(y-1.76)+o;
+ for(const s of[1,-1]){RAW=1;for(const o of[0,-.045])for(const su of[0,1]){const g=grid(210,5,(u,v)=>{const z=lerp(ZA,ZB,u),b=bas(z),m=Math.max(AY,b),e=ap(z),y=su?lerp(Math.min(top,m+e),top,v):lerp(b,Math.max(b,m-e),v);return[s*X(z,y,o),y,z]});add('white',(s>0)===(o===0)?flip(g):g)}
+  for(const[a,b]of[[3.11,3.25]]){const g=grid(120,1,(u,v)=>{const z=lerp(ZA+.02,ZB-.4,u),y=lerp(a,b,v);return[s*X(z,y,.008),y,z]});add('blue',s>0?flip(g):g)}RAW=0;
+  for(const c of AP){const E=Array.from({length:73},(_,i)=>{const a=i/72*6.2832,q=Math.cos(a),p=Math.sin(a),z=c+AW*Math.sign(q)*Math.abs(q)**(2/ex),y=AY+AH*Math.sign(p)*Math.abs(p)**(2/ex);return[s*X(z,y,-.02),y,z]});tube('white',E,.038,180);rod('inox',[s*X(c,AY-.12,-.02),AY-.14,c-AW+.02],[s*X(c,AY-.12,-.02),AY-.14,c+AW-.02],.018)}
+  rod('white',[s*X(ZA,2.5,-.02),bas(ZA),ZA],[s*X(ZA,2.5,-.02),top,ZA],.055);tube('white',Array.from({length:30},(_,i)=>{const z=lerp(Z0,Z1-.35,i/29);return[s*(W(z)-.02),Y,z]}),.042,110);
+  /* battagliola del ponte superiore: i due tratti che l'onda puo' piegare e quello di prua */
+  const L=(a,b)=>Array.from({length:5},(_,i)=>{const z=lerp(a,b,i/4);return[s*(W(z)-.12),Y,z]});TAG='rin'+(s>0?'P':'M')+0;ringhiera(L(-3.40,-.05),[.36,.70,1.04],'white','inox',.030,.84);TAG='rin'+(s>0?'P':'M')+1;ringhiera(L(.05,3.30),[.36,.70,1.04],'white','inox',.030,.81);TAG='';ringhiera(L(3.40,5.70),[.36,.70,1.04],'white','inox',.030,.77);
+  salvagente(s,W(-.8)-.04,Y+.55,-.80);zattera(s,s*2.62,Y+.47,.86);
+  TAG='ven'+(s>0?'P':'M');{const x=s*2.78,z=-2.55,b=Y;cyl('white',.12,.15,.50,[x,b+.25,z],0,24);cyl('white',.27,.25,.09,[x,b+.60,z],0,30);const g=new T.SphereGeometry(.27,28,10,0,6.2832,0,1.57);g.scale(1,.34,1);RAW=1;add('white',g,[x,b+.645,z]);RAW=0;cyl('dark',.20,.20,.05,[x,b+.53,z],0,24);tor('red',.07,.010,[x,b+.76,z],[H,0,0])}TAG='';
+  /* pianerottolo e scaletta della porta di plancia */
+  const px=s*2.36,py=4.18;box('steel',.86,.05,1.50,[px,py,2.45]);for(let i=0;i<9;i++)box('dark',.80,.012,.05,[px,py+.030,1.82+i*.157]);for(const z of[1.80,3.10])rod('white',[s*2.70,Y,z],[s*2.70,py,z],.030);for(let i=0;i<3;i++)box('steel',.62,.035,.24,[px,py-.20-i*.19,1.58-i*.22]);for(const x of[-.33,.33])trave('white',[px+x,Y+.02,.95],[px+x,py,1.75],.05,.14,.01);
+  ringhiera([[s*2.76,py,1.80],[s*2.76,py,3.18]],[.45,.92],'white','inox',.026,.69);rod('inox',[s*2.76,py+.92,1.80],[s*2.76,Y+.92,.92],.024);rod('white',[s*2.76,Y,.92],[s*2.76,Y+.92,.92],.021);
+  /* golfari e bitte del ponte superiore */
+  for(const z of[-3.15,4.6]){box('steel',.30,.03,.16,[s*(W(z)-.45),Y+.03,z]);for(const o of[-.09,.09])cyl('steel',.045,.05,.18,[s*(W(z)-.45)+o,Y+.12,z],0,18)}}
+ ringhiera([[-W(-3.4)+.12,Y,-3.40],[-1.42,Y,-3.40]],[.36,.70,1.04],'white','inox',.030,.8);ringhiera([[-.68,Y,-3.40],[W(-3.4)-.12,Y,-3.40]],[.36,.70,1.04],'white','inox',.030,.8);
+ for(const x of[-1.3,-.8])rod('white',[x,.9,-3.7],[x,4.46,-3.7],.025);for(let i=0;i<9;i++)rod('white',[-1.3,1.1+i*.32,-3.7],[-.8,1.1+i*.32,-3.7],.018);for(const x of[-1.3,-.8])rod('white',[x,4.46,-3.7],[x,4.46,-3.40],.025);
+ /* basamento della plancia, coi suoi oblo' e la fascia blu */
+ prof([[1.76,3.38],[6.42,3.38],[6.22,4.17],[1.76,4.17]],3.94,'white');for(const s of[1,-1]){box('blue',.012,.12,4.2,[s*2.037,4.06,4.0]);for(const z of[3.75,4.75,5.65]){tor('steel',.15,.028,[s*2.04,3.80,z],[0,H,0]);add('glass',new T.CylinderGeometry(.135,.135,.04,24),[s*2.03,3.80,z],[0,0,H],1)}}
+ box('blue',3.9,.12,.012,[0,4.04,6.315],[-.25,0,0]);
+ /* due fumaioli di lato uniti da un ponte, coi fari di lavoro sul ponte di poppa */
+ TAG='fum0';for(const o of FUMO[1])con(o,fumaiolo);trave('white',[-1.36,5.05,-2.40],[1.36,5.05,-2.40],.26,.20,.03);for(const x of[-.85,0,.85]){rod('steel',[x,4.96,-2.52],[x,4.84,-2.58],.014);led([x,4.80,-2.60],.36,.55,Math.PI)}TAG='';
+ gommone(0,3.50,.22);
+ /* gruetta bianca del gommone, piegata */
+ {const g=[-1.45,Y,1.30];cyl('steel',.24,.26,.05,[g[0],Y+.03,g[2]],0,26);for(let k=0;k<8;k++)nut([g[0]+Math.cos(k*.785)*.21,Y+.065,g[2]+Math.sin(k*.785)*.21],'y',.016);cyl('white',.11,.14,1.70,[g[0],Y+.88,g[2]],0,24);trave('white',[g[0],Y+1.66,g[2]],[-.95,Y+1.98,-1.05],.14,.20,.02);rod('dark',[g[0]+.05,Y+1.05,g[2]-.06],[-1.32,Y+1.62,.60],.05);rod('inox',[-1.36,Y+1.46,.80],[-1.27,Y+1.72,.32],.026);cyl('steel',.07,.07,.10,[-.95,Y+1.90,-1.05],[0,0,H],18);rod('wire',[-.95,Y+1.86,-1.05],[-.95,Y+1.30,-1.05],.008);tor('steel',.045,.012,[-.95,Y+1.25,-1.05]);rbox('dark',.16,.24,.12,[g[0]-.18,Y+1.10,g[2]],0,.02)}
+ /* castello: paraonde a cuneo, osteriggio stagno, bitte */
+ {const z=7.55,y=ponte(z);for(const s of[1,-1]){const a=[0,y+.26,z+.62],b=[s*1.75,y+.22,z-.45];RAW=1;const g=grid(14,3,(u,v)=>[lerp(a[0],b[0],u),lerp(y-.03,y+.62-.12*u,v),lerp(a[2],b[2],u)+.16*(1-v)*0+.14*v]);add('white',s>0?g:flip(g));RAW=0;tube('white',[[0,y+.60,z+.76],[s*1.75,y+.50,z-.31]],.028,20);for(let i=1;i<4;i++){const u=i/4;trave('white',[s*1.75*u,y,lerp(a[2],b[2],u)-.42],[s*1.75*u,y+.50,lerp(a[2],b[2],u)+.08],.03,.05,.004)}}
+  for(const s of[1,-1]){const Z=11.2,Yb=ponte(Z),x=s*.62;box('steel',.42,.04,.20,[x,Yb+.02,Z]);for(const o of[-.12,.12]){cyl('steel',.06,.07,.30,[x+o,Yb+.17,Z],0,20);cyl('steel',.085,.085,.025,[x+o,Yb+.32,Z],0,20)}}
+  /* prora chiusa: tubo del bordo e asta di prua col fanale di fonda */
+  const z1=zBow(4.2)-.22,y1=ponte(z1);rod('white',[0,y1,z1-.15],[0,y1+1.75,z1-.15],.035);cyl('dark',.06,.06,.10,[0,y1+1.80,z1-.15],0,16);add('crate',new T.SphereGeometry(.055,16,12),[0,y1+1.90,z1-.15])}
+ /* stralli dell'albero a traliccio */
+ line('wire',[0,11.2,3.15],[0,ponte(12.6)+1.0,12.6],.012,.10);for(const s of[1,-1]){line('wire',[s*1.4,10.12,3.15],[s*(W(-.2)-.12),Y+1.04,-.02],.011,.05);line('wire',[s*.1,11.0,3.15],[s*1.95,5.55,-9.42],.011,.12)}}
+/* battello di servizio gonfiabile sulla sella: x, chiglia y, centro z */
+function gommone(x0,y0,z0){const M=new T.Matrix4().makeTranslation(x0,y0,z0),A=(m,g,k)=>{g.applyMatrix4(M);RAW=1;add(m,g,undefined,undefined,k);RAW=0},L=1.42,w=.52,r=.185;
+ const C=new T.CatmullRomCurve3([[w,.42,-L],[w,.42,-.7],[w,.42,.1],[w*.95,.44,.7],[w*.66,.50,1.12],[0,.55,1.32],[-w*.66,.50,1.12],[-w*.95,.44,.7],[-w,.42,.1],[-w,.42,-.7],[-w,.42,-L]].map(p=>V3(...p)));A('float',new T.TubeGeometry(C,130,r,20));
+ for(const s of[1,-1]){const c=new T.ConeGeometry(r,.34,20,3);c.rotateX(-Math.PI/2);c.translate(s*w,.42,-L-.16);A('float',c);for(const z of[-1.1,-.35,.4]){const t=new T.TorusGeometry(r+.004,.016,8,28);t.translate(s*w,.42,z);A('rubber',t)}rope('rope',Array.from({length:13},(_,i)=>{const k=i/12;return[x0+s*(w+r*.93),y0+.46-.055*Math.abs(Math.sin(k*Math.PI*4)),z0-1.1+1.9*k]}),.010,60)}
+ /* carena bianca a V */
+ A('white',grid(40,16,(u,v)=>{const z=lerp(-L,1.22,u),k=clamp((u-.55)/.45,0,1),b=(w-.02)*Math.pow(1-Math.pow(k,2.4),.8),a=(v*2-1);return[b*a,.02+.34*Math.pow(Math.abs(a),1.15)*(1-.2*k)+.40*k*k,z]}));A('crate',grid(20,8,(u,v)=>{const z=lerp(-L+.02,.95,u),k=clamp((u-.6)/.4,0,1);return[(v*2-1)*w*.9*Math.sqrt(1-k*k*.8),.30+.08*k,z]}));
+ const B=(m,W,h,d,x,y,z,b=.03)=>rbox(m,W,h,d,[x0+x,y0+y,z0+z],0,b);B('white',1.02,.42,.05,0,.33,-L+.02,.03);B('pelle',.70,.13,.26,0,.52,-.55,.05);B('white',.62,.22,.24,0,.38,-.55,.03);B('white',.34,.46,.26,0,.55,.10,.05);B('dark',.28,.03,.18,0,.80,.10,.01);{const t=new T.TorusGeometry(.12,.012,8,26);t.rotateX(-.5);t.translate(0,.80,-.06);A('dark',t)}
+ B('dark',.27,.34,.42,0,.93,-L-.20,.07);B('orange',.275,.05,.424,0,.86,-L-.20,.02);B('dark',.12,.62,.20,0,.45,-L-.20,.03);B('dark',.09,.16,.42,0,.12,-L-.18,.03);for(let k=0;k<3;k++){const g=new T.SphereGeometry(.10,12,8);g.scale(.42,1,.12);g.rotateY(.5);g.translate(0,.09,0);g.rotateZ(k*2.094);g.translate(0,.12,-L-.42);A('steel',g)}
+ /* sella e cinghie */
+ for(const z of[-.85,.55]){for(const s of[1,-1])trave('steel',[x0+s*.62,y0-.09,z0+z],[x0+s*.12,y0+.05,z0+z],.07,.06,.01);box('steel',1.40,.05,.10,[x0,y0-.075,z0+z]);tube('blue',[[x0-w-r-.02,y0-.05,z0+z],[x0-w-r-.01,y0+.45,z0+z],[x0-w,y0+.62,z0+z],[x0,y0+(z<0?.62:.60),z0+z],[x0+w,y0+.62,z0+z],[x0+w+r+.01,y0+.45,z0+z],[x0+w+r+.02,y0-.05,z0+z]],.013,60)}}
+/* scafo 3 della Tramontana: cintura da ghiaccio a prua e baffo d'acciaio sul dritto */
+function ghiaccio(){for(const s of[1,-1]){const S=(t,y,o)=>[s*(halfW(t,y)+o),y,zAt(t,y)],hi=t=>.98+.55*Math.pow(clamp((t-.5)/.5,0,1),1.5);RAW=1;const g=grid(110,8,(u,v)=>{const t=lerp(.40,.986,passo(u,1.5));return S(t,lerp(-.45,hi(t),v),.030)});add('steel',s>0?flip(g):g);RAW=0;tube('steel',Array.from({length:60},(_,i)=>{const t=lerp(.40,.985,passo(i/59,1.5));return S(t,hi(t),.026)}),.020,150);for(let i=0;i<15;i++){const t=lerp(.42,.96,i/14);tube('steel',Array.from({length:7},(_,k)=>S(t,lerp(-.4,hi(t),k/6),.034)),.012,14);for(const y of[.15,.55,.92])nut(S(t+.006,y,.042),'x',.018)}}
+ tube('steel',Array.from({length:14},(_,i)=>{const y=lerp(-.9,3.3,i/13);return[0,y,zBow(y)+.03]}),.085,50);for(const y of[.4,1.2,2.0,2.8])for(const s of[1,-1])trave('steel',[0,y,zBow(y)+.04],[s*(halfW(.965,y)+.03),y,zAt(.965,y)],.05,.12,.01)}
+/* ── Levante ── */
+function tuga2(prof){const H=Math.PI/2,L='legno',O='ottone',Y=2.88;
+ prof([[-3.40,.95],[1.98,.95],[1.78,2.84],[-3.40,2.84]],3.90,'white');for(const s of[1,-1]){
+  /* fianchi a doghe, cornici di legno, tre oblo' d'ottone, tientibene */
+  for(let i=0;i<30;i++)box('white',.012,1.60,.150,[s*2.014,1.96,-3.27+i*.176]);box(L,.05,.15,5.36,[s*2.03,2.83,-.72]);box(L,.04,.17,5.30,[s*2.03,1.08,-.72]);
+  for(const z of[-2.95,-.35,1.15]){add('glass',new T.CylinderGeometry(.19,.19,.06,24),[s*2.03,2.12,z],[0,0,H],1);tor(O,.215,.040,[s*2.045,2.12,z],[0,H,0]);tor(L,.275,.018,[s*2.025,2.12,z],[0,H,0]);for(let k=0;k<8;k++){const a=k*.785;nut([s*2.085,2.12+Math.sin(a)*.215,z+Math.cos(a)*.215],'x',.013,O)}}
+  rod(O,[s*2.13,1.55,-3.2],[s*2.13,1.55,-2.45],.018);rod(O,[s*2.13,1.55,-1.55],[s*2.13,1.55,1.75],.018);for(const z of[-3.15,-2.5,-1.5,-.4,.7,1.7]){rod(O,[s*2.02,1.55,z],[s*2.13,1.55,z],.012)}
+  /* scala di legno alla porta di plancia */
+  for(let i=0;i<5;i++)box(L,.27,.040,.66,[s*2.165,1.22+i*.35,-2.04]);for(const z of[-2.39,-1.69]){box(L,.24,1.86,.035,[s*2.15,1.93,z]);tube(O,[[s*2.26,1.25,z],[s*2.31,2.2,z],[s*2.24,3.5,z],[s*2.04,3.72,z]],.016,30)}
+  salvagente(s,2.085,2.08,-1.05-.0);
+  TAG='ven'+(s>0?'P':'M');con([s*.12,-2.36,3.86],()=>{tube('white',[[s*1.55,3.3,-1.6],[s*1.55,4.25,-1.6],[s*1.55,4.5,-1.52],[s*1.55,4.56,-1.3]],.12,24);const g=new T.CylinderGeometry(.25,.12,.28,24,3,true);add('white',g,[s*1.55,4.57,-1.2],[H,0,0]);add('red',new T.CylinderGeometry(.235,.11,.26,24,1),[s*1.55,4.57,-1.215],[H,0,0]);tor(O,.25,.018,[s*1.55,4.57,-1.06]);cyl(O,.17,.18,.05,[s*1.55,3.33,-1.6],0,26)});TAG='';
+  TAG='rin'+(s>0?'P':'M')+0;ringhiera([[s*1.92,Y+.03,-3.36],[s*1.92,Y+.03,-2.66]],[.30,.78],O,L,.036,.7);
+  /* sulla murata di prua una battagliola bassa di legno */
+  TAG='rin'+(s>0?'P':'M')+1;ringhiera(Array.from({length:7},(_,i)=>{const z=lerp(2.5,5.4,i/6),t=tAt(z,2),y=sheer(t);return[s*(halfW(t,y)-.10),y+.08,z]}),[.42],O,L,.036,.58);TAG=''}
+ box(L,3.96,.15,.05,[0,2.83,-3.445]);box(L,3.96,.15,.05,[0,2.78,1.86],[-.1,0,0]);ringhiera([[-1.92,Y+.03,-3.36],[-.72,Y+.03,-3.36]],[.30,.78],O,L,.036,.6);ringhiera([[-.18,Y+.03,-3.36],[1.92,Y+.03,-3.36]],[.30,.78],O,L,.036,.7);
+ for(let i=0;i<20;i++)box('white',.176,1.60,.012,[-1.72+i*.18,1.96,1.905],[-.105,0,0]);
+ for(const x of[-.70,-.20]){rod(L,[x,.95,-3.70],[x,3.70,-3.70],.030);rod(O,[x,3.66,-3.70],[x,3.66,-3.36],.016)}for(let i=0;i<7;i++)rod(L,[-.70,1.15+i*.30,-3.70],[-.20,1.15+i*.30,-3.70],.022);
+ RAW=1;add('deck',grid(8,18,(k,u)=>[(u*2-1)*1.99,Y+.035,lerp(-3.42,-2.50,k)]));RAW=0;
+ TAG='fum0';con(FUMO[2][0],fumaiolo);TAG='';
+ zattera(1,1.12,Y+.44,-2.99);zattera(-1,-1.52,ponte(2.72)+.43,2.72);
+ suPl(mezzana);capra();osteriggio();lancia(-1.24,3.74,6.05);campana()}
+/* la capra: due gambe di legno a cavallo della prora, il picco di carico coricato, lo strallo con la vela di prua arrotolata */
+function capra(){const L='legno',O='ottone',z=3.55,y=ponte(z)-.02,T0=[0,8.55,4.20],P=(s,k)=>[s*lerp(1.98,.10,k),lerp(y,8.35,k),lerp(z,4.18,k)];
+ for(const s of[1,-1]){const a=P(s,0),b=P(s,1),d=V3(...b).sub(V3(...a)),g=new T.CylinderGeometry(.070,.105,d.length(),22,14);g.applyQuaternion(new T.Quaternion().setFromUnitVectors(V3(0,1,0),d.clone().normalize()));const c=V3(...a).addScaledVector(d,.5);RAW=1;add(L,g,c.toArray());RAW=0;rbox('steel',.34,.05,.34,[a[0],y+.03,a[2]],0,.02);cyl(O,.125,.135,.16,[a[0]-s*.02,y+.12,a[2]+.01],0,24);for(const k of[.33,.66,.96]){const p=P(s,k);cyl(O,.098-.026*k,.100-.026*k,.07,p,0,20)}
+  line('wire',P(s,.97),[s*2.55,sheer(tAt(-.6,1.8))+.1,-.6],.011,.05);rod(O,[s*2.55,sheer(tAt(-.6,1.8))+.08,-.6],[s*2.46,sheer(tAt(-.6,1.8))+.48,-.45],.022)}
+ trave(L,P(1,.60),P(-1,.60),.09,.11,.02);trave(L,P(1,.86),P(-1,.86),.08,.09,.02);cyl(O,.13,.13,.12,[0,8.46,4.19],0,24);{const g=new T.SphereGeometry(.085,20,12);RAW=1;add(O,g,[0,8.58,4.19]);RAW=0}
+ /* lanterna di prora appesa alla traversa */
+ cyl(O,.075,.09,.05,[0,4.95+.55,3.98],0,20);cyl('crate',.06,.06,.14,[0,4.85+.55,3.98],0,18);cyl(O,.085,.075,.04,[0,4.76+.55,3.98],0,20);rod(O,[0,5.52,3.98],[0,P(1,.60)[1]-.05,3.96],.007);
+ /* picco coricato sul lato dritto, con la forcella e il bozzello */
+ {const a=[.92,y+.62,3.70],b=[1.18,ponte(8.0)+.62,8.0],d=V3(...b).sub(V3(...a)),g=new T.CylinderGeometry(.050,.068,d.length(),20,14);g.applyQuaternion(new T.Quaternion().setFromUnitVectors(V3(0,1,0),d.clone().normalize()));RAW=1;add(L,g,V3(...a).addScaledVector(d,.5).toArray());RAW=0;rod('steel',[1.17,ponte(7.8),7.8],[1.17,ponte(7.8)+.55,7.8],.03);tor('steel',.09,.018,[1.17,ponte(7.8)+.64,7.8]);cyl(O,.075,.075,.08,b,[H_(1),0,0],20);rod('steel',[.92,y,3.70],[.92,y+.70,3.70],.04);line('wire',[b[0],b[1]+.05,b[2]-.1],[.08,8.3,4.2],.009,.10);{const c=V3(...a).addScaledVector(d,.55).toArray();for(let k=0;k<5;k++)tor('rope',.075,.012,[c[0],c[1],c[2]+k*.026])}}
+ /* fiocco arrotolato sullo strallo */
+ {const a=[0,sheer(1)+.70,zBow(3.9)-.05],b=[0,8.40,4.32],A=V3(...a),D=V3(...b).sub(A),n=D.clone().normalize(),u=V3(1,0,0),w=n.clone().cross(u),q=k=>A.clone().addScaledVector(D,k);line('wire',a,b,.012);const g=grid(150,30,(U,v)=>{const k=lerp(.05,.90,U),an=v*2*Math.PI,r=(.030+.085*Math.pow(Math.sin(Math.PI*Math.min(1,U*.92+.08)),.6)*(1.1-.7*U))*(1+.10*Math.sin(an*4+U*60)+.05*Math.sin(an*7-U*37)),c=q(k);return c.addScaledVector(u,Math.cos(an)*r).addScaledVector(w,Math.sin(an)*r).toArray()});RAW=1;add('vela',flip(g));RAW=0;for(let i=0;i<9;i++){const c=q(.09+i*.092);rope('rope',Array.from({length:9},(_,j)=>{const an=j/8*6.2832,r=.118-.007*i;return c.clone().addScaledVector(u,Math.cos(an)*r).addScaledVector(w,Math.sin(an)*r).toArray()}),.008,26,5)}}}
+const H_=k=>k*Math.PI/2;
+/* osteriggio: due falde di vetro col telaio di legno e le sbarre d'ottone */
+function osteriggio(){const L='legno',O='ottone',z=2.72,y=ponte(z)-.02,w=1.30,d=1.05,h=.36;for(const s of[1,-1]){box(L,.06,h,d,[s*(w/2-.03),y+h/2,z]);box(L,w,h,.06,[0,y+h/2,z+s*(d/2-.03)])}
+ for(const s of[1,-1]){RAW=1;const S=(u,v,o)=>[s*lerp(w/2+.04,0,v),y+h+.02+.30*v+o,z+lerp(-d/2-.03,d/2+.03,u)];const g=grid(10,6,(u,v)=>S(u,v,.02));add('glass',s>0?flip(g):g,undefined,undefined,1);RAW=0;for(const u of[0,.333,.667,1]){const a=S(u,0,.025),b=S(u,1,.025);trave(L,a,b,.055,.05,.006)}for(const v of[.03,.97]){const a=S(0,v,.025),b=S(1,v,.025);trave(L,a,b,.06,.05,.006)}for(let i=1;i<9;i++)if(i%3){const a=S(i/9,.06,.06),b=S(i/9,.94,.06);rod(O,a,b,.008)}for(const u of[.17,.5,.83])cyl(O,.018,.018,.05,S(u,.1,.055),0,12)}
+ for(const s of[1,-1]){RAW=1;add(L,(()=>{const g=grid(1,4,(u,v)=>{const x=lerp(-(w/2),w/2,v);return[x,y+h-.02+u*(.34*(1-Math.abs(x)/(w/2))),z+s*(d/2+.005)]});return s>0?flip(g):g})());RAW=0}box(L,.09,.05,d+.12,[0,y+h+.355,z])}
+/* la lancia rovesciata sui suoi legni, legata */
+function lancia(x,z0,z1){const L='legno',n=z1-z0,yb=z=>ponte(z),y=(yb(z0)+yb(z1))/2+.16,inc=Math.atan2(yb(z1)-yb(z0),n),q=(X,Y_,Z)=>[x+X,y+Y_+(Z-n/2)*Math.tan(inc),z0+Z],S=(u,a,o=0)=>{const k=Math.abs(u*2-1),b=.52*Math.pow(1-Math.pow(u>.5?k:k*.80,2.3),.62)+.012,c=Math.cos(a),s=Math.sin(a);return q((b+o)*Math.sign(c)*Math.abs(c)**.72,(.50+o)*Math.pow(s,.80)*(1-.20*k*k)+.05*k*k,u*n)};
+ RAW=1;add('crate',grid(48,26,(u,v)=>S(u,v*Math.PI)));add(L,flip(grid(48,14,(u,v)=>S(u,v*Math.PI,-.02))));RAW=0;for(const a of[.10,.36,.66,.98]){for(const s of[a,Math.PI-a])tube('crate',Array.from({length:25},(_,i)=>S(.02+i*.04,s,.004)),.008,50)}for(const s of[.02,Math.PI-.02])tube(L,Array.from({length:25},(_,i)=>S(.01+i*.0408,s,.014)),.026,60);
+ tube(L,Array.from({length:21},(_,i)=>S(.02+i*.048,Math.PI/2,.030)),.030,60);tube('blue',Array.from({length:25},(_,i)=>S(.02+i*.04,.20,.007)),.018,50);tube('blue',Array.from({length:25},(_,i)=>S(.02+i*.04,Math.PI-.20,.007)),.018,50);
+ for(const u of[.24,.76]){const c=q(0,0,u*n);box(L,1.30,.12,.12,[c[0],yb(c[2])+.05,c[2]]);rope('rope',Array.from({length:15},(_,i)=>S(u,i/14*Math.PI,.022)),.013,60);for(const s of[1,-1])tor('steel',.045,.010,[x+s*.60,yb(c[2])+.05,c[2]],[0,Math.PI/2,0])}for(const s of[1,-1])rod(L,q(s*.70,-.08,.25),q(s*.70,-.08,n-.35),.020)}
+/* campana di bronzo davanti alla plancia */
+function campana(){const O='ottone';suPl(()=>{const p=[-1.62,4.62,3.93];tube(O,[[p[0],p[1]+.20,p[2]-.20],[p[0],p[1]+.24,p[2]-.06],[p[0],p[1]+.20,p[2]+.02]],.012,20);const g=new T.LatheGeometry([[.001,.13],[.045,.125],[.062,.09],[.070,.03],[.088,-.03],[.105,-.055],[.098,-.058],[.060,.02],[.001,.10]].map(q=>new T.Vector2(...q)),30);RAW=1;add(O,g,[p[0],p[1]+.05,p[2]+.02]);RAW=0;rope('rope',[[p[0],p[1]+.02,p[2]+.02],[p[0]+.005,p[1]-.10,p[2]+.025],[p[0]-.005,p[1]-.22,p[2]+.02]],.009,20)})}

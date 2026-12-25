@@ -1,0 +1,16 @@
+/* ── Carta dei mondi e viaggio ── */
+.vic{position:fixed;z-index:4;right:0;top:0;bottom:0;left:calc(254px + min(500px,36vw) + 22px);width:calc(100vw - 254px - min(500px,36vw) - 22px);height:100vh;opacity:0;pointer-events:none;clip-path:inset(0 0 0 100%);transition:clip-path .9s cubic-bezier(.2,.8,.2,1),opacity .4s}
+.vic.su{opacity:1;pointer-events:auto;clip-path:inset(88px 34px 26px 0 round 8px)}
+.vic.piena{left:0;width:100vw;clip-path:inset(0);z-index:5}
+.vic.nuova{animation:vinu .9s}@keyframes vinu{30%{filter:brightness(1.35) saturate(1.2)}}
+@media(max-width:1180px){.vic{left:676px;width:calc(100vw - 676px)}}
+.viM{border-radius:8px;overflow:hidden;background:#17262b;margin-bottom:10px;transition:background .25s}.viM.su{background:#20343a}
+.pnl .viI,.lob .viI{position:relative;display:block;width:100%;height:104px;padding:0 16px 12px;text-align:left;background-size:cover;background-position:50% 46%;border-radius:0;transition:height .35s cubic-bezier(.2,.8,.2,1),filter .2s}
+.lob .viI:hover{filter:brightness(1.14)}.viM.su .viI{height:176px}
+.viI::before{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(6,12,15,.82),rgba(6,12,15,.05) 70%)}
+.viI b,.viI span,.viI i{position:absolute;left:16px;font-style:normal}.viI b{bottom:27px;font:600 29px/1 "Barlow Condensed",sans-serif;color:#fff}.viI span{bottom:8px;font-size:15px;color:#d8e2e2}.viI i{left:auto;right:14px;bottom:11px;font:600 21px/1 "Barlow Condensed",sans-serif;color:#ffd76a}
+.viD{padding:12px 16px 16px}.viD p{margin:0 0 10px}.viD dl{display:grid;grid-template-columns:64px 1fr;gap:4px 10px;margin:0 0 14px;font-size:15px}.viD dt{color:var(--dim)}.viD dd{margin:0}.viD .go{width:100%}.viD .nota{margin:10px 0 0}
+.viO{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .7s .3s;background:linear-gradient(0deg,rgba(6,12,15,.86),transparent 26%),linear-gradient(180deg,rgba(6,12,15,.72),transparent 22%)}.viO.on{opacity:1}
+.viO>div{position:absolute;left:clamp(26px,4vw,70px);top:40px}.viO small{display:block;font-size:18px;color:#ffcf5c}.viO b{font:600 clamp(44px,5vw,76px)/1 "Barlow Condensed",sans-serif;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.5)}
+.viO .r{top:auto;bottom:44px;right:clamp(26px,4vw,70px);display:grid;gap:9px}.viO .r span{font:600 30px/1.1 "Barlow Condensed",sans-serif;color:#fff;min-height:33px}.viO .r .en{animation:lbriga .5s cubic-bezier(.2,.8,.2,1)}.viO .r i{display:block;height:4px;background:rgba(255,255,255,.22);border-radius:2px;overflow:hidden}.viO .r u{display:block;height:100%;background:var(--red);transform-origin:0 50%;transform:scaleX(0)}.viO .r em{font-style:normal;color:#dbe4e4;font-variant-numeric:tabular-nums}
+.viO button{position:absolute;right:clamp(26px,4vw,70px);top:44px;pointer-events:auto}

@@ -1,0 +1,14 @@
+// Mare calcolato in JavaScript con lo stesso spettro della pagina (somma di onde): serve a far correre una partita intera in pochi secondi, senza disegnare.
+// Uso nella pagina: __cfg.sea=mkSea(); for(let i=0;i<n;i++)__sim.tick(.033); __cfg.sea=undefined; __sim.settle(10)
+window.mkSea=()=>{const C=[],G=9.81,wd=[Math.cos(.55),Math.sin(.55)],w2=[wd[0]*.42-wd[1]*.91,wd[0]*.91+wd[1]*.42];const ph=[];let last=-1;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const build=cur=>{const Hs=lerp(.9,11.5,Math.pow(cur,1.15)),lp=lerp(48,158,Math.pow(cur,.8)),chop=lerp(1,1.31,cur),wp=Math.sqrt(G*6.2831853/lp),al=5/16*Hs*Hs*wp**4/(G*G)*(1-.287*Math.log(3.3));C.length=0;let n=0;const NW=26,ND=9;
+ for(let i=0;i<NW;i++){const w=wp*(.62+2.6*Math.pow((i+.5)/NW,1.5)),dw=wp*2.6*1.5*Math.pow((i+.5)/NW,.5)/NW,s=w<wp?.07:.09,E=al*G*G/w**5*Math.exp(-1.25*(wp/w)**4)*Math.pow(3.3,Math.exp(-((w-wp)**2)/(2*s*s*wp*wp))),sp=w<wp?9:lerp(9,.9,Math.min(1,Math.max(0,(w/wp-1)/3.5)));
+  const wq=wp*.8,h2=Hs*.42,E2=5/16*h2*h2*wq**4/(G*G)*.65*G*G/w**5*Math.exp(-1.25*(wq/w)**4)*Math.pow(3.3,Math.exp(-((w-wq)**2)/(2*.0036*wq*wq)))*Math.exp(-((Math.max(w/wq-1,0)*1.6)**2));
+  for(let j=0;j<ND;j++){const th=-Math.PI+(j+.5)/ND*2*Math.PI,k=[Math.cos(th+.55),Math.sin(th+.55)],c=Math.cos(th),D=Math.sqrt(sp+.32)/(2*Math.sqrt(Math.PI))*Math.pow(Math.max(.5+.5*c,1e-6),sp),c2=k[0]*w2[0]+k[1]*w2[1],D2=Math.sqrt(14.32)/(2*Math.sqrt(Math.PI))*Math.pow(Math.max(.5+.5*c2,1e-6),14),q=(E*D+E2*D2)*dw*2*Math.PI/ND,K=w*w/G;if(ph[n]===undefined)ph[n]=Math.random()*6.28;const a=Math.sqrt(2*q);if(a>.004)C.push([k[0]*K,k[1]*K,w,a,ph[n],k[0]*chop,k[1]*chop]);n++}}};
+const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+const h=(x,z,t,S)=>{const hb=S.hb.value,hs=S.hs.value;let q=1;const qf=(X,Z)=>{if(hb.w<1)return 1;const dx=X-hb.x,dz=Z-hb.y;return lerp(.055,1,ss(hb.z,hb.w,Math.hypot(dx,dz)))*ss(-60,110,dx*hs.x+dz*hs.y)};let px=x,pz=z,Y=0;for(let it=0;it<3;it++){let X=0,Z=0;Y=0;for(const c of C){const p=c[0]*px+c[1]*pz-c[2]*t+c[4],s=Math.sin(p);Y+=c[3]*Math.cos(p);X-=c[5]*c[3]*s;Z-=c[6]*c[3]*s}q=qf(px,pz);px=x-X*q;pz=z-Z*q}
+ let r=0;const rw=S.rw.value,rx=S.rx.value;if(rw.z>.02){const a=x-rx.x,b=z-rx.y,l=-a*rw.y+b*rw.x,s=a*rw.x+b*rw.y+l*l*.0012,w=s>0?rx.w*.8:rx.w*1.25,u=s/w,v=s/rx.w-2;r=rw.z*Math.exp(-Math.pow(Math.abs(l)/rx.z,4))*(Math.exp(-u*u)-.38*Math.exp(-v*v*.8))}return Y*q+r};
+let tp=0;return(P,H,V,t,cur,S)=>{if(Math.abs(cur-last)>.008){last=cur;build(cur)}const dt=t-tp;tp=t;
+ // le sonde mai usate (0,0) si saltano; la velocita' dell'acqua si calcola sotto la barca e si stima per differenza sotto gli altri corpi
+ for(let i=0;i<H.length;i++){const x=P[i*4],z=P[i*4+1];if(!x&&!z&&i>20)continue;const a=h(x,z,t,S);V[i]=i<21?(a-h(x,z,t-.05,S))/.05:dt>1e-4&&dt<.2&&H[i]!==0?Math.max(-9,Math.min(9,(a-H[i])/dt)):0;H[i]=a}}};

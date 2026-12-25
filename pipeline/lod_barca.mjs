@@ -1,0 +1,22 @@
+/* Barche per il telefono: node lod_barca.mjs CARTELLA_CON_MESHOPTIMIZER   (legge ../boat*.json, scrive ../boat*_m.json)
+   Stesso formato delle originali, con un gradino in meno: il primo livello e' il secondo del computer, il secondo e' il terzo, il terzo e' nuovo (circa un quarto dei triangoli).
+   Restano solo i vertici che servono, in ordine per la scheda grafica. I pezzi col nome non si mescolano mai: ognuno si semplifica per conto suo. */
+import fs from'fs';import zlib from'zlib';const D=process.argv[2],{MeshoptSimplifier:S}=await import(D+'/node_modules/meshoptimizer/meshopt_simplifier.js'),{MeshoptEncoder:E}=await import(D+'/node_modules/meshoptimizer/meshopt_encoder.js');await S.ready;await E.ready;
+const apri=o=>{const B=zlib.inflateRawSync(Buffer.from(o.d,'base64')),{n,c,b}=o,out=new Int32Array(n*c);for(let k=0;k<c;k++){let v=0;for(let i=0;i<n;i++){let z=0;for(let q=0;q<b;q++)z|=B[(q*c+k)*n+i]<<(8*q);z>>>=0;v+=(z>>>1)^-(z&1);out[i*c+k]=v}}return out};
+const chiudi=(a,c)=>{const n=a.length/c,z=new Uint32Array(n*c);let mx=0;for(let k=0;k<c;k++){let v=0;for(let i=0;i<n;i++){const d=a[i*c+k]-v;v=a[i*c+k];const q=((d<<1)^(d>>31))>>>0;z[i*c+k]=q;if(q>mx)mx=q}}const b=mx<256?1:mx<65536?2:mx<16777216?3:4,B=Buffer.alloc(n*c*b);for(let q=0;q<b;q++)for(let k=0;k<c;k++)for(let i=0;i<n;i++)B[(q*c+k)*n+i]=(z[i*c+k]>>>(8*q))&255;return{n,c,b,d:zlib.deflateRawSync(B,{level:9}).toString('base64')}};
+for(const f of['boat','boat1','boat2']){const J=JSON.parse(fs.readFileSync(new URL(`../${f}.json`,import.meta.url))),H=J[0],tot=[[0,0,0],[0,0,0]];let nv=[0,0];
+ for(const r of J.slice(1)){const lo=r.d?H.lo1:H.lo,hi=r.d?H.hi1:H.hi,p=apri(r.p),q=apri(r.q),a=apri(r.a),t=apri(r.t),u=r.u&&apri(r.u),n=p.length/3,L=[Uint32Array.from(apri(r.j)),Uint32Array.from(apri(r.k))];
+  const P=new Float32Array(n*3);for(let i=0;i<n*3;i++)P[i]=lo[i%3]+(hi[i%3]-lo[i%3])*p[i]/65535;const cq=q.length/n,ca=a.length/n,ct=t.length/n,NA=9,A=new Float32Array(n*NA),us=r.us||2048;
+  for(let i=0;i<n;i++){for(let k=0;k<3;k++)A[i*NA+k]=q[i*cq+k]/511;for(let k=0;k<4;k++)A[i*NA+3+k]=a[i*ca+k]/255;if(u){A[i*NA+7]=u[i*2]/us;A[i*NA+8]=u[i*2+1]/us}}
+  // terzo livello, pezzo per pezzo
+  const pezzi=new Map;for(let i=0;i<L[1].length;i+=3){const k=t[L[1][i]*ct];let v=pezzi.get(k);if(!v)pezzi.set(k,v=[]);v.push(L[1][i],L[1][i+1],L[1][i+2])}
+  const foto=/foto|ritr|carta|vetro/.test(r.m),err=r.d?.018:foto?.02:.055,fr=foto?.6:.24,out=[];
+  for(const v of pezzi.values()){const mp=new Map,loc=new Uint32Array(v.length);let m=0;v.forEach((x,i)=>{let k=mp.get(x);if(k===undefined)mp.set(x,k=m++);loc[i]=k});const ori=[...mp.keys()],Pl=new Float32Array(m*3),Al=new Float32Array(m*NA);ori.forEach((o,i)=>{Pl.set(P.subarray(o*3,o*3+3),i*3);Al.set(A.subarray(o*NA,o*NA+NA),i*NA)});
+   const w=err*.35,W=[w,w,w,w*.5,w*.5,w*.5,w*.2,foto?.6:.02,foto?.6:.02],tg=Math.max(12,Math.floor(v.length/3*fr)*3);let[R]=S.simplifyWithAttributes(loc,Pl,3,Al,NA,W,null,Math.min(tg,v.length),err,['ErrorAbsolute','Prune','Permissive']);
+   if(R.length>tg*1.5&&!foto)[R]=S.simplifyWithAttributes(R,Pl,3,Al,NA,W.map(x=>x*.4),null,tg,err*1.7,['ErrorAbsolute','Prune','Permissive']);for(const x of R)out.push(ori[x])}
+  L.push(Uint32Array.from(out));
+  // vertici usati, prima quelli del livello leggero: chi disegna poco legge un tratto corto di memoria
+  const inv=[],nuovo=new Int32Array(n).fill(-1),fin=[];for(const k of[2,1,0]){const ord=Uint32Array.from(L[k]);if(!ord.length){fin[k]=ord;continue}/* ordine buono per la memoria della scheda */const mp=new Map,loc=ord.map(x=>{let j=mp.get(x);if(j===undefined)mp.set(x,j=mp.size);return j}),ori=[...mp.keys()],[rm]=E.reorderMesh(loc,true,true),da=new Uint32Array(ori.length);for(let i=0;i<rm.length;i++)if(rm[i]!==0xffffffff)da[rm[i]]=ori[i];for(const x of da)if(nuovo[x]<0){nuovo[x]=inv.length;inv.push(x)}fin[k]=loc.map(j=>nuovo[da[j]])}
+  const pr=(x,c)=>{const o=new Int32Array(inv.length*c);inv.forEach((s,d)=>{for(let k=0;k<c;k++)o[d*c+k]=x[s*c+k]});return chiudi(o,c)};
+  r.p=pr(p,3);r.q=pr(q,cq);r.a=pr(a,ca);r.t=pr(t,ct);if(u)r.u=pr(u,2);['i','j','k'].forEach((k,i)=>{r[k]=chiudi(Int32Array.from(fin[i]),1);tot[r.d?1:0][i]+=fin[i].length/3});nv[0]+=n;nv[1]+=inv.length}
+ fs.writeFileSync(new URL(`../${f}_m.json`,import.meta.url),JSON.stringify(J));console.log(f,'barca',tot[0],'cabina',tot[1],'vertici',nv.join('->'),'KB',fs.statSync(new URL(`../${f}.json`,import.meta.url)).size>>10,'->',fs.statSync(new URL(`../${f}_m.json`,import.meta.url)).size>>10)}

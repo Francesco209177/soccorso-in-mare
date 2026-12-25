@@ -1,0 +1,27 @@
+/* scheda dell'equipaggio */
+.eqG{display:grid;gap:8px;margin-top:12px}
+.eqC{display:grid;grid-template-columns:96px 1fr;gap:4px 14px;padding:10px 12px;background:#17262b;border:2px solid transparent;border-radius:8px}
+.eqC.bordo{border-color:#ffcf5c}
+.eqC.no .eqR{filter:saturate(.55) brightness(.82)}
+.eqR{width:96px;height:120px;object-fit:cover;border-radius:6px;background:#24383e;display:block}
+.eqT b{font:600 22px/1.1 "Barlow Condensed",sans-serif;margin-right:8px}
+.eqT span:not(.liv){color:var(--dim);font-size:15px}
+.eqT .liv{margin-left:10px}
+.eqC p{margin:4px 0 0;font-size:15px;line-height:1.32}
+.eqC .eqX{color:var(--dim)}
+.eqC .eqP{color:var(--dim)}.eqC .eqP.male,.eqC .eqS.male{color:#ffb3a3}
+.eqC .eqS.si{color:#a9dfb4}
+.eqA{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.eqA button{min-height:44px;padding:0 12px;background:#20343a;font-size:15px;font-variant-numeric:tabular-nums}
+.eqA button.pri{background:var(--ink);color:#132024}
+.eqA button:disabled{color:#93a4a7;background:#121d21;cursor:default}
+@media(max-width:480px){.eqC{grid-template-columns:72px 1fr;gap:4px 10px;padding:9px 10px}.eqR{width:72px;height:90px}.eqA button{padding:0 10px}}
+/* fumetto di bordo */
+.eqF{position:fixed;z-index:3;left:calc(104px + env(safe-area-inset-left));bottom:calc(20px + env(safe-area-inset-bottom));max-width:min(290px,34vw);display:grid;grid-template-columns:38px 1fr;column-gap:9px;align-items:center;padding:6px 12px 6px 6px;border-radius:8px;background:#0e1a1ed9;color:var(--ink);pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .28s,transform .28s;font-size:15px;line-height:1.25}
+.eqF.su{opacity:1;transform:none}
+.eqF[hidden]{display:none}
+.eqF img{grid-row:1/3;width:38px;height:47px;object-fit:cover;object-position:50% 22%;border-radius:5px;align-self:center}
+.eqF b{font:600 16px/1.1 "Barlow Condensed",sans-serif;color:#ffcf5c;grid-column:2}
+.eqF span{grid-column:2}
+@media(max-aspect-ratio:1/1){.eqF{left:calc(14px + env(safe-area-inset-left));bottom:calc(212px + env(safe-area-inset-bottom));max-width:min(260px,62vw)}}
+@media(prefers-reduced-motion:reduce){.eqF{transition:none;transform:none}}
