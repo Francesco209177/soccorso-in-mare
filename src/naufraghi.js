@@ -141,6 +141,8 @@ class Naufrago{
  porta(M,padre){const q=nqA.setFromRotationMatrix(M),A=[this.X,this.T];for(const X of A){for(const o of[0,NQ.S,NQ.D,NQ.pS,NQ.pD]){nA.fromArray(X,o).applyMatrix4(M).toArray(X,o)}for(const o of[NQ.S+3,NQ.S+6,NQ.S+9,NQ.D+3,NQ.D+6,NQ.D+9,NQ.pS+3,NQ.pD+3])nA.fromArray(X,o).applyQuaternion(q).toArray(X,o);
    nqB.setFromEuler(neA.set(X[3],X[4],X[5],'YXZ')).premultiply(q);neA.setFromQuaternion(nqB,'YXZ');X[3]=neA.x;X[4]=neA.y;X[5]=neA.z;const w=Math.atan2(2*(q.w*q.y+q.x*q.z),1-2*(q.y*q.y+q.x*q.x));X[NQ.pS+6]+=w;X[NQ.pD+6]+=w}
   for(const o of[0,NQ.S,NQ.D,NQ.pS,NQ.pD])nA.fromArray(this.V,o).applyQuaternion(q).toArray(this.V,o);padre.add(this.P.g)}
+ /* cambia il punto a cui la figura e' appoggiata (pavimento, imbracatura, mare) senza che il corpo si sposti: alla posa nuova ci arriva da sola */
+ cornice(padre,pos,quat){const g=this.P.g;g.updateWorldMatrix(true,false);const M=g.matrixWorld.clone();padre.add(g);g.position.copy(pos);quat?g.quaternion.copy(quat):g.quaternion.identity();g.updateWorldMatrix(true,false);this.porta(M.premultiply(g.matrixWorld.clone().invert()),padre);this.risolvi(0);return this}
  risolvi(dt){const{X,T:Y,V,P,u}=this,e1=Math.exp(-this.om*dt),e2=Math.exp(-this.omM*dt);for(let i=0;i<NQ.n;i++){const m=i>=NQ.S&&i<NQ.pS,w=m?this.omM:this.om,d=X[i]-Y[i],j=V[i]+w*d,E=m?e2:e1;X[i]=Y[i]+(d+j*dt)*E;V[i]=(V[i]-w*j*dt)*E}
   P.zero();P.rad.set(X[0],X[1],X[2]);const r=Math.sin(time*(1.5+this.occ)+this.f)*.012*(1+this.occ);P.e('bacino',X[3],X[4],X[5]).e('vita',X[6]-r*.4,X[7],X[8]).e('torace',X[9]+r,X[10],X[11]).fk(0,3);
   // testa: verso il punto guardato, un po' di collo e un po' di occhi

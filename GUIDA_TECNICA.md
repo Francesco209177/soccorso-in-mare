@@ -121,6 +121,8 @@ Tipi già modellati, con tre livelli di dettaglio: `gozzetto` 4,6 m, `gozzo` 5,9
 **Persone in acqua `DIS`.** `DIS.nuovo(k,x,z,{T,vest,nome})`. Stati `acqua preso bordo perso`. La temperatura decide cosa sa fare: sopra 33 saluta e aiuta, sotto 30,2 non risponde più, sotto 26,8 è tardi.
 **Recupero dal fianco `REC`.** `f` da 0 a 7: accosta, cima al volo, tira, culla, a bordo, panca con coperta. Se la persona non risponde un marinaio si butta con la cima.
 **Motovedetta `VED`.** Stessa fisica dello scafo grande (`HUL[3]`, numeri in `FBV`). `capovolgi(verso)`: il giro completo e il raddrizzamento, una volta per uscita se un'onda anomala la prende di fianco.
+**Animazioni senza scatti.** Una figura `Naufrago` insegue la posa con molle, quindi si muove sempre bene finché non cambia il punto a cui è appoggiata: quando passa da pavimento a cavo, da mare a barella, si usa `n.cornice(padre,posizione,rotazione)`, che la lascia dov'è e poi la fa scivolare nella posa nuova (mai `position.set` e `subito()` su qualcuno che si vede). Per le pose calcolate a mano (`Persona`) c'è `P.sfuma(secondi)` prima del cambio. Il cavo del verricello ha un allungamento disegnato (`VER.el`) che assorbe gli strappi.
+**Mano ferma.** Vicino a chi è in acqua `ELI` passa da solo al volo di precisione; tenendo premuto un comando per più di un secondo si torna al volo normale (`mano()` in `elicottero.js`).
 **Modelli.** `pipeline/mezzi_kit.py` è la cassetta degli attrezzi: `Pelle` è un guscio che si taglia, si dipinge e si buca con funzioni di distanza, così finestrini, portelli e righe di vernice sono precisi. Poi `elicottero3d.py`, `motovedetta3d.py`, `attrezzi3d.py` (attrezzi, aereo, piazzola). Comando: `python pipeline/elicottero3d.py CARTELLA_GIOCO LAVORO PYTHON_CON_BPY CARTELLA_MESHOPTIMIZER [veloce]`.
 
 ### Il cavo e i fari della base
@@ -156,6 +158,8 @@ Voci: il sistema è in `riferimento/voci.js` (strisce di voce, labbra che si muo
 
 - `strumenti/partita.cjs` è la prova da rifare a ogni modifica importante: gioca da sola quattro missioni intere (due chiamate, due mezzi) senza disegnare (mare calcolato in JavaScript, `mare_cpu.js`; pilota automatico, `pilota.js`). Una sola: `node strumenti/partita.cjs eli uomo 2`.
 - `strumenti/vero.cjs` prova il pacchetto `sito/` come lo userebbe una persona: clicca, preme i tasti, controlla errori, file mancanti e chiamate esterne. `node strumenti/vero.cjs eli`, `node strumenti/vero.cjs ved prova/`.
+- `strumenti/fluido.cjs` cerca gli scatti: gioca missioni intere a 60 fotogrammi al secondo e misura telecamera, mezzi, cavo, mani, piedi e testa di ognuno. Nelle fotografie uno scatto non si vede: va rifatta dopo ogni modifica alle animazioni.
+- `strumenti/tremolii.cjs` cerca numeri e scritte che cambiano e tornano indietro di continuo.
 - `strumenti/vetrina.cjs` fotografa un modello da solo, senza mare.
 - `strumenti/vivo.cjs` tiene la pagina aperta e risponde in pochi secondi a `curl`: è il modo più rapido per provare e fotografare. `strumenti/foto.cjs` fa fotografie da un file JSON. Le immagini vanno **guardate**, con occhio severo: lì si vedono i difetti che i controlli non trovano.
 - Nella pagina: `__sim` (avanti con `tick`, `frame`, `settle`, `setCam`) e `G.dev` (tutto quello che i moduli espongono).

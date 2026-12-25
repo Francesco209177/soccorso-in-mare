@@ -125,4 +125,4 @@
 #pausa .corpo>.tasti,#pausa .corpo>.nota{grid-column:1/-1;margin:0}#pausa .tasti{grid-template-columns:auto 1fr;gap:6px 12px}#pausa .tasti li{display:contents}#pausa .tasti kbd{justify-self:start}
 .gioco:not(.volo) #radio{left:calc(max(20px,env(safe-area-inset-left)) + 80px)}
 @media(max-width:1740px){.gioco:not(.volo) #dash{left:max(230px,calc(100vw - 900px))}.gioco:not(.volo) #radio{bottom:112px}}
-@media(max-width:1250px){.volo #dash{left:calc(100vw - 640px)!important;gap:18px}.volo #radio{bottom:104px}}
+@media(max-width:1600px){.volo #dash{left:max(232px,calc(100vw - 810px))!important;gap:18px}.volo #cavo{left:max(200px,calc(100vw - 810px))}.volo #radio{bottom:160px}}
