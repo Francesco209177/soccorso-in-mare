@@ -210,3 +210,8 @@ orchestra.mp3
   Cymbals (susp_hit_softmall_roll2_cresc.wav), di Samulis. https://freesound.org/s/375519/  CC0 1.0
   Gong (gong_hit_mf.wav), di Samulis. https://freesound.org/s/375533/  CC0 1.0
   Bell Tree (bell_tree_metalscrape1.wav), di Samulis. https://freesound.org/s/375595/  CC0 1.0
+
+mezzi.mp3 (elicottero; tagliato da pipeline/suoni_mezzi.py)
+  Helicopter Loop.flac, di qubodup. https://freesound.org/s/187678/  CC0 1.0
+  Inside of a Helicopter.mp3, di waxsocks. https://freesound.org/s/500373/  CC0 1.0
+  Turbine, acqua sotto le pale e argano: generati dal gioco o presi dalle strisce qui sopra

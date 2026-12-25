@@ -1,14 +1,30 @@
-// Pilota automatico per le prove: gira nella pagina, dopo mare_cpu.js. PIL.corri(secondi, finche?) fa scorrere la partita senza disegnare e governa da solo:
-// esce dal porto, va alla zattera, si ferma accanto, aspetta il recupero, rientra. Torna il tempo passato.
-window.PIL=(()=>{const s=__sim,d=s.G.dev,G=s.G,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));let t=0;const log=[];
-const versoP=(x,z,v)=>{const B=s.B,dx=x-B.p.x,dz=z-B.p.z,D=Math.hypot(dx,dz),e=wrap(Math.atan2(dx,dz)-(B.hd||0));s.S.rud=Math.max(-1,Math.min(1,-e*1.6));const vv=v??99;s.S.thr=B.spd<vv?Math.min(1,.35+(vv-B.spd)*.25):-.35;if(Math.abs(e)>1.2)s.S.thr=Math.min(s.S.thr,.5);return D};
-const giro=()=>{const u=d.U();if(!u||u.fine>1)return;const B=s.B,R=u.onda;
- if(R.on&&!R.hit&&R.eta<6&&u.sos.k<.05){const e=wrap(Math.atan2(-R.dx,-R.dz)-(B.hd||0));s.S.rud=Math.max(-1,Math.min(1,-e*1.8));s.S.thr=.7;return}
- const p=(X,Z)=>d.toW(X,Z);
- if(u.sos.s<1||u.dP<130&&u.sos.s===1&&u.Z<70){versoP(...p(0,u.Z<45?70:260));return}
- if(u.sos.s===1){const q=u.sos,D=Math.hypot(q.x-B.p.x,q.z-B.p.z);if(D<19||PIL.fermo&&D<24){PIL.fermo=1;s.S.rud*=.9;s.S.thr=B.spd>.4?-.5:B.spd<-.4?.4:0}else{PIL.fermo=0;
-   // vicino alla zattera: se la prua non punta li' si rallenta quasi a zero e si gira sul posto, se no le si gira intorno senza mai arrivare
-   const e=Math.abs(wrap(Math.atan2(q.x-B.p.x,q.z-B.p.z)-(B.hd||0)));versoP(q.x,q.z,D>120?99:D<60&&e>.45?.5:D>60?5:D>35?3:1.9)}return}
- // rientro: prima la bocca del porto, poi la banchina
- if(u.Z>75)versoP(...p(0,60),u.dP>220?99:4);else versoP(...p(0,-26),u.Z>20?3.6:2.4)};
-return{log,fermo:0,giro,get t(){return t},corri(sec,fin){__cfg.sea=window._sea??=mkSea();const n=Math.round(sec/.033);let i=0;for(;i<n;i++){giro();s.tick(.033);t+=.033;if(fin&&fin(d.U(),i))break}__cfg.sea=undefined;return i*.033}}})();
+// Pilota automatico per le prove: gira nella pagina, dopo mare_cpu.js. PIL.corri(secondi, finche?) fa scorrere la partita senza disegnare e governa da solo il mezzo in uso,
+// usando gli stessi comandi del giocatore (ELI.c, VER.c, S.thr, S.rud e i bottoni d'azione). Torna il tempo passato.
+window.PIL=(()=>{const s=__sim,d=s.G.dev,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),cl=(x,a,b)=>Math.min(b,Math.max(a,x));let t=0;const log=[];
+const premi=id=>{const a=d.AZI.find(a=>a.id===id);if(a&&a.quando()){a.fai();return 1}return 0};
+/* ── elicottero ── */
+const vola=(x,z,q,vmax=60,giu=0)=>{const E=d.ELI,c=E.c,dx=x-E.p.x,dz=z-E.p.z,D=Math.hypot(dx,dz),e=wrap(Math.atan2(dx,dz)-E.hd),co=Math.cos(E.hd),si=Math.sin(E.hd),vf=E.v.x*si+E.v.z*co,vl=E.v.x*co-E.v.z*si;c.av=c.la=c.gi=0;
+ if(D>26){c.gi=cl(e*1.6,-1,1);const vm=Math.min(vmax,Math.max(2.5,(D-10)*.16+Math.max(0,4-Math.abs(e)*4)));c.av=Math.abs(e)<.6?(vf<vm?1:vf>vm+4?-.5:0):0}
+ else{const f=dx*si+dz*co,l=dx*co-dz*si,K=d.VER.on?.30:.16;c.av=Math.abs(f)>1.1?cl(f*K-vf*.25,-1,1):0;c.la=Math.abs(l)>1.1?cl(l*K-vl*.25,-1,1):0;if(Math.abs(c.av)<.06)c.av=0;if(Math.abs(c.la)<.06)c.la=0}
+ const dq=q-E.hm;c.su=Math.abs(dq)>2?cl(dq*.12-E.v.y*.12,-1,1):0;return D};
+const eli=()=>{const u=d.U(),E=d.ELI,V=d.VER,P=d.PIAZ;V.c=0;const n=d.DIS.vicino(E.p.x,E.p.z);
+ if(E.giri<.98&&E.ac){for(const k in E.c)E.c[k]=0;return}
+ if(V.on===1&&V.st!=='pronto'){// il gancio sta a dritta: si porta il gancio sopra la persona
+  const a=V.d&&V.st==='su'?null:n;if(a){const co=Math.cos(E.hd),si=Math.sin(E.hd),gx=-1.52*co+.6*si,gz=1.52*si+.6*co;vola(a.c.p.x-gx,a.c.p.z-gz,17,3)}else{for(const k in E.c)E.c[k]=0}
+  if(V.st==='su')V.c=-1;else if(V.st==='giu'){const h=E.h+2;if(V.sub>.5)V.c=V.L<V.p.distanceTo(E.gancio(E._g??=s.V()))*1.12+1.2?1:V.L>V.p.distanceTo(E._g)*1.35+4?-1:0;else V.c=V.L<h+3?1:0}return}
+ if(n&&!u.fine){const D=vola(n.c.p.x+1.2,n.c.p.z,D_(n,E)>260?70:17,60);if(!n.visto&&D<120)n.visto=1;if(D<4.5&&Math.hypot(E.v.x,E.v.z)<1.6&&E.hm<24&&E.hm>10){premi('cala')}return}
+ // rientro: alto fino alla piazzola, poi giu' piano
+ const D=P.dist(E.p.x,E.p.z),q=D>45?60:D>3.2?16:-2;vola(P.w.x,P.w.z,q+(D<=45?P.y:0),D<200?16:60);if(D<3.2&&Math.hypot(E.v.x,E.v.z)<1.4)E.c.su=E.p.y-P.y>6?-.45:-.22;else if(D<3.2)E.c.su=0};
+const D_=(n,E)=>Math.hypot(n.c.p.x-E.p.x,n.c.p.z-E.p.z);
+/* ── motovedetta ── */
+const versoP=(x,z,v)=>{const B=s.B,dx=x-B.p.x,dz=z-B.p.z,D=Math.hypot(dx,dz),e=wrap(Math.atan2(dx,dz)-(B.hd||0));s.S.rud=cl(-e*1.6,-1,1);const vv=v??99;s.S.thr=B.spd<vv?Math.min(1,.35+(vv-B.spd)*.25):-.35;if(Math.abs(e)>1.2)s.S.thr=Math.min(s.S.thr,.5);return D};
+const ved=()=>{const u=d.U(),B=s.B,R=u.onda,X=d.REC,p=(X_,Z)=>d.toW(X_,Z);
+ if(R.on&&!R.hit&&R.eta<6){const e=wrap(Math.atan2(-R.dx,-R.dz)-(B.hd||0));s.S.rud=cl(-e*1.8,-1,1);s.S.thr=.7;return}
+ const n=d.DIS.vicino(B.p.x,B.p.z);if(X.f>=2&&X.f<=7&&X.d){s.S.rud*=.9;s.S.thr=B.spd>.35?-.4:B.spd<-.35?.35:0;return}
+ if(u.far<150&&u.Z<70){versoP(...p(0,u.Z<45?70:260));return}
+ if(n&&!u.fine){const D=Math.hypot(n.c.p.x-B.p.x,n.c.p.z-B.p.z);if(!n.visto&&D<130)n.visto=1;if(D<17||PIL.fermo&&D<23){PIL.fermo=1;s.S.rud*=.9;s.S.thr=B.spd>.4?-.5:B.spd<-.4?.4:0;premi('cima')}else{PIL.fermo=0;const e=Math.abs(wrap(Math.atan2(n.c.p.x-B.p.x,n.c.p.z-B.p.z)-(B.hd||0)));
+   // si passa di fianco, a otto metri, non addosso
+   const w=Math.atan2(n.c.p.x-B.p.x,n.c.p.z-B.p.z),o=D<90?7.5:0;versoP(n.c.p.x+Math.cos(w)*o,n.c.p.z-Math.sin(w)*o,D>140?99:D<60&&e>.5?.6:D>60?5.5:D>32?3:1.8)}return}
+ if(u.Z>75)versoP(...p(0,60),u.dP>240?99:4.5);else versoP(...p(d.MOOR.x,d.MOOR.z+9),u.Z>20?3.6:2.4)};
+const giro=()=>{const u=d.U();if(!u||u.fine>1)return;d.MZ.t==='eli'?eli():ved()};
+return{log,guida:1,fermo:0,giro,premi,vola,get t(){return t},corri(sec,fin,dt=.033){__cfg.sea=window._sea??=mkSea();const n=Math.round(sec/dt);let i=0;for(;i<n;i++){giro();s.tick(dt);t+=dt;if(fin&&fin(d.U(),i))break}__cfg.sea=undefined;return i*dt}}})();

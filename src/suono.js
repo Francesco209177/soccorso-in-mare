@@ -119,9 +119,9 @@ const casaP=()=>modo==='porto'||modo==='esito'||!!(U&&U.fine>1);
 /* un guaio nel suono non deve mai fermare il gioco: si segnala una volta e si va avanti */
 let guai=0;function audioStep(){try{passo()}catch(e){if(guai++<3)console.error('suono',e)}}
 function passo(){if(!AC||!A.ok||AC.state!=='running')return;const t=AC.currentTime,Z=stato;Z.dt=clamp(time-tG,0,.1);tG=time;if(!Z.dt)return;
- const e=boat.matrixWorld.elements,c=camera.matrixWorld.elements,q=camera.position;lat=e[0]*c[0]+e[1]*c[1]+e[2]*c[2];Z.dist=Math.hypot(q.x-e[12],q.y-e[13]-2,q.z-e[14]);const sopra=!G.cam&&(S.cam===1||S.cam===2||S.cam===5);Z.den=evD!==null?evD:!G.cam&&S.cam===1?1:0;Z.vic=sopra?1:1/(1+Math.max(0,Z.dist-12)/26);Z.casa=casaP();Z.av=B.spd;if(SNB.passo?.(t,Z.dt))return;
+ const e=boat.matrixWorld.elements,c=camera.matrixWorld.elements,q=camera.position;lat=e[0]*c[0]+e[1]*c[1]+e[2]*c[2];Z.dist=Math.hypot(q.x-e[12],q.y-e[13]-2,q.z-e[14]);const sopra=!G.cam&&(S.cam===1||S.cam===2||S.cam===5);const vo_=MZ.t==='eli'&&modo==='uscita';if(vo_)Z.dist=q.distanceTo(ELI.p);Z.den=evD!==null?evD:!G.cam&&S.cam===1?1:0;Z.vic=vo_?(ELI.dentro()?1:1/(1+Math.max(0,Z.dist-14)/30)):sopra?1:1/(1+Math.max(0,Z.dist-12)/26);Z.casa=casaP();Z.av=B.spd;if(SNB.passo?.(t,Z.dt))return;
  onde(t);scricchiola(t);
- if(t-tP<.07)return;const h=Math.min(.25,t-tP);tP=t;strati(t,h);vita(t,h);rete(t,h);musica(t)}
+ if(t-tP<.07)return;const h=Math.min(.25,t-tP);tP=t;strati(t,h);vita(t,h);musica(t)}
 
 /* ── Strati ── */
 const wv={bp:[],w:0};
@@ -148,9 +148,9 @@ function strati(t,h){const Z=stato,cu=cur,de=Z.den,cop=de?.58:1,q=(a,b,x)=>sstep
  const pi=SKU.rain.value;stendi(T0.pio,.44*Math.pow(pi,.85)*(.38+.62*Z.raf)*(1+.25*es)*(de?.5:1),.94+.1*pi);stendi(T0.tetto,de*.42*Math.pow(pi,.8)*(.8+.25*Z.raf),.95+.1*pi);stendi(T0.vetro,de*.26*pi*(.35+.7*Z.raf*(.4+cu)),1);
  motore(t,h)}
 /* Motore: giri e carico sono due cose. In salita i giri calano e lo scarico si apre; con l'elica fuori scappa via */
-function motore(t,h){const Z=stato,e=boat.matrixWorld.elements,th=Math.min(1,Math.abs(S.thr)*(G.en||0))*SNB.giri,su=e[9],fu=sstep(.45,-.35,waterAt(1)-(e[13]-(PICC.on?.55:1.6)*e[5]-(PICC.on?3.4:10.6)*e[9]))*(Z.casa?0:1);if(Z.casa&&modo!=='uscita')Z.acc=0;
+function motore(t,h){const Z=stato,e=boat.matrixWorld.elements,th=Math.min(1,Math.abs(S.thr)*(G.en||0))*SNB.giri,su=e[9],fu=sstep(.45,-.35,waterAt(1)-(e[13]-1.0*e[5]-7.0*e[9]))*(Z.casa?0:1);if(Z.casa&&modo!=='uscita')Z.acc=0;
  const gT=1+2.2*Math.pow(th,.85)-.5*th*clamp(su*3.2,-.35,1)-.25*th*G.ld+1.15*th*fu;Z.giri+=(gT*(1+.012*Math.sin(t*1.7)+.009*Math.sin(t*4.1))-Z.giri)*(1-Math.exp(-h/(fu>.3?.16:gT>Z.giri?.8:.5)));Z.car+=(clamp(th*(.62+clamp(su*2.8,-.35,.8)+.25*G.ld)+Math.max(0,th-(B.lt??th))*1.3-fu*.5,0,1.35)-Z.car)*(1-Math.exp(-h/.35));
- const g=Z.giri*(PICC.on?1.55:[1,1.18,.70][MODB.v]||1)*(1+.03*0),c=Z.car,L=Z.acc*SNB.scoppi*(.24+.42*c+.08*(g-1))*(Z.den?.44:.47*Math.pow(Z.vic,.9)),q=sstep;va(A.sca.frequency,(Z.den?190+130*c+60*(g-1):620+2300*c+520*(g-1))*(.4+.6*Z.vic),.1);
+ const g=Z.giri*1.08*(1+.03*0),c=Z.car,L=Z.acc*SNB.scoppi*(.24+.42*c+.08*(g-1))*(Z.den?.44:.47*Math.pow(Z.vic,.9)),q=sstep;va(A.sca.frequency,(Z.den?190+130*c+60*(g-1):620+2300*c+520*(g-1))*(.4+.6*Z.vic),.1);
  gira(M0[0],L*(1-q(1.5,2.2,g))*.95,g);gira(M0[1],L*q(1.35,2,g)*(1-q(2.7,3.4,g)),g/2.1);gira(M0[2],L*q(2.5,3.2,g)*.8,g/3.54);gira(M0[3],L*(FS.mo0?.62-.4*q(1.6,3,g):1.3),g);
  // l'elica che esce dall'acqua frulla aria e schiuma
  gira(EL,Z.vic*th*fu*.6*Z.acc*(Z.den?.7:1),.8+.35*g,.08);if(fu>.5&&th>.2&&t>(Z.tE||0)){Z.tE=t+2.4;via('remo',.3*Z.vic,0,{r:.7,lp:2200});via('lamento',.10,0,{r:.42,lp:500,dst:A.bar,d:1.2,fo:.4})}}
@@ -159,7 +159,7 @@ function spegnimento(){if(stato.acc)via('spegne',.5*stato.vic,0,{dst:A.bar,lp:26
 
 /* ── Onde vere: tre punti attorno allo scafo (sinistra, dritta, prua). Quando l'acqua ci sale contro, l'onda si sente da quel lato ── */
 const PU=[{i:11,x:2.3,z:.2,s:1},{i:9,x:-2.3,z:.2,s:-1},{i:19,x:0,z:9.4,s:0}];for(const q of PU)Object.assign(q,{h:0,v:0,mn:0,su:0,fa:0,t:0});let tH=0,tF=2;
-function onde(t){const Z=stato;if(Z.casa)return;const e=boat.matrixWorld.elements,dt=Z.dt;for(const q of PU){const h=waterAt(q.i)-(e[13]+(e[1]*q.x+e[9]*q.z)*(PICC.on?.36:1)),v=(h-q.h)/dt;q.h=h;if(Math.abs(v)>16){q.v=0;continue}q.v+=(v-q.v)*Math.min(1,dt*9);
+function onde(t){const Z=stato;if(Z.casa)return;const e=boat.matrixWorld.elements,dt=Z.dt;for(const q of PU){const h=waterAt(q.i)-(e[13]+(e[1]*q.x+e[9]*q.z)*.78),v=(h-q.h)/dt;q.h=h;if(Math.abs(v)>16){q.v=0;continue}q.v+=(v-q.v)*Math.min(1,dt*9);
   if(q.v>.22){if(!q.su){q.su=1;q.mn=h;q.fa=0}if(!q.fa&&h-q.mn>.26&&q.v>.55&&t>q.t){q.fa=1;arriva(q,clamp((q.v-.35)/2.9,0,1.25),t)}}else if(q.v<-.22&&q.su){q.su=0;if(q.fa&&q.s&&Math.random()<.35)via('remo',.10*Z.vic,q.s*lat*.7,{r:rnd(.95,.7),lp:1800,o:.3,fi:.15})}}
  if(B.hit>.07&&t>tH)prua(.5+.62*Math.min(1.3,B.hit),t);
  // creste che frangono: arrivano da sopravento, passano sottovento
@@ -351,7 +351,7 @@ const SU={ok(){avviso(.6,.6);nota(660,.22,.075);nota(990,.42,.075,.13);nota(1980
  avviso,volumi};
 
 /* ── Eventi del gioco ── */
-G.su('salpa',()=>avviamento());G.su('libero',()=>{if(AC&&!stato.acc)avviamento()});G.su('attracca',()=>{setTimeout(spegnimento,1500);if(AC)sollievo(1)});G.su('porto',()=>{stato.acc=0;stato.tA=0;PO.f=226;PO.og=S.tod;PO.or=ORE[S.tod]||12});
+G.su('salpa',()=>{if(MZ.t==='ved')avviamento()});G.su('libero',()=>{if(AC&&!stato.acc)avviamento()});G.su('attracca',()=>{setTimeout(spegnimento,1500);if(AC)sollievo(1)});G.su('porto',()=>{stato.acc=0;stato.tA=0;PO.f=226;PO.og=S.tod;PO.or=ORE[S.tod]||12});
 // lo schianto: due frangenti larghi ai lati, il colpo che cala di tono, la coda d'acqua che si ritira
 function v2(g,p){via('onda',2.1*g,p,{r:.72,su:1});via('banchina',1.7*g,-p,{t:.05,r:.7,su:1});via('onda',1.2*g,-p*1.8,{t:.22,r:.9,su:1});via('corpo',1.1*g,0,{t:.04,r:.6,dst:A.bar,su:1});via('secchio',.9*g,p*1.6,{t:.6,r:.7,su:1})}
 G.su('onda',R=>{minaccia(R)});G.su('colpo',(R,c,s=1)=>{if(!AC)return;const t=AC.currentTime,v=stato.vic,p=rnd(.4,-.4);tH=0;prua(.75+.45*s,t);v2(s*v*(stato.den?.8:1),p);ponte(1.3*s,p,.5);ponte(s,-p,1.1);via('cassetto',.35,.3,{t:.15,dst:A.den});via('cassa',.35*v,-.3,{t:.25});via('ferro',.3*v,.4,{t:.35})});

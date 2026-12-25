@@ -30,7 +30,7 @@ function plVesteU(mt,k){const ob=mt.onBeforeCompile,key=mt.customProgramCacheKey
    vec3 lv=laV+vViewPosition;float d2=dot(lv,lv);lv/=sqrt(d2);reflectedLight.indirectDiffuse+=(laC*(max(dot(normal,lv)*.8+.2,0.)*.50/(d2+.35)+.05)+scC*max(dot(normal,normalize(zf-yf*.6)),0.)*.30)*material.diffuseColor*mix(.45,1.,vAo);}
   vec3 totalDiffuse`)}}
 /* appena e' arrivato, al timone sale il capitano vero al posto della figura semplice */
-function plVero(){if(mobile||PL.um||!PL.tim)return;if(!umOk('capitano')){if(!PL.ud){PL.ud=1;umDati('capitano').catch(()=>{})}return}PL.um=1;const P=umFai('capitano'),v=PL.tim;for(const m of P.parti)if(m.material.userData.u)plVesteU(m.material);P.tinte?.(PIC.UOMO.col,PIC.UOMO.cerata);P.sc=1;P.g.position.copy(v.g.position);P.g.visible=false;cabina.add(P.g);
+function plVero(){if(mobile||PL.um||!PL.tim)return;if(!umOk('capitano')){if(!PL.ud){PL.ud=1;umDati('capitano').catch(()=>{})}return}PL.um=1;const P=umFai('capitano'),v=PL.tim;for(const m of P.parti)if(m.material.userData.u)plVesteU(m.material);P.tinte?.({},0);P.sc=1;P.g.position.copy(v.g.position);P.g.visible=false;cabina.add(P.g);
  (R.compileAsync?R.compileAsync(P.g,camera,scene):Promise.resolve()).catch(()=>{}).then(()=>{v.g.visible=false;cabina.remove(v.g);PL.tim=P})}
 /* maglione di lana greggia, pantaloni blu, berretto scuro, barba grigia: diverso dall'uomo in coperta */
 const PLCOL={maglia:'#c9bda2',calzoni:'#232f3d',stivali:'#2b2119',berretto:'#6b2a22',barba:'#a8a298',capelli:'#8c867b',pelle:'#c08a68'};
@@ -86,7 +86,7 @@ const plSch=new T.ShaderMaterial({uniforms:{t:{value:plTx},lu:{value:1},sw:{valu
  g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('uv',new T.Float32BufferAttribute(V,2));g.setIndex(I);cabina.add(new T.Mesh(g,plSch))}
 const plF=(g,s,t,x,y,c,al='left',w=600)=>{g.font=`${w} ${s}px "Barlow Condensed","Arial Narrow",sans-serif`;g.textAlign=al;g.fillStyle=c;g.fillText(t,x,y)},plN=(n,d=0)=>n.toFixed(d).replace('.',',');
 const plGr=()=>(360-(B.hd||0)*57.29578+360)%360;
-function plRadar(g){const c=186,r=172,u=modo==='uscita'?U:null,rg=RADAR_M,k=r/rg,h=B.hd||0,sn=Math.sin(h),cs=Math.cos(h),pr=(x,z)=>{const a=x-B.p.x,b=z-B.p.z;return[c+(b*sn-a*cs)*k,c-(a*sn+b*cs)*k]};
+function plRadar(g){const c=186,r=172,u=modo==='uscita'?U:null,rg=400,k=r/rg,h=B.hd||0,sn=Math.sin(h),cs=Math.cos(h),pr=(x,z)=>{const a=x-B.p.x,b=z-B.p.z;return[c+(b*sn-a*cs)*k,c-(a*sn+b*cs)*k]};
  g.fillStyle='#05100f';g.fillRect(0,0,512,372);g.save();g.beginPath();g.arc(c,c,r,0,6.3);g.fillStyle='#04211c';g.fill();g.clip();
  // eco del mare e della pioggia
  {const n=60+cur*170,R0=r*(.10+.34*cur);for(let i=0;i<n;i++){const a=Math.random()*6.283,q=R0*Math.pow(Math.random(),.7);g.fillStyle=`rgba(210,200,70,${.10+.35*Math.random()})`;g.fillRect(c+Math.cos(a)*q,c+Math.sin(a)*q,2.5,2)}for(let i=0;i<S.rain*120;i++){const a=Math.random()*6.283,q=r*Math.sqrt(Math.random());g.fillStyle=`rgba(90,190,120,${.12+.2*Math.random()})`;g.fillRect(c+Math.cos(a)*q,c+Math.sin(a)*q,3,2)}}
@@ -152,7 +152,7 @@ function plStep(dt){if(PL.bra1&&!U?.onda.on)PL.bra1=0;const fp=S.cam===1&&!G.cam
  // schizzi e condensa sui vetri
  if(B.hit>.35)PL.sch=Math.min(1,Math.max(PL.sch,B.hit*.7));PL.sch=Math.max(0,PL.sch-dt*.75);uSc.value.set(PL.sch,PL.app,vis&&dentro?1:0,0);PL.app+=((S.rain>.05?.35+.65*S.rain:0)*(MODB.v?0:1)-PL.app)*k(.4);
  if(!vis)return;plGira('timo',PL.th);plGira('leva',PL.fi,-.10);plStrum(dt)}
-G.ogni.push(plStep);
+G.ogni.push(dt=>{if(nave.visible)return plStep(dt);if(PL.den!==dentro){PL.den=dentro;G.di('dentro',dentro?1:0)}});
 function plStrum(dt){const u=modo==='uscita'?U:null,hull=u?.hull??PG.hull,k=d=>1-Math.exp(-dt*d),vic=dentro||camera.position.distanceTo(boat.position)<13;
  // bussola: la rosa resta a nord con un po' di ritardo e ondeggia
  {const v=wrapA(-(B.hd||0)-PL.ros);PL.rov+=(v*26-PL.rov*3.4)*dt;PL.ros=wrapA(PL.ros+PL.rov*dt)}

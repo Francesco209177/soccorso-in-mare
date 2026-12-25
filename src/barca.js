@@ -190,4 +190,4 @@ function moEffetti(dt){const eco=lv>=6;if(!PICC.on)moScafo(dt);
  // luci che ballano dopo una botta, e ogni tanto se lo scafo e' malandato
   if(moLu>0){moLu-=dt;if((moLuT-=dt)<0){moLuT=rnd(.16,.03);if(S.bolt!==false&&Math.random()<.62)lightK*=rnd(.35,.02)}}else if(u&&h<45&&modo==='uscita'&&Math.random()<dt*.09)moLu=rnd(.9,.25)}
 }
-G.ogni.push(moPasso);moPrepara();G.mo={PZ,vetro:moVetro,T:moT,N:moN,F:moF,ac:moAc,ca:moCa,G:moG,A:moA,ms:()=>moMs,colpo:(R,c,s,h)=>G.di('colpo',R,c,s,h)};
+G.ogni.push(dt=>{if(nave.visible)return moPasso(dt);const tf=mWake.uniforms.tf.value;for(let i=0;i<moSc;i++)tf[i].w=0;moSc=0});moPrepara();G.mo={PZ,vetro:moVetro,T:moT,N:moN,F:moF,ac:moAc,ca:moCa,G:moG,A:moA,ms:()=>moMs,colpo:(R,c,s,h)=>G.di('colpo',R,c,s,h)};
