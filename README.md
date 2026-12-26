@@ -5,7 +5,7 @@ Gioco 3D nel browser: qualcuno è in acqua in mezzo alla burrasca. Si esce con l
 Funziona su computer con un browser recente e la scheda grafica attiva. Tastiera e mouse, oppure gamepad.
 
 - Pagina del gioco: `index.html`
-- Pagina di prova, con salvataggio a parte e un pannello per far succedere tutto a comando: `prova/`
+- Pagina di prova, con salvataggio a parte e un pannello per far succedere tutto a comando: `prova/` (oppure `#prova` in fondo all'indirizzo)
 - Da dove viene il materiale: `LICENZE.md`
 
 Nomi, stemmi e livree dei corpi di soccorso sono inventati.
