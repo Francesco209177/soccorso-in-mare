@@ -15,6 +15,8 @@ const MIS={uomo:{n:'Uomo a mare',tod:'night',d:'Di notte, un marinaio è caduto 
 const MEZZI={eli:{n:'Elicottero Albatro',d:'Veloce, arriva dappertutto. Va tenuto fermo sopra le onde mentre il soccorritore scende col verricello.',v:'140 nodi',a:'16 minuti',l:'raffiche e visibilità'},ved:{n:'Motovedetta Procella',d:'Più lenta, non teme il mare. Si mette di traverso per fare riparo e si recupera dal fianco.',v:'25 nodi',a:'illimitata',l:'onde al traverso'}};
 let modo='',U=null,occupato=0;           // modo: '' titolo, 'porto', 'uscita', 'esito', 'libero'. occupato: cambio di scena in corso
 const mol=k=>{let p=1;for(const f of G.mol)p*=f(k)??1;return p};
+/* a schermo nero la scheda grafica prepara tutti i materiali insieme, invece di uno alla volta al primo fotogramma (sui computer Windows fa risparmiare parecchi secondi e non blocca la pagina) */
+const prepara_=async()=>{if(mobile)return;G.nero=1;try{await compila()}finally{G.nero=0}};
 const attesa=ms=>new Promise(r=>setTimeout(r,ms)),quadri=n=>new Promise(r=>{const f=()=>--n<0?r():requestAnimationFrame(f);f()});
 const vib=p=>{if(!PG.vib)return;try{navigator.vibrate?.(p)}catch(e){}try{const m=[].concat(p).reduce((a,b)=>a+b,0);GP.g?.vibrationActuator?.playEffect?.('dual-rumble',{duration:Math.min(450,m*2),strongMagnitude:clamp(m/140,.25,1),weakMagnitude:clamp(m/90,.3,1)})?.catch?.(()=>{})}catch(e){}};
 const tx=(e,v)=>{if(typeof e==='string')e=$(e);if(e.textContent!==v)e.textContent=v};
@@ -79,7 +81,7 @@ async function alPorto(){if(occupato)return;occupato=1;await buio(1,PORT?.ready?
  try{await loadPort()}catch(e){occupato=0;$('intro').classList.remove('off');document.body.classList.add('pre');started=false;$('go').textContent='Riprova';document.querySelector('#intro p').textContent='La base non si è caricata. Controlla la connessione e riprova.';await buio(0);return}
  await Promise.race([Promise.all([VED.carica(),PIAZ.carica(),ELI.carica()]).catch(e=>console.warn(e)),attesa(40000)]);
  U=null;entra();MZ.t='ved';VED.g.visible=true;VED.scafo();VED.fari(VED.LUCI,boat);G.en=1;G.lamp=1;S.storm=.09;S.rain=0;S.tod=MND.ora||'sunset';G.y0=.07;G.p0=.10;G.d0=27;G.near=0;thrS(0);portOn(1);PG.hull=100;metti(MOOR.x,MOOR.z,MOOR.a);parcheggia();G.step=portoStep;G.cam=camPorto;ripT=0;stormi.zero();stormi.porto(mobile?12:20);buoyM.visible=false;
- G.bosco(0);cls('porto');G.di('porto');scheda();scatto();await quadri(3);await buio(0);occupato=0}
+ G.bosco(0);cls('porto');G.di('porto');scheda();scatto();await prepara_();await quadri(3);await buio(0);occupato=0}
 const toW=(X,Z)=>{const w=HB(X,Z);return[w.x,w.z]};
 /* ── schermata della base: tre scelte in fila, poi si parte ── */
 const onda_=t=>nf(lerp(.9,11.5,Math.pow(t,1.15))).replace(',0',''),vento_=t=>nod(lerp(5,27,t));
@@ -104,7 +106,7 @@ async function salpa(){if(occupato)return;occupato=1;await buio(1,'Preparo il me
  {const D=deriva(),e=rnd(6.28),R_=rnd(70,25),x=u.cx+D.x*rnd(1.12,.88)+Math.cos(e)*R_,z=u.cz+D.z*rnd(1.12,.88)+Math.sin(e)*R_;u.vx=x;u.vz=z;M_.chi.forEach(([k,T0,ve,nome],i)=>{const q=i*2.3+e,s=i?rnd(26,12):0;DIS.nuovo(k,x+Math.cos(q)*s,z+Math.sin(q)*s,{T:T0,vest:ve,nome})});if(u.mis==='aereo')aereoMetti(x-windD.x*16,z-windD.y*16,windA+1.3);else peschereccio(u.cx+Math.cos(e+2)*150,u.cz+Math.sin(e+2)*150)}
  G.di('prepara',u);G.step=uscitaStep;ui();cls('uscita');G.di('salpa',u);if(MZ.t==='eli')SNB.stato.acc=0;hT=0;zitto();document.activeElement?.blur?.();
  // qualche fotogramma con tutto visibile, cosi' la scheda grafica prepara i programmi prima di partire
- scalda(1);G.di('scalda',1);scatto(26);G.pause=0;if(mobile)await compila();await quadri(4);G.di('scalda',0);scalda(0);
+ scalda(1);G.di('scalda',1);scatto(26);G.pause=0;if(mobile)await compila();else await prepara_();await quadri(4);G.di('scalda',0);scalda(0);
  await buio(0);occupato=0;for(const t of M_.radio)radioDi(t);radioDi(MZ.t==='eli'?`Albatro, autorizzato al decollo. Vento ${nod(u.wv)} nodi.`:`Procella, via libera. Mare ${m.n.toLowerCase()}, vento ${nod(u.wv)} nodi.`);
  say(MZ.t==='eli'?'Il rotore prende giri: tieni R (o freccia su) per salire':'W e S motore, A e D timone',' ',6)}
 function scalda(v){const o=[];if(v){for(const d of DIS.l){d.n.cop.visible=true}if(VER.S&&MZ.t==='eli')VER.S.P.g.visible=true;if(MZ.t==='ved')for(const n of VED.mozzi)n.P.g.visible=true;if(ZAT){ZAT.rz.visible=ZAT.rn.visible=ZAT.par.visible=true;if(fuG)fuG.visible=true}ELI.dis&&(ELI.dis.visible=ELI.disC.visible=true);if(ELI.fas)ELI.fas.visible=true;if(ZAT)ZAT.cim.visible=ZAT.gal.visible=true;if(MZ.t==='ved')REC.scalda(1)}else{if(MZ.t==='ved')REC.scalda(0);if(ZAT)ZAT.cim.visible=ZAT.gal.visible=false;for(const d of DIS.l)d.n.cop.visible=false;if(VER.S)VER.S.P.g.visible=false;for(const n of VED.mozzi||[])n.P.g.visible=false;if(ZAT)ZAT.rz.visible=ZAT.rn.visible=ZAT.par.visible=false}}

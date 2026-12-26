@@ -1313,7 +1313,7 @@ let dentro=false;
 function cabinaStep(q,dB){const k=dentro=inCab(),lim=q[6]*2.2;uVf.value=k?0:sstep(lim*.7,lim,dB);setLodI(k?(mobile&&lv>2?1:0):dB<q[6]*.55?0:dB<q[6]*1.1?1:dB<lim?2:-1);
  plLuci(k);MI.lume.color.setScalar(nkS*1.5+.03)}
 let shN=-99;scene.matrixWorldAutoUpdate=!mobile;   // sul telefono le posizioni si aggiornano una volta per fotogramma, non a ogni passaggio
-let mirV=true;function present(){if(cfg.skip)return;const q=Q(),dB=camera.position.distanceTo(boat.position);cabinaStep(q,dB);PZ.su();
+let mirV=true;function present(){if(cfg.skip||G.nero)return;const q=Q(),dB=camera.position.distanceTo(boat.position);cabinaStep(q,dB);PZ.su();
  if(mobile)scene.updateMatrixWorld();
  // ombra e riflesso si rifanno ogni tanto, mai nello stesso fotogramma: cosi' nessun fotogramma pesa il doppio
  const fn=frameN++,salto=mirP.distanceToSquared(camera.position)>30,mi=fn%q[2]===0||salto;
