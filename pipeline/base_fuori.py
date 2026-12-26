@@ -8,9 +8,9 @@ for L_ in([(-13.0,-12.15),(-11.2,-12.15),(-9.4,-12.15),(-7.6,-12.15)],[(7.4,-12.
 def palo_seg(x,z,rot,L):   # palo con uno o piu' cartelli [(y, hx, hy, etichetta, tondo)]
     q=su(x,z,0,rot);tubi(K,[q.o,q.p(0,0,2.45)],.028,'grigio',9);torn(K,[(.12,0),(.12,.02),(.05,.04)],'grigio',q.o,SU_,14);q2=Piano(q.p(0,-.045,0),q.X,q.Z)
     for y,hx,hy,nm,to in L:
-        C=cerchio(hx,26) if to else rett(hx,hy,.02,2);prisma(K,q2.sub(0,0,.010),C,.006,'grigio',0,y,0,.002);eti(K,q2,0,y,hx*.985,hy*.985,nm,'qua',.0165,420,cerchio(hx*.985,26) if to else None)
-palo_seg(-15.6,-12.6,PI,[(2.12,.30,.30,'divieto|10',1),(1.62,.36,.14,'t|SOLO MEZZI/DI SOCCORSO|n|b',0)]);palo_seg(11.9,12.7,-2.3,[(2.05,.34,.30,'attenti|ELICA',0),(1.60,.38,.14,'t|NON OLTREPASSARE/CON ROTORE ACCESO|b|#c81a0e',0)]);palo_seg(-12.6,-9.9,PI*.5+.0,[(2.25,.55,.11,'direz|HANGAR|d','' and 1),(1.99,.55,.11,'direz|SEDE E TORRE|d',0),(1.73,.55,.11,'direz|PONTILE|s',0)])
-palo_seg(-6.35,-20.9,PI,[(2.05,.24,.32,'raduno',0)])
+        C=cerchio(hx,26) if to else rett(hx,hy,.02,2);prisma(K,q2.sub(0,0,.010),C,.006,'grigio',0,y,0,.002);prisma(K,Piano(q2.p(0,y,.0105),-q2.X,q2.Y),C,.0025,'grigio',0,0,0,.001);eti(K,q2,0,y,hx*.985,hy*.985,nm,'qua',.0165,420,cerchio(hx*.985,26) if to else None)
+palo_seg(-15.6,-12.6,0,[(2.12,.30,.30,'divieto|10',1),(1.62,.36,.14,'t|SOLO MEZZI/DI SOCCORSO|n|b',0)]);palo_seg(11.9,12.7,-2.3,[(2.05,.34,.30,'attenti|ELICA',0),(1.60,.38,.14,'t|NON OLTREPASSARE/CON ROTORE ACCESO|b|#c81a0e',0)]);palo_seg(-12.6,-9.9,PI*.5+.0,[(2.25,.55,.11,'direz|HANGAR|d','' and 1),(1.99,.55,.11,'direz|SEDE E TORRE|d',0),(1.73,.55,.11,'direz|PONTILE|s',0)])
+palo_seg(-6.75,-20.6,PI,[(2.05,.24,.32,'raduno',0)])
 # stendino delle mute, davanti al deposito: le mute le fa dondolare il gioco (pezzo tut)
 SX,SZ=-16.75,3.6
 for z in(SZ-1.5,SZ+1.5):tubi(K,[(SX-.45,Y0,z),(SX,Y0+2.05,z),(SX+.45,Y0,z)],.026,'inox',8);tubi(K,[(SX-.24,Y0+1.0,z),(SX+.24,Y0+1.0,z)],.016,'inox',6)
@@ -65,7 +65,7 @@ n='pon';PZ2=PZ1+.25
 for i in range(6):
     for j in range(5):box(n,(PX-1.27+.508*i,PY-.40,PZ2+.26+.508*j),(.245,.20,.245),'blus' if (i+j)%2 else 'nero',.05,2)
 for s,m in((-1,'arancio'),(1,'giallo')):motoacqua(n,_pia_moto(PX+s*.72,PY-.34,PZ2+1.30),m,'bianco')
-q=su(PX+1.25,-8.2,PY-Y0,PI);[tubi(n,[q.p(a*.52,0,0),q.p(a*.52,0,1.55)],.022,'inox',7) for a in(-1,1)];cornicetta(n,Piano(q.p(0,-.02,1.18),q.X,q.Z),0,0,.55,.30,.58,.33,.025,'petrolio',0,.01,.004,.008);eti(n,Piano(q.p(0,-.02,1.18),q.X,q.Z),0,0,.55,.30,'pontile','qua',.018,420)
+q=su(PX+1.25,-8.2,PY-Y0,PI);[tubi(n,[q.p(a*.52,0,0),q.p(a*.52,0,1.55)],.022,'inox',7) for a in(-1,1)];cornicetta(n,Piano(q.p(0,-.02,1.18),q.X,q.Z),0,0,.55,.30,.58,.33,.025,'petrolio',0,.01,.004,.008);eti(n,Piano(q.p(0,-.02,1.18),q.X,q.Z),0,0,.55,.30,'pontile','qua',.018,420);box(n,q.p(0,-.012,1.18),(.575,.004,.325),'petrolio',.002,1,q.A)
 [box(n,(PX+1.05,PY+.22,z),(.30,.22,.38),m,.03,2) for z,m in((-2.4,'verdes'),(1.2,'blus'))];rotolo(n,(PX-.95,PY+.01,12.6),SU_,.30,.018,5,'cima',2);rotolo(n,(PX+.95,PY+.01,9.0),SU_,.24,.016,5,'arancio',2)
 A_=np.array((PX-1.35,PY+.06,2.2));B_=np.array((PX-2.85,PY+.98,2.2));d=nor(B_-A_);quad('pas',[A_+(0,0,.28),B_+(0,0,.28),B_-(0,0,.28),A_-(0,0,.28)],'allu');quad('pas',[A_-(0,.03,.28),B_-(0,.03,.28),B_+(0,-.03,.28),A_+(0,-.03,.28)],'allu');[box('pas',A_+(B_-A_)*t+(0,.012,0),(.012,.010,.27),'grigio',.003,1,(d,np.cross((0,0,1),d),(0,0,1))) for t in np.linspace(.06,.94,9)];[tubi('pas',[A_+(0,0,.28),B_+(0,0,.28)],.02,'allu',7) for _ in(0,)];tubi('pas',[A_-(0,0,.28),B_-(0,0,.28)],.02,'allu',7);tubi('pas',[A_+(.05,0,-.28),A_+(.05,.95,-.28),B_+(0,.95,-.28),B_+(0,.0,-.28)],.014,'inox',6)
 # ---------- segni sul piazzale: gomme, olio, crepe, toppe (foglio trasparente)
