@@ -158,17 +158,25 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'sub_esporta.p
 nome_t=lambda pz:np.concatenate([[n]*c for n,c in pz])
 def raggi_par(P,N,T,na,gruppi_,dist,LU=None,su=()):
     """occlusione e, per i pezzi in su, luce delle lampade A e B: quattro processi insieme. gruppi_: (pezzi visti insieme, pezzi da misurare[, distanza])"""
-    f=lambda L:np.array([[*o,*(n if n is not None else (0,0,0)),r,i] for o,n,r,i in L],float).reshape(-1,8);LU=LU or dict(A=[],B=[]);np.savez(TMP+'/rl.npz',P=P,N=N,**{f'T{i}':T[np.isin(na,g[0])] for i,g in enumerate(gruppi_)},**{f'v{i}':np.unique(T[np.isin(na,g[1])]) for i,g in enumerate(gruppi_)},**{f'd{i}':(g[2] if len(g)>2 else dist) for i,g in enumerate(gruppi_)},**{f'L{i}':int(any(x in su for x in g[1])) for i,g in enumerate(gruppi_)},k=len(gruppi_),LA=f(LU['A']),LB=f(LU['B']))
-    m=4;q=[subprocess.Popen([BPY,os.path.join(QUI,'raggi_luce.py'),TMP+'/rl.npz',TMP+f'/rl{i}.npy','8' if VEL else '30',str(i),str(m)],stdout=subprocess.DEVNULL) for i in range(m)]
-    for x in q:
-        if x.wait():raise SystemExit('raggi_luce.py non riuscito')
+    f=lambda L:np.array([[*o,*(n if n is not None else (0,0,0)),r,i] for o,n,r,i in L],float).reshape(-1,8);LU=LU or dict(A=[],B=[]);D_=dict(P=P,N=N,**{f'T{i}':T[np.isin(na,g[0])] for i,g in enumerate(gruppi_)},**{f'v{i}':np.unique(T[np.isin(na,g[1])]) for i,g in enumerate(gruppi_)},**{f'd{i}':(g[2] if len(g)>2 else dist) for i,g in enumerate(gruppi_)},**{f'L{i}':int(any(x in su for x in g[1])) for i,g in enumerate(gruppi_)},k=len(gruppi_),LA=f(LU['A']),LB=f(LU['B']),raggi=8 if VEL else 30);m=4
+    # stessa geometria, stesse lampade, stessi raggi dell'ultima volta: le luci gia' calcolate vanno bene (cambiare solo le quote costa un minuto invece di sei)
+    fatte=[TMP+f'/rl{i}.npy' for i in range(m)];uguali=False
+    if os.path.exists(TMP+'/rl.npz') and all(map(os.path.exists,fatte)):
+        with np.load(TMP+'/rl.npz') as V_:uguali=set(V_.files)|{'raggi'}==set(D_) and all(np.array_equal(V_[k],D_[k]) for k in V_.files) and ('raggi' in V_.files or not VEL)
+        uguali=uguali and min(map(os.path.getmtime,fatte))>os.path.getmtime(TMP+'/rl.npz')
+    if uguali:print('luci: riuso quelle di prima')
+    else:
+        np.savez(TMP+'/rl.npz',**D_);q=[subprocess.Popen([BPY,os.path.join(QUI,'raggi_luce.py'),TMP+'/rl.npz',TMP+f'/rl{i}.npy','8' if VEL else '30',str(i),str(m)],stdout=subprocess.DEVNULL) for i in range(m)]
+        for x in q:
+            if x.wait():raise SystemExit('raggi_luce.py non riuscito')
     A=np.full((len(P),3),np.nan)
     for i in range(m):a=np.load(TMP+f'/rl{i}.npy');A=np.where(np.isnan(a),A,a)
     return A
 def sempl2(R,pz,quote,X,err=.02):
-    """come sempl, ma tiene conto anche di ombre e luci: dove cambiano i triangoli restano"""
+    """come sempl, ma tiene conto anche di ombre e luci: dove cambiano i triangoli restano. Una quota negativa e' uno scarto massimo in metri: -.025 = due centimetri e mezzo,
+    e cosi' le cose piccole (ruote, gambe, ringhiere) non spariscono"""
     J_=[];a=0
-    for n,c in fondi(pz):T_=R['T'][a:a+c];a+=c;us,inv=np.unique(T_,return_inverse=True);J_.append(dict(p=R['P'][us].round(5).ravel().tolist(),a=np.c_[R['N'][us],X[us]].round(3).ravel().tolist(),k=3+X.shape[1],w=[.25]*3+[.10]*X.shape[1],i=inv.ravel().tolist(),n=[max(24,int(q*c if q<=1 else q)) for q in quote.get(n,(.8,.32))],err=.05,f=[]))
+    for n,c in fondi(pz):T_=R['T'][a:a+c];a+=c;us,inv=np.unique(T_,return_inverse=True);J_.append(dict(p=R['P'][us].round(5).ravel().tolist(),a=np.c_[R['N'][us],X[us]].round(3).ravel().tolist(),k=3+X.shape[1],w=[.25]*3+[.10]*X.shape[1],i=inv.ravel().tolist(),n=[[24,-q] if q<0 else max(24,int(q*c if q<=1 else q)) for q in quote.get(n,(.8,.32))],err=.05,f=[]))
     json.dump(J_,open(TMP+'/s.json','w'));r=subprocess.run(['node',os.path.join(QUI,'naufraghi_sempl.mjs'),os.path.abspath(MESHOPT),TMP+'/s.json',TMP+'/t.json'],capture_output=True,text=True)
     if r.returncode:raise SystemExit(r.stderr[:600])
     o=[[],[]];a=0
