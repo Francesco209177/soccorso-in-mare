@@ -1,17 +1,4 @@
-/* ───────── Piazzola, persone in acqua, verricello col soccorritore, recupero dal fianco della motovedetta ───────── */
-
-/* ── PIAZ: la piazzola su pali fuori dal molo di levante (piazzola.json). Misure del porto: X Z ── */
-const PIAZ=(()=>{const s={pronta:0,g:new T.Group(),y:5.6,X:97,Z:36.2,r:10.2},w=HB(s.X,s.Z),cab=new T.Color();let prP=null;s.w=w;s.g.visible=false;scene.add(s.g);
-const nx=.763,nz=.646,ux=V3().copy(HB(nx,nz)),q=new T.Quaternion();{const X=ux.clone().setY(0).normalize(),Y=V3(0,1,0),Z=V3().crossVectors(X,Y);q.setFromRotationMatrix(new T.Matrix4().makeBasis(X,Y,Z))}s.q=q;s.a=Math.atan2(-ux.x,-ux.z)+Math.PI/2;
-s.carica=()=>prP??=(async()=>{const D=await MEZ.carica('piazzola'),g=s.g;g.position.set(w.x,s.y,w.z);g.quaternion.copy(q);s.mat=MEZ.mat(D,{antis:['#30363a',.93,0,'gomma']},.10,{cab});s.pz=[MEZ.pz(D,'piz',s.mat,g)];const d=MEZ.pz(D,'dec',MEZ.decM(MEZ.foglio({grande:'CORVO 1',c1:'#f0e6c4'})),g,{ombra:0});d.layers.disable(1);s.man=MEZ.gr(D.J.man,g);s.pz.push(MEZ.pz(D,'man',s.mat,s.man));
- // luci di bordo e proiettori: un solo oggetto a punti
- const P=[],C=[];for(let i=0;i<8;i++){const a=i*Math.PI/4+Math.PI/8,b=a+Math.PI/4,R_=10.6*.96/Math.cos(Math.PI/8)*.985;for(const k of[0,.5]){P.push(lerp(Math.cos(a),Math.cos(b),k)*R_,.16,lerp(Math.sin(a),Math.sin(b),k)*R_);C.push(.25,1.6,.55)}}for(let i=0;i<12;i++){const a=i*Math.PI/6;P.push(Math.cos(a)*5.6,.05,Math.sin(a)*5.6);C.push(1.5,1.2,.25)}for(const[x,z]of[[8.05,-8.05],[8.05,8.05],[-8.05,8.05]]){P.push(x,1.18,z);C.push(2.6,2.7,2.9)}
- const G_=new T.BufferGeometry();G_.setAttribute('position',new T.Float32BufferAttribute(P,3));G_.setAttribute('color',new T.Float32BufferAttribute(C,3));s.lu=new T.Points(G_,new T.PointsMaterial({map:glow,size:1.5,vertexColors:true,transparent:true,blending:T.AdditiveBlending,depthWrite:false,fog:false,sizeAttenuation:true}));s.lu.frustumCulled=false;g.add(s.lu);s.pronta=1})().catch(e=>{prP=null;console.warn('piazzola',e)});
-s.dist=(x,z)=>Math.hypot(x-w.x,z-w.z);s.sopra=(x,z)=>s.pronta&&s.g.visible&&Math.hypot(x-w.x,z-w.z)<s.r;
-G.ogni.push(dt=>{if(!s.pronta||!s.g.visible)return;const d=camera.position.distanceTo(s.g.position),l=d>90?1:0;if(l!==s.lod){s.lod=l;MEZ.lod(s.pz,l)}const n=townS*Math.min(1,nkS*6);s.lu.material.opacity=n;s.lu.material.size=1.1+d*.012;cab.setRGB(1,.96,.86).multiplyScalar(.42*n*clamp(1.6/pal.exp,.05,1));
- // manica a vento
- const v=uWind.value,k=clamp(Math.hypot(v.x,v.z)/16,.05,1),a=Math.atan2(v.x,v.z)+.10*Math.sin(time*2.1)+.05*Math.sin(time*5.3);s.man.quaternion.copy(q).invert().multiply(pzQ.setFromEuler(pzE.set((1-k)*1.25+.05*Math.sin(time*6.1),a,0,'YXZ')))});
-const pzQ=new T.Quaternion(),pzE=new T.Euler();return s})();
+/* ───────── Persone in acqua, verricello col soccorritore, recupero dal fianco della motovedetta ───────── */
 
 /* velocita' orizzontale dell'acqua in superficie dove l'onda e' alta h: va e vieni dell'onda, piu' la corrente */
 const acquaV=(h,o,dr=.018)=>{const om=Math.sqrt(9.81*6.2832/waves.lp.value),r=clamp(h*om,-3.6,3.6),w=uWind.value,c=U?.cor;o.x=windD.x*r+w.x*dr+(c?c.x:0);o.z=windD.y*r+w.z*dr+(c?c.z:0);return o};
@@ -21,7 +8,7 @@ const acquaV=(h,o,dr=.018)=>{const om=Math.sqrt(9.81*6.2832/waves.lp.value),r=cl
 const DIS=(()=>{const s={l:[],raz:null},a1=V3(),a2=V3(),a3=V3(),q1=new T.Quaternion(),LU=[];
 const NOMI={uomo:'uomo',donna:'donna',ragazzo:'ragazzo'};
 /* quanto scende la temperatura, in gradi al minuto di gioco: tempo compresso, proporzioni vere */
-const freddo=d=>(.40+.42*cur+.10*SKU.rain.value)*(d.k==='ragazzo'?1.22:d.k==='donna'?1.02:1)*(d.st==='preso'?.55:1)*(d.vest||1);
+const freddo=d=>MAPPE[MO].f*(.40+.42*cur+.10*SKU.rain.value)*(d.k==='ragazzo'?1.22:d.k==='donna'?1.02:1)*(d.st==='preso'?.55:1)*(d.vest||1);
 const stato=d=>d.T>33?'lucido':d.T>30.2?'confuso':'non risponde';
 function zero(){for(const d of s.l){d.n.P.g.visible=false;d.n.cop.visible=false;d.c?.via();if(d.luce)d.luce.visible=false}s.l.length=0;s.raz=null;if(ZAT){for(const o of[ZAT.rz,ZAT.rn,ZAT.par])o.visible=false}SKU.raz.value.w=0;LGT.tor.value.w=0}
 /* chi: 'uomo' 'donna' 'ragazzo'; o: T temperatura di partenza, vest quanto lo protegge il vestito, nome */
@@ -162,4 +149,4 @@ G.ogni.push(dt=>{if(!ELI.pronta||!ELI.g.visible){return}try{if(s.st==='pronto'){
 const passoCabina=dt=>{const o=s.on;s.on=0;passo(dt);s.on=o};
 function ricala(){if(s.st!=='pronto')return cala();s.on=1;s.st='bordo';s.t=.95;s.L=1.05;s.d=null;s.k=0;ELI.porT=1;ELI.verr=1}
 Object.assign(s,{carica,zero,cala:()=>s.st==='pronto'?ricala():cala(),sali,LM,chiudi:()=>{if(s.st==='pronto'||s.st==='dentro'){zero()}}});return s})();
-G.dev={...G.dev,PIAZ,DIS,VER};
+G.dev={...G.dev,DIS,VER};

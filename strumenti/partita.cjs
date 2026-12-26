@@ -1,10 +1,11 @@
 // Prova completa: apre la pagina, entra alla base, risponde alla chiamata, il pilota automatico trova chi e' in acqua, lo recupera, rientra e arriva all'esito.
 //   node strumenti/partita.cjs                       tutte le combinazioni, in parallelo: uomo a mare e aereo ammarato, con elicottero e motovedetta
 //   node strumenti/partita.cjs eli uomo [mare 0..2]  una sola: mezzo (eli, ved), chiamata (uomo, aereo)
+//   MONDO=1 (Nord) o 2 (Tropici) nell'ambiente: la stessa prova nelle altre mappe
 // Codice di uscita 0 se tutto e' andato bene
 const fs=require('fs'),path=require('path'),leggi=f=>fs.readFileSync(path.join(__dirname,f),'utf8'),[,,ME,MI,MA]=process.argv;
 if(!ME){const{spawn}=require('child_process');const l=[['eli','uomo',1],['ved','uomo',1],['eli','aereo',0],['ved','aereo',1]];let ko=0,n=l.length;for(const a of l){const p=spawn(process.execPath,[__filename,...a.map(String)]);let t='';p.stdout.on('data',x=>t+=x);p.stderr.on('data',x=>t+=x);p.on('close',c=>{ko|=c;console.log('── '+a.join(' ')+'\n'+t.trim().split('\n').slice(c?-14:-4).join('\n'));if(!--n){console.log(ko?'QUALCOSA NON VA':'TUTTO BENE');process.exit(ko?1:0)}})}return}
-require('./lib.cjs')({lv:7,px:9000},{w:640,h:360}).then(async({b,p,letti,manca})=>{const T0=Date.now(),dico=(...a)=>console.log(((Date.now()-T0)/1000).toFixed(1)+' s',...a);
+require('./lib.cjs')({lv:7,px:9000,...(process.env.MONDO?{mondo:+process.env.MONDO}:{})},{w:640,h:360}).then(async({b,p,letti,manca})=>{const T0=Date.now(),dico=(...a)=>console.log(((Date.now()-T0)/1000).toFixed(1)+' s',...a);
  await p.evaluate(leggi('mare_cpu.js'));await p.evaluate(leggi('pilota.js'));
  await p.evaluate(()=>{window.EV={};__cfg.skip=1;for(const n of['porto','salpa','onda','colpo','visto','agganciato','salvataggio','salvi','attracca','perso','danno'])__sim.G.su(n,()=>{EV[n]=(EV[n]||0)+1})});
  const modo=m=>p.waitForFunction(m=>__sim.G.dev.modo()===m&&!__sim.G.dev.occupato(),m,{timeout:150000});

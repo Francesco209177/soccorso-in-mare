@@ -1,5 +1,5 @@
-"""Attrezzi del soccorritore, aereo da turismo ammarato, piazzola in mare. Scrive attrezzi.json, aereo.json, piazzola.json.
-uso: python attrezzi3d.py USCITA LAVORO PYTHON_CON_BPY CARTELLA_MESHOPTIMIZER quale [veloce]      quale: attrezzi | aereo | piazzola"""
+"""Attrezzi del soccorritore, aereo da turismo ammarato. Scrive attrezzi.json, aereo.json (la base con la piazzola sta in base3d.py).
+uso: python attrezzi3d.py USCITA LAVORO PYTHON_CON_BPY CARTELLA_MESHOPTIMIZER quale [veloce]      quale: attrezzi | aereo"""
 import sys,os
 QUI=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,QUI)
 OUT,TMP,BPY,MESHOPT,COSA=sys.argv[1:6];VEL='veloce' in sys.argv;os.makedirs(TMP,exist_ok=True)
@@ -94,48 +94,3 @@ elif COSA=='aereo':
         for r_,c,tw,b in((.08,.10,1.0,0),(.30,.17,.75,0),(.62,.16,.50,-.03 if s>0 else -.02),(.85,.12,.42,-.10 if s>0 else -.05),(1.0,.05,.5,-.22 if s>0 else -.08)):q=ala(c,.10,7);L_.append([(s*r_,u*math.sin(tw)*s+v*math.cos(tw),.05+b+u*math.cos(tw)*0+v*math.sin(tw)+u*.35*0) for u,v in q])
         ar_('eli',loft(np.array(L_),None,(1,1)),'nero',ang=50)
     scrivi('aereo.json',{'aer':(.62,.12),'vtr':(.7,.2),'eli':(1.,.3),'dec':(.6,.2)},dict(eli=[0,.12,3.04]),dist=.4)
-else:
-    P_='piz';R=10.6;H=0.
-    # piano ottagonale: quota zero = superficie della piazzola. Dipinto con tagli netti: bordo, cerchio giallo, H, numero di portata
-    n=70;g=np.linspace(-R,R,n);X,Zz=np.meshgrid(g,g,indexing='ij');p=Pelle(np.stack([X,np.zeros_like(X),Zz],-1),sp=.05,mat='antis');p.N[:]=(0,1,0);a=p.P[p.T[0]];p.T=p.T if np.cross(a[1]-a[0],a[2]-a[0])[1]>0 else p.T[:,::-1]
-    ot=lambda:np.maximum(np.maximum(np.abs(p.x),np.abs(p.z)),(np.abs(p.x)+np.abs(p.z))*.7071)-R*.96;d=p.taglia(ot());p.gr[~d]=9
-    k=p.gr==0
-    p.riga(ot()+.35,.16,'bianco',sel=p.gr==0);p.riga(np.hypot(p.x,p.z)-5.6,.32,'giallo',sel=p.gr==0)
-    Hh=lambda:np.minimum(np.minimum(drett(p.x,p.z,-1.05,0,.22,1.75,.01),drett(p.x,p.z,1.05,0,.22,1.75,.01)),drett(p.x,p.z,0,0,1.0,.22,.01));p.dipingi(Hh(),'bianco',sel=p.gr==0)
-    d=p.taglia(drett(p.x,p.z,0,-7.6,1.9,.55,.01),p.gr==0);T_=p.T[d];us,inv=np.unique(T_,return_inverse=True);P=p.P[us]+(0,.006,0);PZ.append(dict(n='dec',P=P,T=inv.reshape(-1,3),u=np.c_[.5+P[:,0]/3.8,.875-(P[:,2]+7.6)/1.1*.25],N=p.N[us],W=None,m=np.full(len(us),MI['dec']),t=np.ones(len(us))))
-    p.esce(P_,p.gr==0);V=np.array([(math.cos(a),math.sin(a)) for a in np.arange(8)*PI/4+PI/8])*R*.96/math.cos(PI/8)
-    q=[[(x,y,z) for x,z in np.r_[V,V[:1]]] for y in(0.,-.05,-.45,-.50)];ar_(P_,maglia(np.array(q)),'arancio',ang=30);ar_(P_,maglia(np.array(q),inv=True),'arancio',ang=30)
-    q=np.array([[(x*k_,-.42,z*k_) for x,z in np.r_[V,V[:1]]] for k_ in(1.,.02)]);ar_(P_,maglia(q),'grigio',ang=30);ar_(P_,maglia(q,inv=True),'grigio',ang=30)
-    # travi sotto, sei pali con croci, traverse
-    for z in np.linspace(-8,8,7):w=min(9.6,13.6-abs(z)*1.0);box(P_,(0,-.68,z),(w,.18,.09),'grigio',.01,1)
-    for x in(-6,0,6):box(P_,(x,-.98,0),(.13,.16,8.6),'grigio',.01,1)
-    PL=[(-6,-6.),(6,-6.),(-6,6.),(6,6.),(0,-7.2),(0,7.2)]
-    for x,z in PL:torn(P_,[(.36,-9.5),(.36,-1.1),(.50,-1.05),(.50,-.98)],'petrolio',(x,0,z),SU_,20,40,(0,1));torn(P_,[(.372,-5.2),(.372,-3.0)],'giunto',(x,0,z),SU_,20,40,(0,0))
-    for (a,b) in((0,1),(2,3),(0,2),(1,3)):
-        A_,B_=PL[a],PL[b];tubi(P_,[(A_[0],-1.5,A_[1]),(B_[0],-4.0,B_[1])],.10,'petrolio',10);tubi(P_,[(B_[0],-1.5,B_[1]),(A_[0],-4.0,A_[1])],.10,'petrolio',10);tubi(P_,[(A_[0],-3.9,A_[1]),(B_[0],-3.9,B_[1])],.09,'petrolio',10)
-    # rete di sicurezza tutto intorno, con mensole
-    for i in range(8):
-        a,b=V[i],V[(i+1)%8];nn=nor(a+b);
-        o1,o2=a*1.135,b*1.135;tubi(P_,[(o1[0],-.02,o1[1]),(o2[0],-.02,o2[1])],.035,'giallo',8);
-        for k_ in np.linspace(0,1,5):e=a+(b-a)*k_;f_=o1+(o2-o1)*k_;tubi(P_,[(e[0],-.35,e[1]),(f_[0],-.02,f_[1])],.030,'grigio',6)
-        for k_ in np.linspace(0,1,25):e=a+(b-a)*k_;f_=o1+(o2-o1)*k_;tubi(P_,[(e[0],-.30,e[1]),((e[0]+f_[0])/2,-.24,(e[1]+f_[1])/2),(f_[0],-.02,f_[1])],.007,'rete',4)
-        for k_ in(.25,.5,.75):e=a+(o1-a)*k_;f_=b+(o2-b)*k_;y=-.30+.28*k_**1.8;tubi(P_,[(e[0],y,e[1]),(f_[0],y,f_[1])],.007,'rete',4)
-        # luci di bordo
-        for k_ in(.0,.5):e=(a+(b-a)*k_)*.985;torn(P_,[(.09,0),(.09,.03),(.06,.05),(.06,.10),(.03,.13),(0,.135)],'verde',(e[0],0,e[1]),SU_,14)
-    # passerella verso il molo (lato -x), casetta dell'equipaggio, manica a vento, fari
-    for s in(1,-1):
-        tubi(P_,[(-10.1,-.35,s*.75),(-22,-1.9,s*.75)],.07,'grigio',8);tubi(P_,[(-10.1,.75,s*.75),(-22,-.8,s*.75)],.03,'giallo',8);tubi(P_,[(-10.1,.25,s*.75),(-22,-1.3,s*.75)],.018,'giallo',6)
-        for x in np.linspace(-10.4,-21.8,9):y=-.35+(x+10.1)/11.9*1.55;tubi(P_,[(x,y,s*.75),(x,y+1.10,s*.75)],.024,'giallo',6)
-    q=[[(x,-.26+(x+10.1)/11.9*1.55,z) for z in(-.72,.72)] for x in np.linspace(-9.9,-22,12)];ar_(P_,maglia(np.array(q)),'coperta');ar_(P_,maglia(np.array(q),inv=True),'coperta')
-    tubi(P_,[(-16,-1.2,0),(-16,-9.5,0)],.28,'petrolio',14)
-    o=(-8.4,0,-8.9);box(P_,(o[0],-.62,o[2]),(1.7,.10,1.5),'grigio',.02);box(P_,(o[0],.62,o[2]),(1.45,1.15,1.25),'bianco',.06,3);box(P_,(o[0],1.82,o[2]),(1.62,.07,1.42),'arancio',.04,2);box(P_,(o[0]+1.46,.70,o[2]),(.012,.30,.55),'lente',.01);box(P_,(o[0]+.2,.45,o[2]+1.26),(.42,.95,.012),'petrolio',.01);tubi(P_,[(o[0]-1.6,-.6,o[2]),(o[0]-2.6,-3.8,o[2]+1.5)],.10,'petrolio',8) 
-    for x,z in((8.2,-8.2),(8.2,8.2),(-8.2,8.2)):tubi(P_,[(x,-.4,z),(x,1.1,z)],.05,'grigio',8);box(P_,(x,1.18,z),(.14,.10,.14),'nero',.03);box(P_,(x*.982,1.18,z*.982),(.10,.07,.10),'lente',.02)
-    tubi(P_,[(9.6,-.4,3.2),(9.6,5.0,3.2)],[.06,.035],'bianco',10);r=[]
-    # manica a vento: pezzo a parte, asse +z, la muove il gioco
-    for i,z in enumerate(np.linspace(0,2.4,16)):w=.30-.17*z/2.4;r.append([(math.cos(a)*w,math.sin(a)*w,z) for a in np.linspace(0,2*PI,17)])
-    for k in range(5):
-        q=np.array(r[k*3:k*3+4]);ar_('man',maglia(q),'arancio' if k%2==0 else 'bianco',ang=70);ar_('man',maglia(q,inv=True),'arancio' if k%2==0 else 'bianco',ang=70)
-    anello('man',.30,.012,'acciaio',(0,0,0),((1,0,0),(0,1,0),(0,0,1)),20,6)
-    # estintore a carrello e cassetta delle cinghie
-    box(P_,(-8.6,.30,-5.6),(.28,.30,.42),'rosso',.05,3);box(P_,(-9.3,.22,6.4) if 0 else (-7.6,.22,8.4),(.45,.22,.25),'giallo',.04,3)
-    scrivi('piazzola.json',{'piz':(.85,.25),'dec':(.8,.3),'man':(1.,.4)},dict(man=[9.6,4.9,3.2],r=R),dist=1.2)

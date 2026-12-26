@@ -66,7 +66,7 @@ class Pelle:
         p=P.reshape(-1,3);g=np.cross(p[T_[:,1]]-p[T_[:,0]],p[T_[:,2]]-p[T_[:,0]]);nn=N.reshape(-1,3)[T_].sum(1);
         if (g*nn).sum()<0:T_=T_[:,::-1]
         ok=np.linalg.norm(g,axis=1)>1e-10;T_=T_[ok]
-        s.P=p.copy();s.N=N.reshape(-1,3).copy();s.Q=s.P-s.N*sp;s.U=np.zeros((len(p),2)) if uv is None else np.asarray(uv,float).reshape(-1,2);s.T=T_;s.mt=np.full(len(T_),MI[mat]);s.gr=np.zeros(len(T_),int);s.loops={};s.F=np.zeros(len(p))
+        s.P=p.copy();s.N=N.reshape(-1,3).copy();s.Q=s.P-s.N*sp;s.U=np.zeros((len(p),2)) if uv is None else np.asarray(uv,float).reshape(-1,2);s.T=T_;s.mt=np.full(len(T_),MI[mat]);s.gr=np.zeros(len(T_),int);s.loops={};s.F=np.zeros(len(p));s.righe=[]
     x=property(lambda s:s.P[:,0]);y=property(lambda s:s.P[:,1]);z=property(lambda s:s.P[:,2])
     def taglia(s,f,sel=None,bordo=None):
         """divide i triangoli lungo f=0 (f per vertice). sel: solo questi triangoli. Torna la maschera di quelli dentro (f<0). bordo: nome sotto cui ricordare il contorno"""
@@ -96,8 +96,38 @@ class Pelle:
             ch=len(c)>3 and c[0] in ad[c[-1]];L.append((np.array(c),ch))
         return L
     def dipingi(s,f,mat,sel=None):d=s.taglia(f,sel);s.mt[d]=MI[mat];return d
-    def riga(s,f,w,mat='giunto',sel=None):  # striscia larga 2w lungo f=0: due tagli, cosi' resta intera anche se e' piu' stretta dei triangoli
-        s.F=np.asarray(f,float).copy();a=s.taglia(s.F-w,sel);b=s.taglia(-s.F-w,a);s.mt[b]=MI[mat];return b
+    def riga(s,f,w,mat='giunto',sel=None,riv=None):  # striscia larga 2w lungo f=0: due tagli, cosi' resta intera anche se e' piu' stretta dei triangoli. riv: tipo di fissaggi lungo la linea (1 rivetti, 2 galletti)
+        s.F=np.asarray(f,float).copy();a=s.taglia(s.F-w,sel,'_riga' if riv else None)
+        if riv:s.righe+=[(np.r_[s.P[c],s.P[c[:1]]] if ch else s.P[c],riv) for c,ch in s.loops.pop('_riga')]
+        b=s.taglia(-s.F-w,a);s.mt[b]=MI[mat];return b
+    def rivetta(s,banda=.026,sel=None):
+        """scrive nelle uv la distanza dalla linea di pannello piu' vicina e la strada lungo la linea: i rivetti li disegna il gioco (trama rivetti)"""
+        from scipy.spatial import cKDTree
+        C,L_,K=[],[],[];s0=0.
+        for P,t in s.righe:
+            l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))]
+            if l[-1]<.04:continue
+            m=max(2,int(l[-1]/.006));q=np.linspace(0,l[-1],m);u=np.r_[True,np.diff(l)>1e-9];C.append(np.stack([np.interp(q,l[u],P[u,j]) for j in range(3)],1));L_.append(q-l[-1]/2);K.append(np.full(m,t))
+        if not C:s.U[:]=(1.6,0);return
+        T_=cKDTree(np.concatenate(C));L_=np.concatenate(L_);K=np.concatenate(K);d,_=T_.query(s.P);s.taglia(d-banda,sel);d,i=T_.query(s.P);v=d<banda*1.35;s.U=np.where(v[:,None],np.c_[np.where(K[i]==2,-d,d),np.clip(L_[i]/4,-1.95,1.95)],np.array((1.6,0.)))
+        # materiale coi rivetti solo sui triangoli della banda dove la strada lungo la linea e' continua
+        q=s.T;a=s.P[q];lm=np.linalg.norm(a-np.roll(a,1,1),axis=2).max(1);dv=np.ptp(s.U[q][:,:,1],axis=1)*4;b=(np.abs(s.U[q][:,:,0]).max(1)<banda*1.36)&(dv<lm*1.25+.004)&(np.sign(s.U[q][:,:,0]).min(1)==np.sign(s.U[q][:,:,0]).max(1))
+        for m in('bianco','arancio','petrolio'):
+            if m+'r' in MI:s.mt[b&(s.mt==MI[m])]=MI[m+'r']
+    def pannello(s,n,f,sel,off0,off1,mat,e=.007,uv=None,bordo=None):
+        """pannello che segue la curva, visto da dentro: sporge dalla pelle verso l'interno fra off0 e off1, con lo spigolo tondo"""
+        d=s.taglia(f,sel,'_p');L=s.loops.pop('_p');T_=s.T[d]
+        if not len(T_):return d
+        us,inv=np.unique(T_,return_inverse=True);P=s.P[us]-s.N[us]*off1;PZ.append(dict(n=n,P=P,T=inv.reshape(-1,3)[:,::-1],u=s.U[us]-np.round(s.U[us].mean(0)/.368)*.368 if uv is None else uv(s.P[us]),N=-s.N[us],W=None,m=np.full(len(us),MI[mat]),t=np.ones(len(us))));ce=P.mean(0)
+        for c,ch in L:
+            if len(c)<4:continue
+            Q=s.P[c];N=s.N[c]
+            if ch:Q=np.r_[Q,Q[:1]];N=np.r_[N,N[:1]]
+            l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(Q,axis=0),axis=1))];k=max(8,int(l[-1]/.022));q=np.linspace(0,l[-1],k+1);u=np.r_[True,np.diff(l)>1e-7];Q=np.stack([np.interp(q,l[u],Q[u,j]) for j in range(3)],1);N=nor(np.stack([np.interp(q,l[u],N[u,j]) for j in range(3)],1))
+            t=nor(np.gradient(Q,axis=0))
+            if ch:t[0]=t[-1]=nor(Q[1]-Q[-2])
+            B=nor(np.cross(N,t));B=B if (B*(Q-ce)).sum()>0 else -B;R=np.stack([Q-N*off1,Q+B*e*.55-N*(off1-e*.30),Q+B*e-N*(off1-e),Q+B*e-N*off0]);g=maglia(R);h=g[1][k+1];w=np.cross(g[0][h[1]]-g[0][h[0]],g[0][h[2]]-g[0][h[0]]);ar_(n,(g[0],g[1] if w@(B[1]-N[1])>0 else [x[::-1] for x in g[1]],g[2]),bordo or mat,ang=60)
+        return d
     def esce(s,n,sel,dentro=False,mat=None,inv=False,uv=None):
         """manda i triangoli scelti fra i pezzi. dentro: la faccia interna, rivoltata"""
         T_=s.T[sel];
@@ -126,11 +156,38 @@ class Pelle:
 def saldatura(n,C,r,mat,k=6):tubi(n,C,r,mat,k)
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'sub_esporta.py')).read())
 nome_t=lambda pz:np.concatenate([[n]*c for n,c in pz])
-def scrivi(nome,quote,extra,dist=.35,insieme=None):
-    """occlusione, due livelli, compressione. quote: nome -> (parte dei triangoli da vicino, da lontano)"""
+def raggi_par(P,N,T,na,gruppi_,dist,LU=None,su=()):
+    """occlusione e, per i pezzi in su, luce delle lampade A e B: quattro processi insieme. gruppi_: (pezzi visti insieme, pezzi da misurare[, distanza])"""
+    f=lambda L:np.array([[*o,*(n if n is not None else (0,0,0)),r,i] for o,n,r,i in L],float).reshape(-1,8);LU=LU or dict(A=[],B=[]);np.savez(TMP+'/rl.npz',P=P,N=N,**{f'T{i}':T[np.isin(na,g[0])] for i,g in enumerate(gruppi_)},**{f'v{i}':np.unique(T[np.isin(na,g[1])]) for i,g in enumerate(gruppi_)},**{f'd{i}':(g[2] if len(g)>2 else dist) for i,g in enumerate(gruppi_)},**{f'L{i}':int(any(x in su for x in g[1])) for i,g in enumerate(gruppi_)},k=len(gruppi_),LA=f(LU['A']),LB=f(LU['B']))
+    m=4;q=[subprocess.Popen([BPY,os.path.join(QUI,'raggi_luce.py'),TMP+'/rl.npz',TMP+f'/rl{i}.npy','8' if VEL else '30',str(i),str(m)],stdout=subprocess.DEVNULL) for i in range(m)]
+    for x in q:
+        if x.wait():raise SystemExit('raggi_luce.py non riuscito')
+    A=np.full((len(P),3),np.nan)
+    for i in range(m):a=np.load(TMP+f'/rl{i}.npy');A=np.where(np.isnan(a),A,a)
+    return A
+def sempl2(R,pz,quote,X,err=.02):
+    """come sempl, ma tiene conto anche di ombre e luci: dove cambiano i triangoli restano"""
+    J_=[];a=0
+    for n,c in fondi(pz):T_=R['T'][a:a+c];a+=c;us,inv=np.unique(T_,return_inverse=True);J_.append(dict(p=R['P'][us].round(5).ravel().tolist(),a=np.c_[R['N'][us],X[us]].round(3).ravel().tolist(),k=3+X.shape[1],w=[.25]*3+[.10]*X.shape[1],i=inv.ravel().tolist(),n=[max(24,int(q*c if q<=1 else q)) for q in quote.get(n,(.8,.32))],err=.05,f=[]))
+    json.dump(J_,open(TMP+'/s.json','w'));r=subprocess.run(['node',os.path.join(QUI,'naufraghi_sempl.mjs'),os.path.abspath(MESHOPT),TMP+'/s.json',TMP+'/t.json'],capture_output=True,text=True)
+    if r.returncode:raise SystemExit(r.stderr[:600])
+    o=[[],[]];a=0
+    for (n,c),l in zip(fondi(pz),json.load(open(TMP+'/t.json'))):
+        T_=R['T'][a:a+c];a+=c;us=np.unique(T_)
+        for k in(0,1):o[k].append((n,us[np.array(l[k],int)].reshape(-1,3)))
+    return o
+def scrivi(nome,quote,extra,dist=.35,insieme=None,luci=None,mobili=()):
+    """occlusione, due livelli, compressione. quote: nome -> (parte dei triangoli da vicino, da lontano).
+    luci: dict(A=[(punto, verso o None, raggio, forza)], B=[...], su=(pezzi interni illuminati)); mobili: pezzi interni che si muovono, con una luce media"""
     # nome#g: guarnizioni e minuterie, che ricevono ombra ma non ne fanno alla pelle su cui poggiano
-    AR,pz=chiudi(PZ);na=nome_t(pz);ns=list(dict.fromkeys(na));g=insieme or [];base_=lambda n:n.split('#')[0];resto=[n for n in dict.fromkeys(map(base_,ns)) if not any(n in m for _,m in g)];g=g+[([n],[n]) for n in resto]
-    g=g+[(v,[x+'#g' for x in m]) for v,m in g if any(x+'#g' in ns for x in m)]
-    AO=ao(AR['P'],AR['N'],AR['T'],na,g,dist);pz=raggruppa(AR,[(base_(n),c) for n,c in pz]);AR,pz,L1,AO=compatta(AR,pz,sempl(AR,pz,quote),AO)
-    json.dump(dict(mat=MAT,**extra,pezzi=esporta(AR,pz,L1,AO)),open(OUT+'/'+nome,'w'),separators=(',',':'))
+    AR,pz=chiudi(PZ);na=nome_t(pz);ns=list(dict.fromkeys(na));g=insieme or [];base_=lambda n:n.split('#')[0];resto=[n for n in dict.fromkeys(map(base_,ns)) if not any(n in m[1] for m in g)];g=g+[([n],[n]) for n in resto]
+    g=g+[(v[0],[x+'#g' for x in v[1]],*v[2:]) for v in g if any(x+'#g' in ns for x in v[1])];su=() if luci is None else tuple(luci['su'])
+    A=raggi_par(AR['P'],AR['N'],AR['T'],na,g,dist,luci,su+tuple(x+'#g' for x in su));AO=np.nan_to_num(A[:,0],nan=1.);L=np.nan_to_num(A[:,1:],nan=0.);pz=raggruppa(AR,[(base_(n),c) for n,c in pz]);T2=nome_t(pz)
+    if luci is not None:
+        mx=[max(1e-6,float(np.percentile(L[:,k][L[:,k]>0],luci.get('perc',99.3)))) if (L[:,k]>0).any() else 1. for k in(0,1)];L=np.sqrt(np.clip(L/np.array(mx),0,1));extra=dict(extra,luce=[round(x,4) for x in mx],interni=list(su)+list(mobili));vi=np.unique(AR['T'][np.isin(T2,su)]);vm=np.unique(AR['T'][np.isin(T2,mobili)]);L[vm]=.42;AR['t']=AR['t'].astype(float).copy();dentro=np.zeros(len(L),bool);dentro[vi]=1;dentro[vm]=1
+    LL=sempl2(AR,pz,quote,np.c_[AO,L]);AR['L']=L
+    if luci is not None:AR['d']=dentro
+    AR,pz,L1,AO=compatta(AR,pz,LL,AO);J=esporta(AR,pz,L1,AO)
+    if luci is not None:c=np.where(AR['d'],np.round(AR['L'][:,1]*255),np.round(np.clip(AR['t']*128,0,255)));J['t']=pacco(np.c_[np.round(AO*255),AR['m'],c,np.where(AR['d'],np.round(AR['L'][:,0]*255),0)])
+    json.dump(dict(mat=MAT,**extra,pezzi=J),open(OUT+'/'+nome,'w'),separators=(',',':'))
     print(nome,os.path.getsize(OUT+'/'+nome)//1024,'KB; vertici',len(AR['P']),'triangoli',sum(c for _,c in pz),{n:c for n,c in pz},'lontano',sum(len(t) for _,t in L1))

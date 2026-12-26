@@ -21,10 +21,11 @@ const versoP=(x,z,v)=>{const B=s.B,dx=x-B.p.x,dz=z-B.p.z,D=Math.hypot(dx,dz),e=w
 const ved=()=>{const u=d.U(),B=s.B,R=u.onda,X=d.REC,p=(X_,Z)=>d.toW(X_,Z);
  if(R.on&&!R.hit&&R.eta<6){const e=wrap(Math.atan2(-R.dx,-R.dz)-(B.hd||0));s.S.rud=cl(-e*1.8,-1,1);s.S.thr=.7;return}
  const n=d.DIS.vicino(B.p.x,B.p.z);if(X.f>=2&&X.f<=7&&X.d){s.S.rud*=.9;s.S.thr=B.spd>.35?-.4:B.spd<-.35?.35:0;return}
- if(u.far<150&&u.Z<70){versoP(...p(0,u.Z<45?70:260));return}
+ if(u.far<150&&u.Z<70){// lascia il pontile: prima in mezzo al porto, poi dritto fra i fanali
+  versoP(...(u.Z<40&&u.X>14?p(3,46):p(0,u.Z<45?70:260)),u.Z<40&&u.X>14?5:99);return}
  if(n&&!u.fine){const D=Math.hypot(n.c.p.x-B.p.x,n.c.p.z-B.p.z);if(!n.visto&&D<130)n.visto=1;if(D<17||PIL.fermo&&D<23){PIL.fermo=1;s.S.rud*=.9;s.S.thr=B.spd>.4?-.5:B.spd<-.4?.4:0;premi('cima')}else{PIL.fermo=0;const e=Math.abs(wrap(Math.atan2(n.c.p.x-B.p.x,n.c.p.z-B.p.z)-(B.hd||0)));
    // si passa di fianco, a otto metri, non addosso
    const w=Math.atan2(n.c.p.x-B.p.x,n.c.p.z-B.p.z),o=D<90?7.5:0;versoP(n.c.p.x+Math.cos(w)*o,n.c.p.z-Math.sin(w)*o,D>140?99:D<60&&e>.5?.6:D>60?5.5:D>32?3:1.8)}return}
- if(u.Z>75)versoP(...p(0,60),u.dP>240?99:4.5);else versoP(...p(d.MOOR.x,d.MOOR.z+9),u.Z>20?3.6:2.4)};
+ if(u.Z>75)versoP(...p(0,60),u.dP>240?99:4.5);else if(u.Z>47&&u.X<30)versoP(...p(0,34),4);else versoP(...p(d.MOOR.x-3,d.MOOR.z),Math.hypot(u.X-d.MOOR.x,u.Z-d.MOOR.z)>40?4:2.4)};
 const giro=()=>{const u=d.U();if(!u||u.fine>1)return;d.MZ.t==='eli'?eli():ved()};
 return{log,guida:1,fermo:0,giro,premi,vola,get t(){return t},corri(sec,fin,dt=.033){__cfg.sea=window._sea??=mkSea();const n=Math.round(sec/dt);let i=0;for(;i<n;i++){giro();s.tick(dt);t+=dt;if(fin&&fin(d.U(),i))break}__cfg.sea=undefined;return i*dt}}})();

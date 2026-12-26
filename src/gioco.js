@@ -3,7 +3,7 @@
 const mig=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 /* salvataggio: chiave GK (index.src.html). Il gioco di pesca sta sullo stesso dominio con un'altra chiave: non usare mai la sua */
 const PG={n:0,salvati:0,persi_:0,hull:100,mod:0,mondo:0,mare:1,mez:'eli',mis:'uomo',vib:true,persi:[],diario:[],guida:1};
-try{Object.assign(PG,JSON.parse(localStorage[GK]||'{}'))}catch(e){}PG.mod=0;PG.persi=[];
+try{Object.assign(PG,JSON.parse(localStorage[GK]||'{}'))}catch(e){}PG.mod=0;PG.persi=[];PG.mondo=MO;
 const salva=()=>{try{localStorage[GK]=JSON.stringify(PG)}catch(e){}};
 /* il mare: tempesta, altezza vera delle onde, nodi di vento */
 const MARI_=[{n:'Mare grosso',t:.40,d:'Onde di quattro metri, vento a trenta nodi. Per imparare.'},{n:'Burrasca',t:.62,d:'Onde di sette metri, raffiche a quarantacinque nodi.'},{n:'Tempesta',t:.86,d:'Onde di dieci metri. Una testa si vede solo per un attimo.'}];
@@ -59,20 +59,21 @@ function inquadra(base=0){const a=Math.atan(Math.tan(fovT*Math.PI/360)*camera.as
 
 /* ── Porto ──
    Coordinate del porto: X lungo la banchina, Z verso il largo, acqua a y=0. HB(X,Z,y) le porta nel mondo, toH(x,z) torna indietro */
-const PRUA=Math.atan2(seaD.x,seaD.y),MOOR={x:0,z:-35.4,a:PRUA};
+const PRUA=Math.atan2(seaD.x,seaD.y),MOOR=PIAZ.orm;   // la motovedetta sta al pontile della base (base.js)
 function ormeggio(dt,m,vm=2.2){const w=HB(m.x,m.z);let x=(w.x-B.p.x)*.4,z=(w.z-B.p.z)*.4;const l=Math.hypot(x,z);if(l>vm){x*=vm/l;z*=vm/l}const k=1-Math.exp(-dt*1.7);B.v.x+=(x-B.v.x)*k;B.v.z+=(z-B.v.z)*k;t1.set(0,0,1).applyQuaternion(B.q);let e=m.a-Math.atan2(t1.x,t1.z);e=Math.atan2(Math.sin(e),Math.cos(e));B.w.y+=(clamp(e*.6,-.35,.35)-B.w.y)*k}
 function metti(X,Z,a,v=0){const w=HB(X,Z);B.p.set(w.x,B.p.y,w.z);B.q.setFromAxisAngle(V3(0,1,0),a);B.v.set(Math.sin(a)*v,0,Math.cos(a)*v);B.w.set(0,0,0);B.slam=B.hit=0;B.rud=S.rud=0;B.hd=a}
 /* cambio di scena a schermo nero: tempo, mare e cielo si assestano di colpo */
 function scatto(n=26){weather(0,1);if(!cfg.sea){domeInit();envUpdate()}for(let i=0;i<n;i++){time+=.05;uT.value=time;stepOcean(.05)}setProbes();readProbe(true);pV.fill(0);B.p.y=pts.reduce((a,p,i)=>a+pH[i]*p.k,0)-.05;B.v.y=0;camInit=0;ELI.cT.k=0;camera.fov=fovT;wet=0;gHold=60;gN=gBad=gSum=0}
 /* riprese lente della base dietro al menu: [da, a, guarda da, guarda a, dove sta l'ombra] in coordinate del porto */
-const RIPRESE=[[[104,8.8,61],[93,9.6,62],[96.5,7.6,36],[96.5,7.6,36],1],[[19,4.2,-14],[23,5.0,-22],[-2,3.4,-36],[-2,3.4,-36],0],[[82,10.5,58],[86,11.5,62],[97,7.2,36],[97,7.2,36],1],[[31,5.2,2],[34,6.4,-8],[-25,9,-52],[-20,8,-52],0],[[128,19,84],[116,22,92],[70,10,14],[70,10,14],1]];let ripT=0;
+const LB=(u,y,v)=>{const[X,Z]=PIAZ.porto(u,v);return[X,y,Z]};   // misure della base -> misure del porto
+const RIPRESE=[[LB(13,6.6,17.5),LB(15.5,7.6,12),LB(-1,5.9,-3),LB(-1,5.7,-4),1],[LB(-47.5,4.2,15),LB(-49,5.4,8),LB(-36,3.2,2),LB(-35,3.4,0),0],[LB(-8.5,6.3,-9.5),LB(-4,6.0,-13.5),LB(7,5.6,-33),LB(8,5.6,-36),1],[LB(52,27,40),LB(44,24,50),LB(-3,4,-12),LB(-3,4,-10),1],[LB(-10.6,14.25,-30.1),LB(-9.9,14.25,-30.2),LB(4,5.2,0),LB(5,5.2,1),1],[LB(-27,5.0,20),LB(-24,6.5,24),LB(-9,8.5,-18),LB(-9,8.5,-20),1]];let ripT=0;
 function camPorto(dt){ripT+=dt;const D=18,i=Math.floor(ripT/D)%RIPRESE.length,k=(ripT%D)/D,[a,b,c,d,o]=RIPRESE[i],f=(p,q)=>HB(lerp(p[0],q[0],k),lerp(p[2],q[2],k),lerp(p[1],q[1],k));camP.copy(f(a,b));camT.copy(f(c,d));G.centro=o&&PIAZ.pronta?PIAZ.g.position:null;fovT=44;pan.k=pan.v;inquadra(.27);camera.up.set(0,1,0);const fl=Math.max(waterAt(21),waterAt(22))+1;if(camP.y<fl)camP.y=fl}
 let gabT=3;
 function portoStep(dt){S.thr=S.rud=0;portStep(dt);ormeggio(dt,MOOR);if((gabT-=dt)<0){gabT=rnd(11,4);SU.gabbiano()}}
 /* stato pulito prima di ogni scena */
 function entra(){G.di('entra');G.pes=1;G.att='';G.verr=null;G.centro=null;G.free??={storm:S.storm,rain:S.rain,tod:S.tod,cam:S.cam};G.on=1;G.ld=G.drag=G.shake=G.tz=0;G.pause=0;S.cam=0;turn=0;G.tim=1;raft.visible=false;SEA.rw.value.z=0;MZ.termo=0;MZ.tk=0;mPost.uniforms.ter.value=0;rainMesh.visible=spr.visible=drift.visible=true;CORPI.tutti();for(const f of[()=>VER.zero(),()=>REC.zero(),()=>DIS.zero()])try{f()}catch(e){console.warn(e)}RELITTO=null;aereoVia();boeVia();radioZitta();CAB_.cbH.value.w=0;ROT.rot.value.w=0}
 /* l'elicottero fermo sulla piazzola, la motovedetta all'ormeggio */
-function parcheggia(){if(ELI.pronta){ELI.g.visible=true;ELI.metti(PIAZ.w.x,PIAZ.y,PIAZ.w.z,PIAZ.a_??=PRUA+.35,0,0)}if(PIAZ.pronta)PIAZ.g.visible=true;PIAZ.g.position.set(PIAZ.w.x,PIAZ.y,PIAZ.w.z)}
+function parcheggia(){if(PIAZ.pronta)PIAZ.g.visible=true;if(ELI.pronta){ELI.g.visible=true;ELI.metti(PIAZ.w.x,PIAZ.y,PIAZ.w.z,PIAZ.a_??=PRUA+.35,0,0)}}
 const carica_=t=>{const e=$('fade');if(e.classList.contains('on'))e.textContent=t};
 async function alPorto(){if(occupato)return;occupato=1;await buio(1,PORT?.ready?'':'Preparo la base…');if(!started)begin();
  try{await loadPort()}catch(e){occupato=0;$('intro').classList.remove('off');document.body.classList.add('pre');started=false;$('go').textContent='Riprova';document.querySelector('#intro p').textContent='La base non si è caricata. Controlla la connessione e riprova.';await buio(0);return}
@@ -82,7 +83,7 @@ async function alPorto(){if(occupato)return;occupato=1;await buio(1,PORT?.ready?
 const toW=(X,Z)=>{const w=HB(X,Z);return[w.x,w.z]};
 /* ── schermata della base: tre scelte in fila, poi si parte ── */
 const onda_=t=>nf(lerp(.9,11.5,Math.pow(t,1.15))).replace(',0',''),vento_=t=>nod(lerp(5,27,t));
-function scheda(){tx('cN',String(PG.n));tx('cS',String(PG.salvati));const riga=(id,o,sel,fai)=>{const b=$(id);b.textContent='';for(const k in o){const m=o[k],a=mk('button','zona');a.setAttribute('aria-pressed',String(sel)===k);a.append(mk('b','',m.n),mk('span','',m.d));a.onclick=()=>{fai(k);salva();scheda()};b.append(a)}};
+function scheda(){tx('cN',String(PG.n));tx('cS',String(PG.salvati));tx('baN',MAPPE[MO].b);{const b=$('mapL');b.textContent='';MAPPE.forEach((m,i)=>{const a=mk('button','',m.n);a.setAttribute('aria-pressed',MO===i);a.onclick=async()=>{if(i===MO||occupato)return;occupato=1;PG.mondo=i;salva();await buio(1,'Si parte per '+(i?m.n:'la Costa del Corvo')+'…');cambiaMappa(i)};b.append(a)});tx('mapD',MAPPE[MO].d)}const riga=(id,o,sel,fai)=>{const b=$(id);b.textContent='';for(const k in o){const m=o[k],a=mk('button','zona');a.setAttribute('aria-pressed',String(sel)===k);a.append(mk('b','',m.n),mk('span','',m.d));a.onclick=()=>{fai(k);salva();scheda()};b.append(a)}};
  riga('misL',MIS,PG.mis,k=>{PG.mis=k});riga('mezL',MEZZI,PG.mez,k=>{PG.mez=k;ripT=k==='eli'?0:18});
  const b=$('marL');b.textContent='';MARI_.forEach((m,i)=>{const a=mk('button','',m.n);a.setAttribute('aria-pressed',PG.mare===i);a.onclick=()=>{PG.mare=i;salva();scheda()};b.append(a)});const m=MARI_[PG.mare]||MARI_[1],q=MEZZI[PG.mez];tx('marD',m.d);
  const l=$('dati');l.textContent='';for(const[a,v]of[['Onde',onda_(m.t)+' m'],['Vento',vento_(m.t)+' nodi'],['Velocità',q.v],['Autonomia',q.a]])l.append(mk('li','',''));[...l.children].forEach((e,i)=>{const d=[['Onde',onda_(m.t)+' m'],['Vento',vento_(m.t)+' nodi'],['Velocità',q.v],['Autonomia',q.a]][i];e.append(mk('span','',d[0]),mk('b','',d[1]))});
@@ -97,7 +98,7 @@ async function salpa(){if(occupato)return;occupato=1;await buio(1,'Preparo il me
  entra();S.storm=m.t*.82;S.rain=m.t*.8;S.tod=M_.tod;G.near=0;G.en=1.0;G.st=.35;G.sm=.12;G.lamp=1;prevSky=null;MZ.traccia.length=0;
  portOn(1);buoyM.visible=false;S.lights=true;VED.scafo();parcheggia();
  if(MZ.t==='eli'){metti(MOOR.x,MOOR.z,MOOR.a);thrS(0);G.y0=0;G.p0=.0;G.d0=25;ELI.metti(PIAZ.w.x,PIAZ.y,PIAZ.w.z,PIAZ.a_,0,1);ELI.giri=.22;ELI.carb=1;ELI.auton=16;ELI.aiuto=1;ELI.rip=.55;VED.fari(ELI.LUCI,ELI.g);G.cam=ELI.cam;G.centro=ELI.p;O.yaw=.55;O.pit=.03;O.dist=G.d0}
- else{metti(0,-14,PRUA,2.4);thrS(.6);VED.fari(VED.LUCI,boat);G.y0=.07;G.p0=.13;G.d0=27;G.cam=null;O.yaw=G.y0;O.pit=G.p0;O.dist=G.d0}
+ else{{const[X,Z]=PIAZ.porto(-41.5,7);metti(X,Z,Math.atan2(HB(-X,46-Z).x,HB(-X,46-Z).z),2.2)}thrS(.5);VED.fari(VED.LUCI,boat);G.y0=.07;G.p0=.13;G.d0=27;G.cam=null;O.yaw=G.y0;O.pit=G.p0;O.dist=G.d0}
  stormi.zero();
  // chi e' in acqua: spostato dalla deriva vera, con un errore che la stima non conosce
  {const D=deriva(),e=rnd(6.28),R_=rnd(70,25),x=u.cx+D.x*rnd(1.12,.88)+Math.cos(e)*R_,z=u.cz+D.z*rnd(1.12,.88)+Math.sin(e)*R_;u.vx=x;u.vz=z;M_.chi.forEach(([k,T0,ve,nome],i)=>{const q=i*2.3+e,s=i?rnd(26,12):0;DIS.nuovo(k,x+Math.cos(q)*s,z+Math.sin(q)*s,{T:T0,vest:ve,nome})});if(u.mis==='aereo')aereoMetti(x-windD.x*16,z-windD.y*16,windA+1.3);else peschereccio(u.cx+Math.cos(e+2)*150,u.cz+Math.sin(e+2)*150)}
@@ -123,7 +124,7 @@ const boV=V3();function boeStep(dt){if(U)for(const b of U.boe){if(!b.c||dt<=0)co
 function danno(x){if(!U||U.fine>1)return;x*=mol('danno');U.hull=Math.max(0,U.hull-x);U.ferite+=x;G.di('danno',x);rosso=Math.min(1,rosso+.25+x*.04);if(U.hull<=0&&U.fine<2)finita(1)}
 function schizzi(x,z,dx,dz,n,f){for(let i=0;i<n*(mobile?.45:1);i++){const dr=Math.random()<.6;emit(x+rnd(5,-5),B.p.y+rnd(2.5,.3),z+rnd(5,-5),dx*rnd(8,1)*f+rnd(2,-2),rnd(12,3)*f,dz*rnd(8,1)*f+rnd(2,-2),rnd(2,.8),dr)}}
 /* moli e scogli: shoreD(X,Z) e' la distanza dalla terra in coordinate del porto */
-function urti(dt){U.tu-=dt;if(U.Z>Math.max(120,...ISOLE.map(i=>i[1]+i[2]+14)))return;for(const l of[7.4,3,-2.4,-7.6]){t2.set(0,0,l).applyQuaternion(B.q).add(B.p);const[a,b]=toH(t2.x,t2.z),pi=Math.hypot(a-PIAZ.X,b-PIAZ.Z)-9.5,d=Math.min(shoreD(a,b)-1.6,pi);if(d>0)continue;const e=.6,f=(x,z)=>Math.min(shoreD(x,z),Math.hypot(x-PIAZ.X,z-PIAZ.Z)-9.5),gx=f(a+e,b)-f(a-e,b),gz=f(a,b+e)-f(a,b-e),m=Math.hypot(gx,gz)||1;spinta(d,gx/m,gz/m)}}
+function urti(dt){U.tu-=dt;if(U.Z>Math.max(120,...ISOLE.map(i=>i[1]+i[2]+14)))return;for(const l of[7.4,3,-2.4,-7.6]){t2.set(0,0,l).applyQuaternion(B.q).add(B.p);const[a,b]=toH(t2.x,t2.z),pi=PIAZ.riva(a,b),d=Math.min(shoreD(a,b)-1.6,pi);if(d>0)continue;const e=.6,f=(x,z)=>Math.min(shoreD(x,z)-1.6,PIAZ.riva(x,z)),gx=f(a+e,b)-f(a-e,b),gz=f(a,b+e)-f(a,b-e),m=Math.hypot(gx,gz)||1;spinta(d,gx/m,gz/m)}}
 function spinta(d,X,Z){const nx=X*seaD.y+Z*seaD.x,nz=-X*seaD.x+Z*seaD.y,vn=B.v.x*nx+B.v.z*nz;B.p.x-=nx*d;B.p.z-=nz*d;if(vn>=0)return;
  B.v.x-=nx*vn*1.3;B.v.z-=nz*vn*1.3;const rx=t2.x-B.p.x,rz=t2.z-B.p.z;B.w.y+=clamp((rz*nx-rx*nz)*-vn*.012,-.25,.25);if(vn<-.9&&U.tu<=0&&U.fine<2){U.tu=1.2;danno((-vn-.6)*3.6);G.shake=.6;vib([140,40,90]);SU.urto(-vn*.3);say('Urto: rallenta vicino agli scogli','male',2.6)}}
 /* colpi di prua e sbandate */
@@ -174,7 +175,7 @@ function uscitaStep(dt){portStep(dt);const u=U,p=MZ.pos();[u.X,u.Z]=toH(p.x,p.z)
  if(u.torna){if(S.cam!==2)u.torna=0;else if(VER.on!==1&&(u.torna-=dt)<=0){u.torna=0;vista(0,1);if(!PG.vCab&&DIS.l.some(d=>d.st==='bordo')){PG.vCab=1;say('Tasto C: guarda dentro la cabina chi hai salvato','',4)}}}
  {const v=MZ.termo&&modo==='uscita'?1:0;MZ.tk+=(v-MZ.tk)*(1-Math.exp(-dt*9));mPost.uniforms.ter.value=MZ.tk<.01?0:MZ.tk;rainMesh.visible=spr.visible=drift.visible=MZ.tk<.5}
  // rientro
- if(u.fine<2){if(MZ.t==='eli'){if(ELI.terra&&PIAZ.sopra(ELI.p.x,ELI.p.z)&&u.far>300&&Math.hypot(ELI.v.x,ELI.v.z)<.6){if((u.tA=(u.tA||0)+dt)>1.6)attracca()}else u.tA=0}else if(u.far>240&&Math.hypot(u.X-MOOR.x,u.Z-MOOR.z)<34&&Math.abs(B.spd)<3.3&&u.Z<20)attracca()}
+ if(u.fine<2){if(MZ.t==='eli'){if(ELI.terra&&PIAZ.sopra(ELI.p.x,ELI.p.z)&&u.far>300&&Math.hypot(ELI.v.x,ELI.v.z)<.6){if((u.tA=(u.tA||0)+dt)>1.6)attracca()}else u.tA=0}else if(u.far>240&&Math.hypot(u.X-MOOR.x,u.Z-MOOR.z)<26&&Math.abs(B.spd)<3.3)attracca()}
  // la camera torna dietro quando si lascia il mouse e si corre
  if(ptr.size)u.gu=0;else if((u.gu=(u.gu??9)+dt)>(MZ.t==='eli'?3.4:2.4)&&(MZ.t==='ved'||Math.hypot(ELI.v.x,ELI.v.z)>14)&&S.cam<2){const k=1-Math.exp(-dt*1.4);O.yaw+=(G.y0-O.yaw)*k;O.pit+=(G.p0-O.pit)*k}
  radioStep(dt);hud(dt)}
@@ -184,8 +185,8 @@ function vicende(dt){const u=U,ac=DIS.inAcqua(),pr=DIS.l.filter(d=>d.st==='preso
 G.su('perso',d=>{SU.allarme();say('Contatto perso','male',4);radioDi(`Centrale: nessun contatto con ${d.nome} da troppo tempo. Prosegue la nave d'altura.`)});
 /* ── arrivo ── */
 const arrivo={t:0,p:null,q:null};
-function camArrivo(dt){arrivo.t+=dt;const k=sstep(0,4.5,arrivo.t),g=Math.min(1,arrivo.t*.03);pan.k+=(pan.v-pan.k)*(1-Math.exp(-dt*1.6));fovT=46;if(MZ.t==='eli'){camP.copy(HB(PIAZ.X+lerp(13,15,g),PIAZ.Z+lerp(15,11,g),PIAZ.y+3.4));camT.copy(ELI.p);camT.y+=1.7}else{camP.copy(HB(lerp(20,24,g),lerp(-9,-14,g),4.6));camT.copy(HB(-1,-36,3.2))}inquadra();camP.lerp(arrivo.p,1-k);camT.lerp(arrivo.q,1-k);if(camP.y<3.2)camP.y=3.2;camera.up.set(0,1,0)}
-function attracca(){const u=U;u.fine=2;MZ.termo=0;G.di('attracca',u);thrS(0);S.rud=0;if(MZ.t==='eli'){ELI.ac=0;ELI.porT=1;say('A terra','bene',2.4)}else{t1.set(0,0,1).applyQuaternion(B.q);const d=Math.cos(Math.atan2(t1.x,t1.z)-PRUA);u.moor={x:MOOR.x,z:d>0?MOOR.z:-33.5,a:d>0?PRUA:PRUA+Math.PI};say('Ormeggiati','bene',2.4)}SU.campana();S.cam=0;arrivo.t=0;arrivo.p=camera.position.clone();arrivo.q=camT.clone();G.cam=camArrivo;pan.k=0;setTimeout(()=>{if(U===u)esito()},calm?900:3000)}
+function camArrivo(dt){arrivo.t+=dt;const k=sstep(0,4.5,arrivo.t),g=Math.min(1,arrivo.t*.03);pan.k+=(pan.v-pan.k)*(1-Math.exp(-dt*1.6));fovT=46;if(MZ.t==='eli'){{const[X,Z]=PIAZ.porto(lerp(13,15.5,g),lerp(17,12,g));camP.copy(HB(X,Z,PIAZ.y+3.2))}camT.copy(ELI.p);camT.y+=1.7}else{{const[X,Z]=PIAZ.porto(lerp(-48,-50,g),lerp(15,9,g)),[a,b]=PIAZ.porto(-36,2);camP.copy(HB(X,Z,4.4));camT.copy(HB(a,b,3.2))}}inquadra();camP.lerp(arrivo.p,1-k);camT.lerp(arrivo.q,1-k);if(camP.y<3.2)camP.y=3.2;camera.up.set(0,1,0)}
+function attracca(){const u=U;u.fine=2;MZ.termo=0;G.di('attracca',u);thrS(0);S.rud=0;if(MZ.t==='eli'){ELI.ac=0;ELI.porT=1;say('A terra','bene',2.4)}else{t1.set(0,0,1).applyQuaternion(B.q);const d=Math.cos(Math.atan2(t1.x,t1.z)-MOOR.a);u.moor={x:MOOR.x,z:MOOR.z,a:d>0?MOOR.a:MOOR.a+Math.PI};say('Ormeggiati','bene',2.4)}SU.campana();S.cam=0;arrivo.t=0;arrivo.p=camera.position.clone();arrivo.q=camT.clone();G.cam=camArrivo;pan.k=0;setTimeout(()=>{if(U===u)esito()},calm?900:3000)}
 /* fine prima del tempo: mezzo perso o abbandono dalla pausa */
 async function finita(rim){const u=U;if(occupato||!u||u.fine>2)return;u.fine=3;u.rim=rim;occupato=1;G.pause=0;AC?.resume();if(rim){if(MZ.t==='eli'){ELI.giu=1;say('Ammaraggio: galleggianti gonfiati, arriva la motovedetta','male',5)}else say('Scafo allagato: arriva il rimorchiatore','male',4);SU.allarme();await attesa(2800)}await buio(1);const Dl=DIS.l.map(d=>({nome:d.nome,st:d.st,T:d.T,k:d.k}));entra();u.Dl=Dl;S.storm=.09;S.rain=0;S.tod='sunset';thrS(0);metti(MOOR.x,MOOR.z,MOOR.a);u.moor=MOOR;parcheggia();if(MZ.t==='eli')ELI.g.visible=!rim;MZ.t='ved';VED.fari(VED.LUCI,boat);arrivo.t=9;pan.v=pan.k=.375;arrivo.p=V3();arrivo.q=V3();G.cam=camArrivo;scatto();esito();await quadri(2);await buio(0);occupato=0}
 const ora_=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
@@ -226,7 +227,7 @@ function meta(){const u=U;if(u.fine>1)return'';for(const f of G.mete){const t=f(
   if(u.fine)return PIAZ.dist(p.x,p.z)<220?(E_.h>30?'Scendi verso la H illuminata':'Posati sulla H, piano'):'Rientra alla piazzola';
   if(vi.length){const q=vi.reduce((a,b)=>Math.hypot(a.c.p.x-p.x,a.c.p.z-p.z)<Math.hypot(b.c.p.x-p.x,b.c.p.z-p.z)?a:b),d=Math.hypot(q.c.p.x-p.x,q.c.p.z-p.z);return d>60?'Avvicinati al naufrago, controvento':d>9?'Portati sopra di lui, piano':E_.h>40?'Scendi fra 12 e 30 metri':'Resta sopra e cala il soccorritore (Spazio)'}
   const De=deriva(),dz=Math.hypot(p.x-u.cx-De.x,p.z-u.cz-De.z);return dz>420?'Vola verso la zona di deriva':'Cerca una lucetta fra le onde. T termocamera, M carta'}
- if(u.fine)return u.Z>66?'Entra fra i due fanali: verde a destra, rosso a sinistra':Math.abs(B.spd)>3.2?'Rallenta sotto i 6 nodi per ormeggiare':'Accosta alla banchina';if(u.far<150&&u.Z<60)return'Esci dal porto fra i due fanali';
+ if(u.fine)return u.Z>66?'Entra fra i due fanali: verde a destra, rosso a sinistra':Math.abs(B.spd)>3.2?'Rallenta sotto i 6 nodi per ormeggiare':'Accosta al pontile';if(u.far<150&&u.Z<60)return'Esci dal porto fra i due fanali';
  if(REC.f>=2){return['','','Tieni ferma la barca','Lo tirano al varco: resta fermo','Lo arrotolano a bordo: resta fermo','A bordo: coperta termica','Lo portano al riparo',''][REC.f]}if(vi.length){const d=REC.d;if(d&&d.D_<24)return Math.abs(B.spd)>2.3?'Più piano: sotto i 4 nodi':REC.puo()?(d.mente<.18?'Non risponde: manda un uomo in acqua (Spazio)':'Lancia la cima (Spazio)'):'I marinai arrivano al varco';return d&&d.D_<80?'Mettiti sopravvento e di traverso: fagli riparo':'Raggiungi il naufrago'}
  const De=deriva(),dz=Math.hypot(p.x-u.cx-De.x,p.z-u.cz-De.z);return dz>260?'Vai verso la zona di deriva':'Cerca una lucetta fra le onde. T termocamera, M carta'}
 const persE={};function persone(){const b=$('pers');DIS.l.forEach((d,i)=>{let e=persE[i];if(!e){e=persE[i]=mk('div','bar pe');e.append(mk('span'),mk('b'),mk('i'));e.lastElementChild.append(mk('u'));b.append(e)}const v=d.visto||d.st!=='acqua';e.hidden=!v;if(!v)return;tx(e.children[0],d.st==='bordo'?`${d.nome}: a bordo`:d.st==='perso'?`${d.nome}: contatto perso`:`${d.nome}: ${DIS.stato(d)}`);tx(e.children[1],d.st==='perso'?'':nf(d.T)+'°');const k=clamp((d.T-26.8)/9.2,0,1);e.lastElementChild.firstChild.style.transform=`scaleX(${k})`;e.className='bar pe'+(d.st==='bordo'?' ok':k<.4?' male':k<.68?' giallo':'')});for(const i in persE)if(+i>=DIS.l.length)persE[i].hidden=true}
@@ -234,7 +235,7 @@ function hud(dt){const u=U;if(msgT>0&&(msgT-=dt)<=0){msgP=0;$('msg').classList.r
  {const R_=u.onda,on=MZ.t==='ved'&&R_.on&&!R_.hit&&u.fine<2,e=$('onda');e.classList.toggle('on',!!on);if(on){const ok=verso(R_)>.68;t1.set(0,0,1).applyQuaternion(B.q);const a=Math.atan2(t1.x,t1.z),w=Math.atan2(-R_.dx,-R_.dz);$('oA').setAttribute('transform',`rotate(${((a-w)*57.2958).toFixed(1)})`);const q=ok?'#7fe0a8':'#ff5a3c';$('oP').setAttribute('stroke',q);$('oF').setAttribute('fill',q)}}
  const p=MZ.pos(),De=deriva(),sc=u.visti||u.fine;segna($('mkA'),u.cx+De.x,6,u.cz+De.z,!sc?'Deriva stimata '+met(Math.hypot(u.cx+De.x-p.x,u.cz+De.z-p.z)):'');
  {const n=DIS.inAcqua().filter(d=>d.visto).sort((a,b)=>(a.D||0)-(b.D||0)),L=['mkS','mkS2','mkS3'];for(let i=0;i<3;i++){const d=n[i];if(i)segnaX(L[i],'#ff9a4d',d?.c.p.x||0,(d?.c.p.y||0)+1.6,d?.c.p.z||0,d&&(d.D||0)>14?`${d.nome} ${met(d.D||0)}`:'');else segna($('mkS'),d?.c.p.x||0,(d?.c.p.y||0)+1.6,d?.c.p.z||0,d&&(d.D||0)>14?`${d.nome} ${met(d.D||0)}`:'')}}
- {const e=MZ.t==='eli',q=e?[PIAZ.w.x,PIAZ.w.z]:toW(0,u.dP<120?-33:50);segna($('mkP'),q[0],e?PIAZ.y+7:12,q[1],u.fine===1&&!(e&&PIAZ.dist(p.x,p.z)<30)?(e?'Piazzola ':'Porto ')+met(Math.hypot(q[0]-p.x,q[1]-p.z)):'')}
+ {const e=MZ.t==='eli',q=e?[PIAZ.w.x,PIAZ.w.z]:toW(...(u.dP<150?[MOOR.x,MOOR.z]:[0,57]));segna($('mkP'),q[0],e?PIAZ.y+7:12,q[1],u.fine===1&&!(e&&PIAZ.dist(p.x,p.z)<30)?(e?'Piazzola ':'Porto ')+met(Math.hypot(q[0]-p.x,q[1]-p.z)):'')}
  if((hT-=dt)>0)return;hT=.1;const e=MZ.t==='eli',b1=$('bSca'),b2=$('bCar');tx(b1.children[0],e?'Cellula':'Scafo');tx('gHu',Math.ceil(u.hull)+'%');b1.lastElementChild.firstChild.style.transform=`scaleX(${u.hull/100})`;b1.className='bar'+(u.hull<45?' male':'');b2.hidden=!e;if(e){tx('gCa',Math.ceil(ELI.carb*ELI.auton)+' min');b2.lastElementChild.firstChild.style.transform=`scaleX(${ELI.carb})`;b2.className='bar'+(ELI.carb<.2?' male':ELI.carb<.4?' giallo':'')}persone();aziHud();
  {const c=$('cavo');const v=e&&VER.on===1&&VER.st!=='bordo';c.hidden=!v;if(v){tx('cavL',Math.round(VER.L)+' m');const t=clamp(VER.ten/1900,0,1);c.querySelector('u').style.transform=`scaleX(${t})`;c.className='hud gio'+(t>.75?' male':'');tx('cavT',VER.lento>.05?'in bando':t>.75?'strappa':'in tiro')}}
  G.bosco(u.dP);tx('goal',meta());tx('tS',u.m.n+(e?'':''));const ti=u.t;tx('tT','in mare da '+ora_(ti));
@@ -270,4 +271,4 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){pausa(true
 /* la motovedetta c'e' gia' nella schermata del titolo: va caricata prima di accendere il mare, che ha il buco del suo scafo */
 if(!cfg.sala)try{await VED.carica();VED.fari(VED.LUCI,boat);SNB.stato.den=0}catch(e){console.warn(e)}
 /* per le prove (vedi strumenti/) */
-G.dev={...G.dev,mol,AZI,azione,say,danno,verso,PG,salpa,alPorto,pausa,mareLibero,esito,scheda,finita,attracca,vista,CORPI,MZ,MIS,MARI_,fa,TA,PRUA,MOOR,metti,deriva,radioDi,AER:()=>AER,RELITTO:()=>RELITTO,rip:t=>{ripT=t},U:()=>U,modo:()=>modo,occupato:()=>occupato,toW,scatto};
+G.dev={...G.dev,pal,mol,AZI,azione,say,danno,verso,PG,salpa,alPorto,pausa,mareLibero,esito,scheda,finita,attracca,vista,CORPI,MZ,MIS,MARI_,fa,TA,PRUA,MOOR,metti,deriva,radioDi,AER:()=>AER,RELITTO:()=>RELITTO,rip:t=>{ripT=t},U:()=>U,modo:()=>modo,occupato:()=>occupato,toW,scatto};

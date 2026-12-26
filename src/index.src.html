@@ -1558,7 +1558,7 @@ async function boot(st){if(cfg.sala){resize();SIM();window.ready=true;return}
  if(!st?.p){B.p.y=pH.slice(0,21).reduce((a,b)=>a+b)/21;const a=windA+Math.PI-.8;B.q.setFromAxisAngle(V3(0,1,0),Math.PI/2-a);B.v.set(Math.cos(a)*4,0,Math.sin(a)*4)}
  await new Promise(r=>setTimeout(r,20));envUpdate();if(mobile){ordina(scene);$('go').textContent='Preparo la grafica…';await tara()}for(let i=0;i<3;i++)frame(.016,true);
  window.ready=true;$('poster').classList.add('via');setTimeout(()=>$('poster').remove(),1300);$('go').disabled=false;$('go').textContent='Comincia';$('free').disabled=false;$('go').onclick=alPorto;setTimeout(()=>loadPort().catch(()=>{portP=null}),300);
- if(st?.g)alPorto();else if(st?.on){started=true;document.body.classList.remove('pre');$('intro').classList.add('off')}
+ if(st?.g||RIP&&window.name.endsWith(':base')&&!cfg.manual){window.name='corvo:'+MO;alPorto()}else if(st?.on){started=true;document.body.classList.remove('pre');$('intro').classList.add('off')}
  if(cfg.manual)SIM();else requestAnimationFrame(mobile?loopM:loop)}
 if(window.APP)document.body.classList.add('app');
 if(R.capabilities.isWebGL2===false)fail('Serve WebGL 2.');
