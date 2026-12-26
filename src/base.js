@@ -45,7 +45,7 @@ function riserva(M){const D=ELI.D,E=D.J,g=s.a5=M.gr(J.aer,s.g),mt=M.mat(D,{},.10
 /* gabbiani posati su muretto, tetti e serbatoi: quando il rotore prende giri se ne vanno, uno dopo l'altro */
 const TRESPOLI=[[17.2,5.10,-40.5],[17.2,5.10,-34],[17.2,5.10,-19.5],[6.5,11.90,-26.5],[6.5,11.90,-36.2],[-16.25,6.12,8.4],[-13.95,6.12,10.9],[-9.0,10.98,-40.9],[14.4,3.65,14.6]];
 const stormo=()=>{TRESPOLI.forEach(([u,y,v],i)=>{const g=GU[GU.length-1-i],p=s.mondo(u,y,v);nasce(g,p.x,y,p.z,4);g.q.copy(p);g.ma=0;g.ch=1;g.am=0;g.t=rnd(260,70);g.k='porto'})};
-G.su('porto',()=>{if(s.pronta)stormo()});G.su('salpa',()=>{if(s.pronta)stormo()});
+G.su('porto',()=>{if(s.pronta)stormo()});G.su('salpa',()=>{if(!s.pronta)return;stormo();/* sirena a due note, il tempo di cinque secondi, mentre gira il lampeggiante */for(let i=0;i<8;i++){const f=i%2?392:523,t=.9+i*.62;nota(f,.60,.020,t,'sawtooth',f*.985);nota(f*1.006,.60,.012,t,'square',f*.99)}});
 /* cose che si muovono: porta scorrevole, ventole, mulinello del vento, mute stese, passerella, lampeggiante d'allarme */
 function vita_(dt,d,h,a,b,c){s.a5.visible=d<120&&s.zona!==1&&s.zona!==3;if(s.a5.visible){const q=Math.hypot(a-J.aer[0],b-J.aer[2]),l=q>15?1:0;if(l!==s.a5l){s.a5l=l;MEZ.lod(s.a5L,l,1)}for(const x of s.a5L)if(x!==s.a5L[0])x.visible=q<60;s.nas.forEach((n,i)=>{n.rotation.z=.10*Math.sin(time*1.3+i);n.rotation.x=.08*Math.sin(time*.9+i*2)})}
  const vi=PIEDI.on&&Math.hypot(a+12.9,b+25.14)<2.3||s.apri?1:0;s.ap=(s.ap||0)+clamp(vi-(s.ap||0),-dt*1.7,dt*1.7);const k=sstep(0,1,s.ap)*.56;s.ante.forEach((q,i)=>q.position.x=J.porta[i][0]+(i?k:-k));

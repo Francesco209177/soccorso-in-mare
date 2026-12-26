@@ -30,7 +30,8 @@ let occupatoP=0;
 const parti=async m=>{if(occupatoP)return;PG.mez=m;salva();esci(1);salpa()};
 /* ── si comincia davanti alla porta della sede, guardando il piazzale ── */
 function vai(){if(s.on||!PIAZ.pronta||modo!=='porto'||occupato)return;J=PIAZ.J;s.on=1;s.liv=0;s.u=-12.2;s.v=-23.6;s.y=yo=J.y;s.ya=Math.atan2(PIAZ.az.x+PIAZ.ax.x*.45,PIAZ.az.z+PIAZ.ax.z*.45);s.pi=-.04;vel=vx=vz=0;TS.clear();G.cam=cam;G.centro=ceP.copy(PIAZ.g.position);document.body.classList.add('apiedi');$('pie').hidden=false;$('pieA').hidden=false;gz=9;document.activeElement?.blur?.();pan.k=pan.v=0;chiedi();aggancia()}
-const ceP=V3(),aggancia=()=>{try{const q=canvas.requestPointerLock?.();q?.catch?.(()=>{})}catch(_){}};
+const ceP=V3(),niente=()=>{noLock=1;tx('pieM','guarda (tieni premuto e trascina)')},aggancia=()=>{if(noLock)return;if(!canvas.requestPointerLock)return niente();try{const q=canvas.requestPointerLock();q?.catch?.(e=>{if(e?.name!=='AbortError')niente()})}catch(_){niente()}};let noLock=0;   // dove la pagina non puo' agganciare il mouse si trascina
+document.addEventListener('pointerlockerror',()=>{if(!lock&&s.on)niente()});
 function esci(muto){if(!s.on)return;s.on=0;TS.clear();document.body.classList.remove('apiedi');$('pie').hidden=true;$('pieD').classList.remove('on');if(document.pointerLockElement)document.exitPointerLock?.();G.punta=puntaPrima;if(muto)return;G.cam=camPorto;ripT=0;pan.v=.375;scheda()}
 let puntaPrima=null;
 function chiedi(){puntaPrima=G.punta;G.punta=(t,e)=>{if(!s.on)return puntaPrima?.(t,e);if(t==='giu'){if(!lock)aggancia();dr=[e.clientX,e.clientY];return 1}if(t==='muovi'){if(!lock&&dr&&e.buttons){gira(e.clientX-dr[0],e.clientY-dr[1]);dr=[e.clientX,e.clientY]}return 1}dr=null;return 1}}
