@@ -184,7 +184,14 @@ def scrivi(nome,quote,extra,dist=.35,insieme=None,luci=None,mobili=()):
     g=g+[(v[0],[x+'#g' for x in v[1]],*v[2:]) for v in g if any(x+'#g' in ns for x in v[1])];su=() if luci is None else tuple(luci['su'])
     A=raggi_par(AR['P'],AR['N'],AR['T'],na,g,dist,luci,su+tuple(x+'#g' for x in su));AO=np.nan_to_num(A[:,0],nan=1.);L=np.nan_to_num(A[:,1:],nan=0.);pz=raggruppa(AR,[(base_(n),c) for n,c in pz]);T2=nome_t(pz)
     if luci is not None:
-        mx=[max(1e-6,float(np.percentile(L[:,k][L[:,k]>0],luci.get('perc',99.3)))) if (L[:,k]>0).any() else 1. for k in(0,1)];L=np.sqrt(np.clip(L/np.array(mx),0,1));extra=dict(extra,luce=[round(x,4) for x in mx],interni=list(su)+list(mobili));vi=np.unique(AR['T'][np.isin(T2,su)]);vm=np.unique(AR['T'][np.isin(T2,mobili)]);L[vm]=.42;AR['t']=AR['t'].astype(float).copy();dentro=np.zeros(len(L),bool);dentro[vi]=1;dentro[vm]=1
+        mx=[max(1e-6,float(np.percentile(L[:,k][L[:,k]>0],luci.get('perc',99.3)))) if (L[:,k]>0).any() else 1. for k in(0,1)];L=L/np.array(mx)
+        # vertici finiti sotto cornici e battiscopa (ombra piena): prendono la luce dei vicini che guardano dalla stessa parte
+        for nm in luci.get('ris',()):
+            from scipy.spatial import cKDTree
+            v_=np.unique(AR['T'][T2==nm]);hid=v_[AO[v_]<.12];ok=v_[AO[v_]>=.18]
+            if len(hid) and len(ok)>24:d_,j_=cKDTree(AR['P'][ok]).query(AR['P'][hid],k=24);w_=(np.einsum('ij,ikj->ik',AR['N'][hid],AR['N'][ok][j_])>.6)/(d_+.03);s_=w_.sum(1);g_=s_>0;AO[hid[g_]]=((w_*AO[ok][j_]).sum(1)/np.maximum(s_,1e-9))[g_];L[hid[g_]]=((w_[:,:,None]*L[ok][j_]).sum(1)/np.maximum(s_,1e-9)[:,None])[g_]
+        for nm,a_ in luci.get('amb',{}).items():v_=np.unique(AR['T'][T2==nm]);L[v_,0]+=a_*AO[v_]      # luce rimbalzata dalle pareti
+        L=np.sqrt(np.clip(L,0,1));extra=dict(extra,luce=[round(x,4) for x in mx],interni=list(su)+list(mobili));vi=np.unique(AR['T'][np.isin(T2,su)]);vm=np.unique(AR['T'][np.isin(T2,mobili)]);L[vm]=.42;[L.__setitem__(np.unique(AR['T'][T2==k_]),v_) for k_,v_ in luci.get('medie',{}).items()];AR['t']=AR['t'].astype(float).copy();dentro=np.zeros(len(L),bool);dentro[vi]=1;dentro[vm]=1
     LL=sempl2(AR,pz,quote,np.c_[AO,L]);AR['L']=L
     if luci is not None:AR['d']=dentro
     AR,pz,L1,AO=compatta(AR,pz,LL,AO);J=esporta(AR,pz,L1,AO)

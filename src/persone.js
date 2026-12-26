@@ -1,7 +1,7 @@
 const eI=new T.Euler();
 /* Pezzi e persone con due livelli di dettaglio: nel riflesso sull'acqua si disegna sempre quello leggero, nelle ombre quando si e' lontani, nel quadro secondo la distanza.
    mesh.userData: l [pieno, leggero], k livello nel quadro, o livello nelle ombre. present() chiama G.due(1) per le ombre, (2) per il riflesso, (0) per il quadro */
-const DUE=[];G.due=n=>{for(const q of DUE){const u=q.userData,g=u.l[n===2?1:n?u.o??u.k??0:u.k??0];if(q.geometry!==g)q.geometry=g}};
+const DUE=[];G.due=n=>{if(n===1)for(const q of DUE)q.userData.pe?.quanto();for(const q of DUE){const u=q.userData,g=u.l[n===2?1:n?u.o??u.k??0:u.k??0];if(q.geometry!==g)q.geometry=g}};
 
 /* ───────── Persone: corpi veri vestiti da pescatori (persone.json, src/persone.py), scheletro, pose con cinematica inversa ───────── */
 let GENTE=null,genteP=null;
@@ -37,12 +37,12 @@ float gM;void manoVera(vec2 u,inout vec3 sk,vec4 tn){vec2 is=vec2(fract(u.x*3.),
 `;
 /* gu guanto: 0 mano nuda, 1 gomma, 2 mezze dita. ru forza delle rughe, isp barba di due giorni, cop berretto in testa, iri colore dell'iride */
 function genteM(col={},env=1,cerata=0,{gu=0,guC='#23272a',ru=1,isp=.45,cop=0,iri='#5d3d22',oc=null}={}){const c={...TINTE,...col};c.mano??=c.pelle;const u={pal:{value:TIN.map(k=>new T.Color(c[k]))},wT:{value:wearT.texture},bagno:{value:0},cerata:{value:cerata},rain:SKU.rain,tPc:PELLE.c,tPn:PELLE.n,gua:{value:new T.Vector4(gu,gu===1?.0021:gu===2?.0012:0,.50,0)},guC:{value:new T.Color(guC)},pel:{value:new T.Vector4(ru,isp,cop,0)},oc:{value:(oc||V3(.0329,1.5737,.1218)).clone()},sgu:{value:new T.Vector3(0,0,0)},iri:{value:new T.Color(iri)}},m=new T.MeshStandardMaterial({roughness:.8,envMapIntensity:env});m.userData.u=u;
- m.customProgramCacheKey=()=>'gente3';m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);
+ m.customProgramCacheKey=()=>'gente4';u.lucP={value:new T.Color(0,0,0)};/* luce della stanza per chi sta al chiuso */m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);
   s.vertexShader='attribute vec4 tin,vis;attribute vec2 uvp;varying vec3 vTi,vRp;varying vec4 vUh;flat varying float vMt;uniform vec3 oc,sgu;uniform vec4 gua;uniform highp sampler2D tPn;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
 vTi=tin.rgb*tin.rgb*1.6;vMt=floor(tin.a*255.+.5);vRp=position;vUh=vec4(uvp,vis.zw);
 if(vMt<.5&&vis.x!=0.){vec3 oq=vec3(sign(position.x)*oc.x,oc.yz),od=position-oq;float oa=vis.x*1.047*sgu.z,os=sin(oa),ok=cos(oa);transformed=oq+vec3(od.x,od.y*ok-od.z*os,od.y*os+od.z*ok)*(1.+.035*abs(vis.x)*sgu.z);}
 if(vMt==1.&&gua.x>.5)transformed+=normal*gua.y*(gua.x>1.5?smoothstep(gua.z+.012,gua.z-.012,textureLod(tPn,uvp*vec2(1.,.66667),1.).a):1.);`);
-  s.fragmentShader='varying vec3 vTi,vRp;varying vec4 vUh;flat varying float vMt;uniform vec3 pal[12],oc,sgu,guC,iri;uniform vec4 gua,pel;uniform sampler2D wT,tPc,tPn;uniform float bagno,rain,cerata;float gH;vec2 gS;float gR;\nfloat gh1(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}\n'+MANOV+s.fragmentShader.replace('#include <color_fragment>',`int mi=int(vMt);vec3 pc=pal[mi];if(mi==6&&cerata>.5)mi=7;float pd=length(vViewPosition),vi=smoothstep(9.,2.,pd);vec4 w1=texture2D(wT,vRp.xy*2.3+vRp.z*1.7),w2=texture2D(wT,vRp.xy*9.+vRp.z*7.);gH=0.;gS=vec2(0.);gR=.55;
+  s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','outgoingLight+=diffuseColor.rgb*lucP*(.62+.38*dot(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz));\n#include <opaque_fragment>');s.fragmentShader='varying vec3 vTi,vRp;varying vec4 vUh;flat varying float vMt;uniform vec3 pal[12],oc,sgu,guC,iri;uniform vec3 lucP;uniform vec4 gua,pel;uniform sampler2D wT,tPc,tPn;uniform float bagno,rain,cerata;float gH;vec2 gS;float gR;\nfloat gh1(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}\n'+MANOV+s.fragmentShader.replace('#include <color_fragment>',`int mi=int(vMt);vec3 pc=pal[mi];if(mi==6&&cerata>.5)mi=7;float pd=length(vViewPosition),vi=smoothstep(9.,2.,pd);vec4 w1=texture2D(wT,vRp.xy*2.3+vRp.z*1.7),w2=texture2D(wT,vRp.xy*9.+vRp.z*7.);gH=0.;gS=vec2(0.);gR=.55;
    vec2 dU=dFdx(vUh.xy),dV=dFdy(vUh.xy);vec3 dX=dFdx(vRp),dY=dFdy(vRp);const vec2 kP=vec2(1.,.66667),kV=vec2(1.,.33333);
    if((mi==0||mi==3)&&pel.z>.5&&vRp.y>oc.y+.066)discard;
    if(mi==6||mi==7){vec4 tv=textureGrad(tPn,vUh.xy*kV+vec2(0.,.66667),dU*kV,dV*kV);gS=(tv.xy-.5)*2.8;pc*=clamp(.42+1.16*tv.z,.45,1.25);}
@@ -102,8 +102,8 @@ class Persona{
     const p1=i('pol1').clone().sub(i('pol0')).normalize(),p2=i('pol2').clone().sub(i('pol1')).normalize(),na=V3().crossVectors(as,f).normalize(),fl=V3(.98,0,.198*k);this.R['dit'+q]={b0,D,fl:fl.addScaledVector(p2,-p2.dot(fl)).normalize(),op:V3(.48*k,-.75,.435).normalize(),na}}}}
  i(b){return GENTE.B[b]}
  /* da lontano basta il corpo leggero: stesse ossa, un quinto dei triangoli */
- leggera(k,via){const g=GENTE[k+'_l'],ix=[],G=new T.BufferGeometry();for(const n in g.gr)if(n!=='manoh'&&!via.includes(n)){const[a,c]=g.gr[n];for(let i=a;i<a+c;i++)ix.push(g.I[i])}for(const a in g.at)G.setAttribute(a,g.at[a]);G.setIndex(ix);const u=this.m.userData;u.l=[this.m.geometry,G];u.k=u.o=0;DUE.push(this.m)}
- quanto(){const u=this.m.userData;if(!u.l)return;const e=this.g.matrixWorld.elements,c=camera.position,d=Math.hypot(e[12]-c.x,e[13]-c.y,e[14]-c.z)*Math.tan(camera.fov*.00873)*2.14,k=d>(u.k?16:19)?1:0;u.o=d>9?1:0;if(k!==u.k){u.k=k;for(const q of this.addosso||[]){q.userData.k=k;q.userData.o=k}}}
+ leggera(k,via){const g=GENTE[k+'_l'],ix=[],G=new T.BufferGeometry();for(const n in g.gr)if(n!=='manoh'&&!via.includes(n)){const[a,c]=g.gr[n];for(let i=a;i<a+c;i++)ix.push(g.I[i])}for(const a in g.at)G.setAttribute(a,g.at[a]);G.setIndex(ix);const u=this.m.userData;u.l=[this.m.geometry,G];u.k=u.o=0;u.pe=this;DUE.push(this.m)}
+ quanto(){const u=this.m.userData;if(!u.l)return;const e=this.g.matrixWorld.elements,c=camera.position,d=Math.hypot(e[12]-c.x,e[13]-c.y,e[14]-c.z)*Math.tan(camera.fov*.00873)*2.14,k=d>(u.k?13:15.5)?1:0;u.o=d>8?1:0;if(k!==u.k){u.k=k;for(const q of this.addosso||[]){q.userData.k=k;q.userData.o=k}}}
  /* rotazione locale di un osso: x piega in avanti, y gira, z inclina di lato */
  e(b,x,y=0,z=0){this.lq[this.i(b)].setFromEuler(eI.set(x,y,z,'YXZ'));return this}
  fk(a=0,z=this.n.length){for(let i=a;i<z;i++){const p=this.pa[i];if(p<0){this.mq[i].copy(this.lq[i]);this.mp[i].copy(this.rad)}else{this.mq[i].multiplyQuaternions(this.mq[p],this.lq[i]);this.mp[i].copy(this.r[i]).sub(this.r[p]).applyQuaternion(this.mq[p]).add(this.mp[p]);const o=this.sp&&this.sp[i];if(o)this.mp[i].add(o)}}return this}
@@ -175,7 +175,7 @@ class Persona{
  piede(s,t,polo=AVANTI,y=0,x=0){this.arto('cos','gam','pie',s,t,polo);qA.setFromEuler(eI.set(x,y,0,'YXZ'));return this.mondo(this.i('pie'+s),qA)}
  /* da chiamare quando si cambia posa di colpo: ricorda le ossa di adesso e per t secondi le fonde con la posa nuova */
  sfuma(t=.6){this.sfD=t;this.sfZ=time;(this.sfQ??=this.b.map(_q)).forEach((q,i)=>q.copy(this.b[i].quaternion));(this.sfP??=V3()).copy(this.b[0].position);return this}
- fine(){this.occhi();this.quanto();const sf=this.sfD?sstep(0,1,(time-this.sfZ)/this.sfD):1;if(sf<1){this.b.forEach((b,i)=>b.quaternion.slerpQuaternions(this.sfQ[i],this.lq[i],sf));this.b[0].position.lerpVectors(this.sfP,this.rad,sf)}else{this.sfD=0;this.b.forEach((b,i)=>b.quaternion.copy(this.lq[i]));this.b[0].position.copy(this.rad)}
+ fine(){this.occhi();const sf=this.sfD?sstep(0,1,(time-this.sfZ)/this.sfD):1;if(sf<1){this.b.forEach((b,i)=>b.quaternion.slerpQuaternions(this.sfQ[i],this.lq[i],sf));this.b[0].position.lerpVectors(this.sfP,this.rad,sf)}else{this.sfD=0;this.b.forEach((b,i)=>b.quaternion.copy(this.lq[i]));this.b[0].position.copy(this.rad)}
   /* la spalla che si sporge per la mano (sp) sposta anche l'osso vero, se no la mano disegnata resta indietro rispetto a quella calcolata */
   if(this.sp||this.spA){this.spA=0;for(const i of[this.i('braS'),this.i('braD')]){const p=this.pa[i],o=this.sp?.[i],b=this.b[i].position.subVectors(this.r[i],this.r[p]);if(o&&o.lengthSq()>0){b.add(prT.copy(o).applyQuaternion(prQ1.copy(this.mq[p]).invert()));this.spA=1}}}return this}
  zero(){for(const q of this.lq)q.identity();this.rad.copy(this.r[0]);return this}

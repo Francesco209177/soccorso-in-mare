@@ -6,7 +6,7 @@ uso: python base3d.py USCITA LAVORO PYTHON_CON_BPY CARTELLA_MESHOPTIMIZER [veloc
 import sys,os
 QUI=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,QUI)
 OUT,TMP,BPY,MESHOPT=sys.argv[1:5];VEL='veloce' in sys.argv;os.makedirs(TMP,exist_ok=True)
-MAT='cemento asfalto muro fascia lamiera lamtet doghe vetroc finA finS bianco arancio petrolio giallo nero grigio acciaio allu gomma rosso verde blu luce led legno interno crusc cuscino telo cima ottone inox rete antis coperta scuro qua qual quas dec strisce neve verdes blus oliva giubba plastica terra foglia paglia pav lente tappeto chiaro imbott scarico rosa'.split()
+MAT='cemento asfalto muro fascia lamiera lamtet doghe vetroc finA finS bianco arancio petrolio giallo nero grigio acciaio allu gomma rosso verde blu luce led legno interno crusc cuscino telo cima ottone inox rete antis coperta scuro qua qual quas dec strisce neve verdes blus oliva giubba plastica terra foglia paglia pav lente tappeto chiaro imbott scarico rosa calce zocc parq piastr divano crema trasp vetro fume tasto cinghia'.split()
 exec(open(QUI+'/mezzi_kit.py').read());exec(open(QUI+'/interni_kit.py').read())
 rg=np.random.default_rng(11);Y0=3.60;B='bas';D='arr';H='hin';LAMPA=[];LAMPB=[];SCH=[]
 XA,XB,ZA,ZB=-18.5,17.5,-44.,16.        # bordo del terrapieno
@@ -30,9 +30,9 @@ def mura(n,pi,L,h,sp,mat,fori=(),dentro=None,ql=2.2):
     for a,b,c,e in fori:
         for p,q in(((a,c),(b,c)),((b,c),(b,e)),((b,e),(a,e)),((a,e),(a,c))):quad(n,[pi.p(*p,0),pi.p(*p,-sp),pi.p(*q,-sp),pi.p(*q,0)][::-1],mat) if 0 else quad(n,[pi.p(*p,0),pi.p(*q,0),pi.p(*q,-sp),pi.p(*p,-sp)][::-1],mat)
     quad(n,[pi.p(-L,h,0),pi.p(L,h,0),pi.p(L,h,-sp),pi.p(-L,h,-sp)],mat);quad(n,[pi.p(-L,0,0),pi.p(-L,h,0),pi.p(-L,h,-sp),pi.p(-L,0,-sp)],mat);quad(n,[pi.p(L,h,0),pi.p(L,0,0),pi.p(L,0,-sp),pi.p(L,h,-sp)],mat)
-def finestra(n,pi,x,y,hx,hy,acc=1,cam=(1,1),mat='bianco',sp=.12,dav=1):
+def finestra(n,pi,x,y,hx,hy,acc=1,cam=(1,1),mat='bianco',sp=.12,dav=1,vet=0):
     """infisso con vetro arretrato, traversi e davanzale. acc 1: di notte e' accesa"""
-    foro(n,pi,rett(hx,hy,.01,1),rett(hx-.055,hy-.055,.01,1),[(0,-sp*.7),(0,-sp*.25),(1,-sp*.25),(1,-sp*.7)],mat,x,y);quad(n,[pi.p(x-hx,y-hy,-sp*.55),pi.p(x+hx,y-hy,-sp*.55),pi.p(x+hx,y+hy,-sp*.55),pi.p(x-hx,y+hy,-sp*.55)],'finA' if acc else 'finS')
+    foro(n,pi,rett(hx,hy,.01,1),rett(hx-.055,hy-.055,.01,1),[(0,-sp*.7),(0,-sp*.25),(1,-sp*.25),(1,-sp*.7)],mat,x,y);quad('vet' if vet else n,[pi.p(x-hx,y-hy,-sp*.55),pi.p(x+hx,y-hy,-sp*.55),pi.p(x+hx,y+hy,-sp*.55),pi.p(x-hx,y+hy,-sp*.55)],'vetro' if vet else 'finA' if acc else 'finS')
     for i in range(1,cam[0]+1):box(n,pi.p(x-hx+2*hx*i/(cam[0]+1),y,-sp*.42),(.022,hy-.05,.022),mat,.004,1,pi.A)
     for j in range(1,cam[1]):box(n,pi.p(x,y-hy+2*hy*j/cam[1],-sp*.42),(hx-.05,.018,.020),mat,.004,1,pi.A)
     if dav:box(n,pi.p(x,y-hy-.03,.03),(hx+.09,.030,.075),'cemento',.008,1,pi.A)
@@ -46,6 +46,8 @@ def scritta(pi,x,y,hx,hy,nome,ris=260,z=.006):stampa(piana_(pi,x,y,z),hx,hy,nome
 def cartello(n,pi,x,y,hx,hy,nome,mat='qua',ris=320,cor='grigio',z=.0):prisma(n,pi,rett(hx+.03,hy+.03,.02,2),.035,cor,x,y,z,.006);eti(n,pi,x,y,hx,hy,nome,mat,z+.0362,ris)
 def lampara(n,p,d,A=LAMPB,f=26.,r=.12,mat='luce'):  # proiettore: corpo, vetro acceso, luce cotta
     p=np.asarray(p,float);d=nor(d);q=_terna(p,d);box(n,p-d*.07,(.20,.15,.075),'nero',.02,1,q.A);[box(n,p-d*.155+q.X*x,(.006,.13,.022),'nero',.002,1,q.A) for x in np.linspace(-.15,.15,6)];prisma(n,q,rett(.18,.13,.02,2),.008,mat,0,0,.003,.002);tubi(n,[p-q.X*.215+(0,0,0),p-q.X*.215-d*.05-q.Y*.17,p+q.X*.215-d*.05-q.Y*.17,p+q.X*.215],.012,'grigio',6,10);A.append((tuple(p+d*.12),tuple(d),r,f))
+def foglie_(n,o,d,su,l,w,mat,piega=.06):   # una foglia: punta, base, costa un po' incavata, due facce
+    d=nor(d);k=nor(np.cross(d,su));u=np.cross(k,d);P=np.array([o,o+d*l*.42+k*w-u*l*piega*.2,o+d*l*.45-u*l*piega*.45-u*w*.35,o+d*l*.42-k*w-u*l*piega*.2,o+d*l-u*l*piega*1.6]);F=[(0,2,1),(0,3,2),(1,2,4),(2,3,4)];F=np.array(F+[f[::-1] for f in F]);ar_(n,(np.r_[P,P],np.r_[F[:4],F[4:]+5],np.zeros((10,2))),mat,ang=80)
 # ---------- terrapieno: massicciata, banchina, cordoli, pozzetti, scale, parabordi
 co=2.6;PT=[(XA,ZA),(XB-co,ZA),(XB,ZA+co),(XB,ZB-co),(XB-co,ZB),(XA,ZB)]
 nx_,nz_=(26,42) if VEL else (44,72);g=np.array([[(x,Y0,z) for z in np.linspace(ZA,ZB,nz_)] for x in np.linspace(XA,XB,nx_)]);p=Pelle(g,sp=.05,mat='asfalto');p.N[:]=(0,1,0);a=p.P[p.T[0]];p.T=p.T if np.cross(a[1]-a[0],a[2]-a[0])[1]>0 else p.T[:,::-1]
@@ -187,7 +189,7 @@ def trattorino(n,x,z,rot):
         for b in(-1,1):ruota(n,q.p(a*.58,b*.82,.30),.30,.11,(q.Y,q.Z,q.X))
         torn(n,[(.07,0),(.07,.03),(0,.04)],'luce',q.p(a*.38,1.27,.66),(q.X,q.Z,-np.cross(q.X,q.Z)*-1) if 0 else verso(q.Y),12)
     torn(n,[(.07,0),(.075,.05),(.05,.13),(0,.14)],'arancio',q.p(.35,-1.0,1.40),SU_,12);tubi(n,[q.p(.35,-1.0,.7),q.p(.35,-1.0,1.4)],.015,'nero',5);box(n,q.p(0,-1.35,.42),(.10,.14,.06),'nero',.02,1,A);eti(n,Piano(q.p(.625,.0,.55),q.Y,q.Z),0,0,.40,.09,'t|TRAINO|n|g','qua',.002,380)
-trattorino(H,1.2,-24.2,.4)
+trattorino(H,12.3,-22.9,-1.15)
 q=su(HXC+3.6,-36.4,0,.5)
 for a in(-1,1):tubi(H,[q.p(a*.45,-.7,.08),q.p(a*.45,.7,.08)],.035,'giallo',7);tubi(H,[q.p(a*.45,-.45,.08),q.p(a*.28,-.35,.85)],.03,'giallo',7);tubi(H,[q.p(a*.45,.45,.08),q.p(a*.28,.35,.85)],.03,'giallo',7);[torn(H,[(.07,-.03),(.07,.03)],'nero',q.p(a*.45,b,.05),VX,12) for b in(-.7,.7)]
 torn(H,[(.16,-.85),(.22,-.80),(.24,-.45),(.30,-.40),(.30,-.05),(.24,.0),(.24,.35),(.20,.42),(.20,.80),(.14,.85)],'inox',q.p(0,0,1.05),(q.X,-q.Z,q.Y),24,40);[tubi(H,[q.p(.22*math.cos(a),-.35,1.05+.22*math.sin(a)),q.p(.32*math.cos(a+.3),0,1.05+.32*math.sin(a+.3)),q.p(.24*math.cos(a+.2),.5,1.05+.24*math.sin(a+.2))],.016,('nero','rosso','acciaio')[i%3],5,12) for i,a in enumerate(np.linspace(0,5.4,7))]
@@ -199,6 +201,7 @@ for x,zz_,rot in((HXC-1.8,-38.6,0.),):   # scala con pianerottolo
     box(H,q.p(0,0,2.1),(.65,.70,.03),'antis',.01,1,q.A);[box(H,q.p(0,1.55-.87*k_/8,2.1*k_/8),(.38,.09,.015),'allu',.005,1,q.A) for k_ in range(1,8)]
 for i in range(6):torn(H,[(0,0),(.29,0),(.30,.02),(.30,.28),(.31,.30),(.30,.32),(.30,.58),(.31,.60),(.30,.62),(.30,.86),(.29,.88),(0,.87)],('petrolio','rosso','petrolio','giallo','petrolio','rosso')[i],(HX1-1.0-.65*(i%2),Y0+.0,-22.0-.68*(i//2)),SU_,22)
 box(H,(2.2,Y0+.45,-39.6),(.62,.45,.40),'rosso',.03,2);torn(H,[(.26,-.55),(.28,-.5),(.28,.5),(.26,.55)],'rosso',(2.2,Y0+1.18,-39.6),VX,20);ruota(H,(1.7,Y0+.18,-39.1),.18,.05);ruota(H,(2.7,Y0+.18,-39.1),.18,.05)   # compressore
+exec(open(QUI+'/base_hangar.py').read())
 # ---------- palazzina: due piani, balcone, scala esterna; torre con la sala di controllo a vetri inclinati
 OX0,OX1,OZ0,OZ1=-17.6,-6.0,-41.2,-25.0;OXC,OZC=(OX0+OX1)/2,(OZ0+OZ1)/2;OW,OL=(OX1-OX0)/2,(OZ1-OZ0)/2;P1,P2=3.35,6.60
 fin=lambda L,y0,y1,w,k,salta=():[(-L+2*L*(i+.5)/k-w,-L+2*L*(i+.5)/k+w,y0,y1) for i in range(k) if i not in salta]
@@ -207,12 +210,16 @@ for v,(x,z,L,F1) in FA.items():
     cx,cz=(x,z);q=par(cx,0,cz,v);F2=fin(L,P1+.95,P1+2.35,.70,4 if L<7 else 6)
     if v=='+z':F2=[(-5.0,-3.6,P1+.95,P1+2.35),(-2.9,-1.5,P1+.05,P1+2.35),(-.9,.5,P1+.95,P1+2.35)]
     mura(B,q,L,P1,.28,'muro',F1,'interno');mura(B,par(cx,P1,cz,v),L,P2-P1,.28,'doghe',[(a,b,c-P1,e-P1) for a,b,c,e in F2],'interno')
-    box(B,q.p(0,P1,.03),(L+.03,.10,.05),'fascia',.015,1,q.A);box(B,q.p(0,.16,.025),(L+.02,.16,.03),'cemento',.01,1,q.A)
+    box(B,q.p(0,P1,.03),(L+.03,.10,.05),'fascia',.015,1,q.A);a_=-L-.02
+    for f in sorted([f for f in F1 if f[2]<.1 and v in('+z','-x')])+[(L+.02,L+.02,0,0)]:box(B,q.p((a_+f[0])/2,.16,.025),((f[0]-a_)/2,.16,.03),'cemento',.01,1,q.A);a_=f[1]
     for f in F1+F2:
         a,b,c,e=f;xm,ym,hx,hy=(a+b)/2,(c+e)/2,(b-a)/2,(e-c)/2
-        if c>0 and c!=P1+.05:finestra(B,q,xm,ym,hx,hy,int(rg.random()<.72),(1,1),'bianco',.24)
+        ve=c<P1 and(v=='+z' or v=='+x' and xm<1. or v=='-x' and xm>-4.)     # le stanze vere hanno vetri veri
+        if c>0 and c!=P1+.05:finestra(B,q,xm,ym,hx,hy,int(rg.random()<.72),(1,1),'bianco',.24,1,ve)
         elif hx>1:  # portone del garage dell'ambulanza, mezzo alzato
-            [box(B,q.p(xm,1.55+.30*k_,-.14),(hx,.145,.03),'bianco',.01,1,q.A) for k_ in range(4)];box(B,q.p(xm,1.40,-.13),(hx,.03,.045),'nero',.01,1,q.A);foro(B,q,rett(hx+.12,hy+.06,.01,1),rett(hx,hy,.01,1),[(0,0),(0,.04),(1,.04),(1,0)],'fascia',xm,ym);LAMPA.append((q.p(xm,2.5,-2.),(0,-1,0),.2,8.))
+            [box(B,q.p(xm,2.42+.30*k_,-.14),(hx,.145,.03),'bianco',.01,1,q.A) for k_ in range(2)];box(B,q.p(xm,2.26,-.13),(hx,.03,.045),'nero',.01,1,q.A);foro(B,q,rett(hx+.12,hy+.06,.01,1),rett(hx,hy,.01,1),[(0,0),(0,.04),(1,.04),(1,0)],'fascia',xm,ym);pass
+        elif v=='+z' and c<.1:   # ingresso: le ante di vetro stanno in base_sede.py
+            box(B,q.p(xm,2.62,.55),(1.05,.05,.60),'petrolio',.02,1,q.A);[tubi(D,[q.p(xm+t*.95,2.66,1.05),q.p(xm+t*.95,3.25,.02)],.012,'inox',5) for t in(-1,1)];LAMPA.append((q.p(xm,2.50,.55),(0,-1,0),.08,4.5));box(D,q.p(xm,2.555,.55),(.30,.012,.10),'luce',.004,1,q.A)
         else:
             foro(B,q,rett(hx,hy,.01,1),rett(hx-.07,hy-.06,.01,1),[(0,-.18),(0,.02),(1,.02),(1,-.18)],'bianco',xm,ym);quad(B,[q.p(xm+a_,ym+b_,-.12) for a_,b_ in((-hx,-hy),(hx,-hy),(hx,hy),(-hx,hy))],'finA');box(B,q.p(xm,ym,-.10),(.03,hy-.05,.02),'bianco',.005,1,q.A);[tubi(D,[q.p(xm+t*.09,ym-.25,-.09),q.p(xm+t*.09,ym-.25,-.03),q.p(xm+t*.09,ym+.25,-.03),q.p(xm+t*.09,ym+.25,-.09)],.013,'inox',6,10) for t in(-1,1)]
             if c<.1:box(B,q.p(xm,2.62,.55),(1.05,.05,.60),'petrolio',.02,1,q.A);[tubi(D,[q.p(xm+t*.95,2.66,1.05),q.p(xm+t*.95,3.25,.02)],.012,'inox',5) for t in(-1,1)];LAMPA.append((q.p(xm,2.50,.55),(0,-1,0),.08,4.5));box(D,q.p(xm,2.555,.55),(.30,.012,.10),'luce',.004,1,q.A)
@@ -233,6 +240,7 @@ box(D,(OX1+.62,Y0+P1-.03,-32.75),(.56,.03,.62),'allu',.006)
 q=par(OXC,0,OZ1,'+z');prisma(B,q,rett(2.9,.36,.04,2),.08,'petrolio',1.05+1.2,5.55,0,.012);eti(B,q,2.25,5.55,2.8,.30,'dove|#f3f2ec|#0b3c48','qual',.0815,260);eti(B,q,-3.9,3.02,1.35,.20,'insegna|AMBULANZA|#c81a0e|#f3f2ec','qua',.004,260);eti(B,q,-1.1,2.85,.60,.12,'insegna|SALA OPERATIVA|#f3f2ec|#0b3c48','qual',.004,420)
 for v in('-x',):q=par(OX0,0,OZC,v);prisma(B,q,rett(1.25,1.25,.0,1) if 0 else cerchio(1.15,36),.06,'bianco',5.6,5.0,0,.012);eti(B,q,5.6,5.0,1.10,1.10,'stemma','qual',.0615,240,cerchio(1.10,36));prisma(B,q,rett(3.6,.42,.04,2),.08,'petrolio',-1.0,5.95,0,.012);eti(B,q,-1.0,5.95,3.5,.36,'dove|#f3f2ec|#0b3c48','qual',.0815,230)
 # torre
+H='tor'
 TX0,TX1,TZ0,TZ1=-12.4,-6.0,-31.4,-25.0;TC=np.array(((TX0+TX1)/2,(TZ0+TZ1)/2));TW=(TX1-TX0)/2;T1=8.6;T2=11.35
 for v,(x,z) in {'+z':(TC[0],TZ1+.02),'-z':(TC[0],TZ0),'+x':(TX1+.02,TC[1]),'-x':(TX0,TC[1])}.items():
     q=par(x,P2-.3,z,v);mura(B,q,TW,T1-P2+.3,.22,'muro',[(-.45,.45,.75,1.85)] if v in('+z','+x') else ())
@@ -252,6 +260,7 @@ for i in range(8):
     tubi(B,[a[i],b[i]],.055,'fascia',7);p_,q_,r_,s_=[np.array(v_) for v_ in(a[i],a[(i+1)%8],b[i],b[(i+1)%8])];l=np.linalg.norm(q_-p_);k_=max(1,int(round(l/1.35)));[tubi(B,[p_+(q_-p_)*j/k_,r_+(s_-r_)*j/k_],.028,'fascia',6) for j in range(1,k_)];tubi(B,[p_,q_],.045,'fascia',7)
 fascia8(T2,W1+.10,T2,W1+.75,'bianco');fascia8(T2,W1+.75,T2+.32,W1+.75,'fascia');facce(B,ot8(T2+.32,W1+.75),[tuple(range(8))[::-1]],'cemento');facce(H,ot8(T2-.02,W1+.08),[tuple(range(8))],'chiaro');facce(H,ot8(T1+.012,W0-.14),[tuple(range(8))[::-1]],'tappeto')
 LAMPA.append(((TC[0],Y0+T2-.15,TC[1]),(0,-1,0),.5,7.));torn(H,[(.30,0),(.30,.03),(0,.035)],'luce',(TC[0],Y0+T2-.06,TC[1]),((1,0,0),(0,0,1),(0,-1,0)),20)
+
 # dentro la sala: consolle ad arco verso la piazzola e il mare, schermi vivi, sedie, carta alla parete
 for i,(v,off) in enumerate((('-z',-2.05),('-x',-2.05))):    # consolle lungo i lati +z e +x: chi ci lavora guarda fuori
     for k_ in range(3):
@@ -260,12 +269,24 @@ for i,(v,off) in enumerate((('-z',-2.05),('-x',-2.05))):    # consolle lungo i l
         prisma(H,Piano(q.p(0,.752,.50),q.X,-q.Z),rett(.24,.085,.01,1),.014,'nero',0,0,0,.004);cornetta(H,Piano(q.p(.50,.752,.44),q.X,-q.Z),0,0,'nero',None,.3,.075) if k_%2==0 else tazza(H,q.p(.48,.752,.46),.038,.09,'bianco')
         o_=q.p(0,0,1.05);torn(H,[(.27,0),(.27,.03),(.04,.06),(.04,.40)],'nero',o_,SU_,14);cuscino_(H,o_+np.array((0,.45,0)),(.24,.24,.05),'cuscino',AX);n_=q.Z;cuscino_(H,o_+n_*.24+np.array((0,.80,0)),(.22,.27,.045),'cuscino',(q.X,q.Y,q.Z))
 q=par(TC[0],T1,TC[1]-2.18,'+z');prisma(H,q,rett(1.35,.62,.02,1),.03,'nero',0,1.50,0,.006);eti(H,q,0,1.50,1.30,.58,'nautica|2','qual',.038,420)
-torn(H,[(.12,0),(.145,.34),(.155,.35),(.150,.36),(.140,.345),(.118,.02),(0,.02)],'grigio',(TC[0]-2.0,Y0+T1,TC[1]-1.95),SU_,20)
+torn(H,[(.12,0),(.145,.34),(.155,.35),(.150,.36),(.140,.345),(.118,.02),(0,.02)],'grigio',(TC[0]+1.75,Y0+T1,TC[1]-2.05),SU_,20)
+# mobile basso coi raccoglitori sotto la carta, stampante, pianta; cuffie, lampade da tavolo, binocolo grande, botola della scala col parapetto
+YT=Y0+T1+.012;q=Piano((TC[0],YT,TC[1]-2.10),(1,0,0),(0,1,0));box(H,q.p(0,.40,.16),(1.20,.40,.17),'crusc',.01,1,q.A);box(H,q.p(0,.815,.16),(1.23,.016,.19),'legno',.006,1,q.A);box(H,q.p(0,.42,.326),(1.14,.34,.004),'nero',.002,1,q.A)
+for i in range(19):h_=.13+.012*((i*7)%3);box(H,q.p(-1.06+.075*i,.16+h_,.30),(.031,h_,.035),('petrolio','telo','grigio','crema','blus','petrolio','giallo')[(i*3)%7],.006,1,q.A);box(H,q.p(-1.06+.075*i,.16+h_*1.25,.3365),(.019,.040,.002),'chiaro',.001,1,q.A)
+[box(H,q.p(.62+.0,.16+.045*j,.30),(.36,.018,.035),('chiaro','crema')[j%2],.004,1,q.A) for j in range(7)];blocco(H,TC[0]+.30,TC[0]+.78,YT+.83,YT+1.04,TC[1]-2.10,TC[1]-1.78,'crema',.03,2);box(H,q.p(.54,1.045,.16),(.17,.006,.10),'chiaro',.002,1,q.A)
+g_=np.random.default_rng(4);torn(H,[(0,0),(.075,0),(.095,.13),(.10,.14),(.085,.14),(0,.12)],'terra',q.p(-.95,.83,.16),SU_,14);[foglie_(H,q.p(-.95,.95,.16),nor(np.array((math.cos(a_),.9+.8*g_.random(),math.sin(a_)))),(0,1,0),.22+.10*g_.random(),.026,'foglia',.35) for a_ in np.arange(12)*.55]
+for v,off in(('-z',-2.05),('-x',-2.05)):
+    for k_ in range(3):
+        c_=-1.45+1.45*k_;p_=(TC[0]+c_,T1,TC[1]-off) if v=='-z' else (TC[0]-off,T1,TC[1]+c_);qd=par(*p_,v);o=qd.p(-.52,.755,.40);tubi(H,[o+qd.X*-.075+(0,.02,0),o+qd.X*-.07+(0,.02,0)+qd.Z*.09,o+(0,.02,0)+qd.Z*.15,o+qd.X*.07+(0,.02,0)+qd.Z*.09,o+qd.X*.075+(0,.02,0)],.006,'nero',6,14);[torn(H,[(.034,0),(.036,.02),(.024,.030),(0,.030)],'nero',o+qd.X*s*.075,SU_,12) for s in(-1,1)]
+        if k_!=1:o=qd.p(.60,.755,.16);torn(H,[(.055,0),(.055,.012),(.012,.02)],'nero',o,SU_,14);tubi(H,[o+(0,.01,0),o+(0,.30,0)+qd.X*-.02,o+(0,.40,0)+qd.X*-.10+qd.Z*.08,o+(0,.36,0)+qd.X*-.17+qd.Z*.14],.006,'nero',6,14);torn(H,[(.018,-.05),(.050,.03),(.048,.03),(.015,-.045)],'nero',o+(0,.35,0)+qd.X*-.175+qd.Z*.145,verso((-.2,-1,0)),14,50,(0,0));LAMPA.append((tuple(o+(0,.31,0)+qd.X*-.18+qd.Z*.15),(0,-1,0),.03,.22))
+o=np.array((TC[0]+2.25,YT,TC[1]+2.25));torn(H,[(.22,0),(.22,.03),(.06,.06),(.05,1.18),(.075,1.20),(.075,1.25),(0,1.26)],'grigio',o,SU_,18);d_=nor(np.array((1,-.05,1)));A_=verso(d_);[torn(H,[(.040,-.20),(.046,-.12),(.058,.02),(.072,.14),(.075,.24),(.066,.24),(.060,.18),(0,.18)],'nero',o+(0,1.36,0)+np.array(A_[0])*s*.085,A_,18) for s in(-1,1)];box(H,o+(0,1.36,0),(.085,.028,.07),'nero',.01,1,A_);tubi(H,[o+(0,1.24,0),o+(0,1.34,0)],.02,'grigio',8)
+sx_,sz_=TC[0]-2.35,TC[1]-1.75;quad(H,[(sx_-.42,YT+.004,sz_+.50),(sx_+.42,YT+.004,sz_+.50),(sx_+.42,YT+.004,sz_-.50),(sx_-.42,YT+.004,sz_-.50)],'scuro');[box(H,(sx_,YT+.010-.0*i,sz_+.40-.16*i),(.40,.006,.05),'allu',.002,1) for i in range(3)];tubi(H,[(sx_+.45,YT,sz_+.52),(sx_+.45,YT+1.0,sz_+.52),(sx_+.45,YT+1.0,sz_-.52),(sx_+.45,YT,sz_-.52)],.020,'giallo',8);tubi(H,[(sx_+.45,YT+.5,sz_+.52),(sx_+.45,YT+.5,sz_-.52)],.014,'giallo',7);tubi(H,[(sx_+.45,YT+1.0,sz_-.52),(sx_-.45,YT+1.0,sz_-.52),(sx_-.45,YT,sz_-.52)],.020,'giallo',8);eti(H,Piano((sx_+.475,YT+.75,sz_),(0,0,-1.),(0,1.,0)),0,0,.26,.055,'insegna|SCALA|#f3f2ec|#0b3c48','qual',.004,420)
 # tetto della torre: radar, faro a lampi, antenne, aria condizionata
 ty=Y0+T2+.32;torn(B,[(.36,0),(.36,.25),(.22,.40),(.20,1.35),(.30,1.42),(.30,1.55),(0,1.56)],'bianco',(TC[0],ty,TC[1]),SU_,22);RAB=[float(TC[0]),float(ty+1.72),float(TC[1])];n='rab';torn(n,[(.16,-.16),(.18,-.10),(.16,.02),(0,.04)],'grigio',(0,0,0),SU_,16);box(n,(0,.12,0),(1.55,.11,.13),'bianco',.05,3);box(n,(0,.12,.132),(1.50,.085,.006),'arancio',.003)
 for a,b,h in((-2.2,-2.2,3.4),(2.2,-2.1,2.6),(-2.3,2.0,2.2),(2.2,2.2,1.5)):x,z=TC[0]+a,TC[1]+b;torn(D,[(.05,0),(.05,.22),(.03,.26)],'nero',(x,ty,z),SU_,10);tubi(D,[(x,ty+.2,z),(x,ty+h,z)],[.020,.007],'bianco',6)
 LAP=[float(TC[0]-1.1),float(ty+.55),float(TC[1]+1.6)];torn(D,[(.12,0),(.13,.12),(.10,.16)],'grigio',(LAP[0],ty,LAP[2]),SU_,16);torn(D,[(.10,.16),(.11,.42),(.07,.52),(0,.54)],'verde',(LAP[0],ty,LAP[2]),SU_,16)
 q=par(TC[0],T1-.16,TZ1+1.14,'+z')
+exec(open(QUI+'/base_sede.py').read())
 # ---------- traliccio radio con le scale, le parabole, le luci rosse e gli stralli
 MX,MZ_,MHt=-16.4,-42.7,24.;lt=lambda y:.62-.42*y/MHt;cn=lambda y:[np.array((MX+a*lt(y),Y0+y,MZ_+b*lt(y))) for a,b in((-1,-1),(1,-1),(1,1),(-1,1))]
 for i in range(4):tubi(B,[cn(y)[i] for y in(0,MHt)],[.060,.035],'arancio',7)
@@ -397,6 +418,8 @@ for a,b in(((-30.2,2.05,-6.0),(-31.2,PY,-2.6)),):   # passerella dal molo
     a=np.array((-28.4,2.12,-5.4));b=np.array((PX+.7,PY+.03,-1.2));u=nor(b-a);w=nor(np.cross((0,1,0),u))*.55;quad(D,[a-w,b-w,b+w,a+w],'allu');quad(D,[a+w,b+w,b-w,a-w],'allu');[box(D,a+(b-a)*t+(0,.012,0),(.54,.010,.02),'grigio',.003,1,(nor(w),(0,1,0),nor(np.cross(nor(w),(0,1,0))))) for t in np.linspace(.04,.96,12)]
     for s in(-1,1):ringhiera(D,[a+w*s,b+w*s],1.0,1.3,'inox',.018,2)
 ORM=dict(x=PX-1.55-.45-2.72,z=3.2)     # dove sta la motovedetta (mezzeria)
+_pia_moto=lambda x,y,z:su(x,z,y-Y0,PI)
+exec(open(QUI+'/base_fuori.py').read())
 # ---------- solo per una mappa: neve ammucchiata e motoslitta al Nord, palme in vaso e tettoia di foglie ai Tropici, oleandri in Riviera
 def mucchio(n,x,z,r_,h,mat='neve',sem=0):
     g=np.random.default_rng(sem);S=[];m=20
@@ -404,8 +427,6 @@ def mucchio(n,x,z,r_,h,mat='neve',sem=0):
     ar_(n,loft(np.array(S),None,(0,1)),mat,ang=80)
 for i,(x,z,r_,h) in enumerate(((-17.0,-10.6,1.2,.62),(16.2,-13.0,1.0,.55),(15.8,-20.2,1.1,.8),(-5.0,-41.0,1.3,1.0),(-4.4,-27.,.9,.5),(-16.7,14.4,1.1,.6),(-11.2,14.8,.9,.45),(-5.2,-24.8,.8,.45),(16.6,8.0,.7,.35))):mucchio('n1',x,z,r_,h,'neve',i)
 q=su(-6.0,-20.0,0,.9);box('n1',q.p(0,0,.42),(.26,1.0,.16),'rosso',.08,3,q.A);box('n1',q.p(0,.75,.58),(.28,.42,.14),'rosso',.10,3,q.A);prisma('n1',Piano(q.p(0,.55,.85),q.X,nor(q.Z*.8+q.Y*-.5)),rett(.26,.20,.06,3),.012,'vetroc',0,0,0,.002);cuscino_('n1',q.p(0,-.35,.66),(.20,.55,.08),'cuscino',q.A);tubi('n1',[q.p(-.32,.25,.92),q.p(0,.32,.86),q.p(.32,.25,.92)],.016,'nero',6,8);box('n1',q.p(0,-.35,.15),(.20,.85,.13),'gomma',.10,3,q.A);[tubi('n1',[q.p(s*.42,.35,.06),q.p(s*.42,1.25,.05),q.p(s*.42,1.50,.18)],[.035,.035,.02],'nero',7,12) for s in(-1,1)];[tubi('n1',[q.p(s*.42,.85,.08),q.p(s*.22,.80,.42)],.022,'grigio',6) for s in(-1,1)]
-def foglie_(n,o,d,su,l,w,mat,piega=.06):   # una foglia: punta, base, costa un po' incavata, due facce
-    d=nor(d);k=nor(np.cross(d,su));u=np.cross(k,d);P=np.array([o,o+d*l*.42+k*w-u*l*piega*.2,o+d*l*.45-u*l*piega*.45-u*w*.35,o+d*l*.42-k*w-u*l*piega*.2,o+d*l-u*l*piega*1.6]);F=[(0,2,1),(0,3,2),(1,2,4),(2,3,4)];F=np.array(F+[f[::-1] for f in F]);ar_(n,(np.r_[P,P],np.r_[F[:4],F[4:]+5],np.zeros((10,2))),mat,ang=80)
 def palma(n,x,z,h,sem):
     g=np.random.default_rng(sem);torn(n,[(.0,0),(.42,0),(.52,.55),(.55,.58),(.50,.62),(.46,.56),(0,.56)],'terra',(x,Y0,z),SU_,20);C=curva([(x,Y0+.5,z),(x+.12,Y0+h*.5,z+.05),(x+.38,Y0+h,z+.12)],12);tubi(n,C,np.linspace(.13,.085,12),'legno',9);c_=C[-1]
     for i in range(13):
@@ -431,7 +452,31 @@ def vaso(n,x,z,sem):
                 f_=nor(np.array((math.cos(a+m_*1.05)*.8,.7,math.sin(a+m_*1.05)*.8)));c_=C[-1]+f_*(.035+.03*g.random())+np.array((0,.02,0));u_=nor(np.cross(f_,(0,1,.1)));v_=np.cross(f_,u_)
                 for y_ in range(5):e_=u_*math.cos(y_*1.2566)+v_*math.sin(y_*1.2566);foglie_(n,c_,nor(e_+f_*.35),f_,.030,.0105,('rosa','bianco')[sem%2],.04)
 for i,(x,z) in enumerate(((-11.4,-24.4),(-9.9,-24.4),(-17.2,-24.3),(-17.2,1.0))):vaso('n0',x,z,i)
-FO=fogli();FE=fogli(FOGE,QUAE,2048)
-Q={'bas':(.72,.14),'arr':(.80,.05),'hin':(.80,.06),'pon':(.85,.12),'rab':(1.,.3),'man':(1.,.4),'n0':(.8,.2),'n1':(.9,.3),'n2':(.9,.3),'dec':(1.,1.)}
-SOL=('bas','arr','hin','pon','n0','n1','n2')
-scrivi('base.json',Q,dict(y=Y0,sch=[[rd(a) for a in q[:3]]+list(q[3:]) for q in SCH],fo=FO,fe=FE,rab=rd(RAB),man=rd(MAN),ban=[[rd(a) for a in b] for b in BAN],lup=[rd(a) for a in LUP],lur=[rd(a) for a in LUR],lap=rd(LAP),far=[rd(q[0]) for q in LAMPB if q[3]>20],pon=[PX,PY,(PZ0+PZ1)/2,(PZ1-PZ0)/2],orm=[ORM['x'],ORM['z']],bordo=[XA,XB,ZA,ZB,co],case=[[HX0,HX1,HZ0,HZ1,Y0+HR+.9],[OX0,OX1,OZ0,OZ1,Y0+P2+1.6],[TX0-1,TX1+1,TZ0-1,TZ1+1,Y0+T2+3.2],[MX-.8,MX+.8,MZ_-.8,MZ_+.8,Y0+MHt+3]],torre=rd([TC[0],Y0+T1,TC[1]])),dist=2.6,insieme=[(['bas','arr','hin'],['bas','arr','hin'],2.6),(['bas','arr','pon'],['pon'],1.6),(['bas','arr','n0'],['n0'],1.2),(['bas','arr','n1'],['n1'],1.2),(['bas','arr','n2'],['n2'],1.2)],luci=dict(A=LAMPA,B=LAMPB,su=SOL,perc=95.5))
+# ---------- dove si puo' camminare: celle occupate fra il ginocchio e la testa, gia' allargate del raggio di chi cammina
+def impronta(nomi,x0,x1,z0,z1,y0,y1,p_=.1,r_=.23):
+    from scipy.ndimage import binary_dilation
+    nx,nz=int(round((x1-x0)/p_)),int(round((z1-z0)/p_));G=np.zeros((nx,nz),bool)
+    for o in PZ:
+        if o['n'].split('#')[0] not in nomi:continue
+        T_=np.asarray(o['T']);A=o['P'][T_.reshape(-1,3)] if T_.ndim==2 else o['P'][T_];A=A[(A[:,:,1].min(1)<y1)&(A[:,:,1].max(1)>y0)]
+        if not len(A):continue
+        k=np.maximum(1,np.ceil(np.linalg.norm(A-np.roll(A,1,1),axis=2).max(1)/(p_*.5)).astype(int))
+        for m in np.unique(k):
+            B_=A[k==m];u,v=np.meshgrid(np.arange(m+1)/m,np.arange(m+1)/m,indexing='ij');w=u+v<=1.0001;u,v=u[w],v[w]
+            for a in range(0,len(B_),4000):
+                C_=B_[a:a+4000];Q_=C_[:,None,0]+(C_[:,None,1]-C_[:,None,0])*u[None,:,None]+(C_[:,None,2]-C_[:,None,0])*v[None,:,None];Q_=Q_.reshape(-1,3);Q_=Q_[(Q_[:,1]>y0)&(Q_[:,1]<y1)];a_=((Q_[:,0]-x0)/p_).astype(int);b_=((Q_[:,2]-z0)/p_).astype(int);ok=(Q_[:,0]>=x0)&(Q_[:,2]>=z0)&(a_<nx)&(b_<nz);G[a_[ok],b_[ok]]=1
+    k=int(math.ceil(r_/p_));yy_,xx_=np.mgrid[-k:k+1,-k:k+1];G=binary_dilation(G,(yy_**2+xx_**2)*p_*p_<=r_*r_+1e-6)
+    import base64
+    return dict(x=x0,z=z0,p=p_,nx=nx,nz=nz,b=base64.b64encode(np.packbits(G.ravel()).tobytes()).decode())
+FISSI=('bas','arr','hin','sed','cor')
+GRI=dict(piano=impronta(FISSI,-18.5,17.5,-44.,16.,Y0+.30,Y0+1.72),torre=impronta(('bas','tor'),float(TC[0]-4.6),float(TC[0]+4.6),float(TC[1]-4.6),float(TC[1]+4.6),Y0+T1+.30,Y0+T1+1.72),pont=impronta(('pon',),-34.2,-30.2,-9.8,18.6,PY+.30,PY+1.72))
+OST=[[[-11.4,-24.4,.40],[-9.9,-24.4,.40],[-17.2,-24.3,.40],[-17.2,1.0,.40]],[[-17.,-10.6,1.1],[16.2,-13.,.9],[15.8,-20.2,1.],[-5.,-41.,1.2],[-16.7,14.4,1.],[-6.0,-20.0,.9]],[[-17.3,-24.2,.55],[-5.4,-24.9,.55],[-17.2,1.2,.55],[15.6,-20.,.55]]+[[-7.9+a*1.5,-22.6+b*1.1,.12] for a in(-1,1) for b in(-1,1)]]
+# due fogli di etichette: uno per i pezzi di fuori, uno per gli interni; le piu' grandi non oltre 210 mila punti
+for k_,v_ in FOG.items():
+    if v_[0]*v_[1]>210e3:t_=math.sqrt(210e3/(v_[0]*v_[1]));FOG[k_]=[int(v_[0]*t_),int(v_[1]*t_)]
+GB=('hin','tor','sed');QA=[(i,n) for i,n in QUA if PZ[i]['n'] not in GB];QB=[(i,n) for i,n in QUA if PZ[i]['n'] in GB];FO=fogli({n:list(FOG[n]) for _,n in QA},QA);FO2=fogli({n:list(FOG[n]) for _,n in QB},QB);FE=fogli(FOGE,QUAE,2048)
+Q={'bas':(.72,.14),'arr':(.80,.05),'hin':(.80,.06),'tor':(.80,.06),'sed':(.80,.05),'cor':(.80,.05),'vet':(1.,1.),'tut':(.8,.2),'ven':(1.,.4),'cop':(1.,.4),'pas':(1.,.4),'tac':(1.,.4),'an1':(1.,.3),'an2':(1.,.3),'av1':(1.,1.),'av2':(1.,1.),'pon':(.80,.10),'rab':(1.,.3),'man':(1.,.4),'n0':(.8,.2),'n1':(.9,.3),'n2':(.9,.3),'dec':(1.,1.)}
+SOL=('bas','arr','hin','tor','sed','cor','pon','n0','n1','n2');T_B=('bas','arr','hin','tor','sed','cor')
+scrivi('base.json',Q,dict(y=Y0,sch=[[rd(a) for a in q[:3]]+list(q[3:]) for q in SCH],fo=FO,fo2=FO2,fe=FE,rab=rd(RAB),man=rd(MAN),ban=[[rd(a) for a in b] for b in BAN],lup=[rd(a) for a in LUP],lur=[rd(a) for a in LUR],lap=rd(LAP),far=[rd(q[0]) for q in LAMPB if q[3]>20],pon=[PX,PY,(PZ0+PZ1)/2,(PZ1-PZ0)/2],orm=[ORM['x'],ORM['z']],bordo=[XA,XB,ZA,ZB,co],
+    case=[[HX0,HX1,HZ0,HZ1,Y0+HR+.9],[OX0,OX1,OZ0,OZ1,Y0+P2+1.6],[TX0-1,TX1+1,TZ0-1,TZ1+1,Y0+T2+3.2],[MX-.8,MX+.8,MZ_-.8,MZ_+.8,Y0+MHt+3]],torre=rd([TC[0],Y0+T1,TC[1]]),porta=[rd(a) for a in PORTA],ven=[rd(a) for a in VEN],cop=rd(COP),tut=[rd(a) for a in TUT],all=rd(ALL),aer=[AEX,Y0,AEZ],gri=GRI,ost=OST,rampa=[[float(a) for a in xr],[float(a) for a in yr],RZ0,RZ1],passo=[[-28.4,2.12,-5.4],[PX+.7,PY+.03,-1.2]]),
+    dist=2.6,insieme=[(list(T_B),['bas','arr'],2.6),(['bas','hin'],['hin'],2.6),(['bas','tor'],['tor'],2.6),(['bas','sed'],['sed'],1.9),(['bas','arr','cor'],['cor'],1.8),(['bas','arr','cor','pon'],['pon'],1.6),(['bas','arr','cor','n0'],['n0'],1.2),(['bas','arr','n1'],['n1'],1.2),(['bas','arr','n2'],['n2'],1.2)],luci=dict(A=LAMPA,B=LAMPB,su=SOL,perc=95.5,ris=('sed','hin','tor'),amb=dict(sed=.17,tor=.15,hin=.06),medie=dict(tut=.20)),mobili=('an1','an2','tut'))

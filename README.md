@@ -4,6 +4,8 @@ Gioco 3D nel browser: qualcuno è in acqua in mezzo alla burrasca. Si esce con l
 
 Tre mappe, ognuna con la sua base operativa: Costa del Corvo sulla Riviera, Skarvøy in Norvegia, Baia Coralina ai Caraibi.
 
+La base si gira anche a piedi: sala pronti, infermeria, hangar con l'elicottero in manutenzione, torre di controllo, pontile.
+
 Funziona su computer con un browser recente e la scheda grafica attiva. Tastiera e mouse, oppure gamepad.
 
 - Pagina del gioco: `index.html`
