@@ -1,4 +1,7 @@
 const eI=new T.Euler();
+/* Pezzi e persone con due livelli di dettaglio: nel riflesso sull'acqua si disegna sempre quello leggero, nelle ombre quando si e' lontani, nel quadro secondo la distanza.
+   mesh.userData: l [pieno, leggero], k livello nel quadro, o livello nelle ombre. present() chiama G.due(1) per le ombre, (2) per il riflesso, (0) per il quadro */
+const DUE=[];G.due=n=>{for(const q of DUE){const u=q.userData,g=u.l[n===2?1:n?u.o??u.k??0:u.k??0];if(q.geometry!==g)q.geometry=g}};
 
 /* ───────── Persone: corpi veri vestiti da pescatori (persone.json, src/persone.py), scheletro, pose con cinematica inversa ───────── */
 let GENTE=null,genteP=null;
@@ -89,7 +92,7 @@ class Persona{
  constructor({d=0,col={},via=[],lod=0,s=1,env=1,cerata=0,geo,mat,vicino=0,...asp}={}){const k=(d?'donna':'uomo')+(lod?'_l':''),g=geo||GENTE[k],J=GENTE.J,ix=[],mh=vicino&&g.gr.manoh?.[1]?'mano':'manoh';for(const n in g.gr)if(n!==mh&&!via.includes(n)){const[a,c]=g.gr[n];for(let i=a;i<a+c;i++)ix.push(g.I[i])}
   const G=new T.BufferGeometry();for(const a in g.at)G.setAttribute(a,g.at[a]);G.setIndex(ix);this.gi=g.gi;this.n=g.gi.ind1S?J.ossa:J.ossa.slice(0,25);this.pa=J.padri;this.r=this.n.map(b=>g.gi[b]);
   this.b=this.n.map((n,i)=>{const b=new T.Bone(),p=this.pa[i];b.position.copy(this.r[i]);if(p>=0)b.position.sub(this.r[p]);return b});this.b.forEach((b,i)=>{if(this.pa[i]>=0)this.b[this.pa[i]].add(b)});
-  this.mat=mat||genteM(col,env,cerata,{oc:g.gi.occhio,cop:via.includes('berretto')?0:1,...asp});if(vicino&&!mat&&!mobile)this.mat.userData.u.pel.value.w=1;this.oS=Math.random()*9;this.oB=1+Math.random()*3;const m=this.m=new T.SkinnedMesh(G,this.mat);m.add(this.b[0]);m.updateMatrixWorld(true);m.bind(new T.Skeleton(this.b));m.frustumCulled=false;m.castShadow=m.receiveShadow=true;m.layers.enable(1);this.g=new T.Group();this.g.add(m);this.g.scale.setScalar(s);
+  this.mat=mat||genteM(col,env,cerata,{oc:g.gi.occhio,cop:via.includes('berretto')?0:1,...asp});if(vicino&&!mat&&!mobile)this.mat.userData.u.pel.value.w=1;this.oS=Math.random()*9;this.oB=1+Math.random()*3;const m=this.m=new T.SkinnedMesh(G,this.mat);m.add(this.b[0]);m.updateMatrixWorld(true);m.bind(new T.Skeleton(this.b));m.frustumCulled=false;m.castShadow=m.receiveShadow=true;m.layers.enable(1);if(!geo&&!lod&&!vicino)this.leggera(k,via);this.g=new T.Group();this.g.add(m);this.g.scale.setScalar(s);
   this.mq=this.n.map(_q);this.mp=this.n.map((_,i)=>this.r[i].clone());this.lq=this.n.map(_q);this.rad=this.r[0].clone();
   // riposo: direzioni e normali di partenza degli arti
   this.R={};for(const q of['S','D']){const i=b=>this.r[GENTE.B[b+q]];for(const[a,b,c,v]of[['bra','ava','man',DIETRO],['cos','gam','pie',AVANTI]]){const D=V3().subVectors(i(c),i(a)).normalize(),p=v.clone().addScaledVector(D,-D.dot(v)).normalize(),n=V3().crossVectors(D,p),u=V3().subVectors(i(b),i(a)),l=V3().subVectors(i(c),i(b));this.R[a+q]={n,qa:basi(_q(),u,n).invert(),qb:basi(_q(),l,n).invert(),la:u.length(),lb:l.length()}}
@@ -98,6 +101,9 @@ class Persona{
    if(g.gi.ind1S){const b0=GENTE.B['ind1'+q],D=[],pn=V3().crossVectors(i('ind1').clone().sub(i('man')),i('mig1').clone().sub(i('man'))).normalize();for(const[d,m]of[['ind',.15],['med',.35],['anu',.7],['mig',1]]){const u=i(d+'2').clone().sub(i(d+'1')).normalize(),a=as.clone().addScaledVector(u,-u.dot(as)).normalize(),z=V3().crossVectors(pn,u).normalize();if(z.dot(a)<0)z.negate();a.lerp(z,m).normalize();D.push({a,n:V3().crossVectors(a,u).normalize()})}
     const p1=i('pol1').clone().sub(i('pol0')).normalize(),p2=i('pol2').clone().sub(i('pol1')).normalize(),na=V3().crossVectors(as,f).normalize(),fl=V3(.98,0,.198*k);this.R['dit'+q]={b0,D,fl:fl.addScaledVector(p2,-p2.dot(fl)).normalize(),op:V3(.48*k,-.75,.435).normalize(),na}}}}
  i(b){return GENTE.B[b]}
+ /* da lontano basta il corpo leggero: stesse ossa, un quinto dei triangoli */
+ leggera(k,via){const g=GENTE[k+'_l'],ix=[],G=new T.BufferGeometry();for(const n in g.gr)if(n!=='manoh'&&!via.includes(n)){const[a,c]=g.gr[n];for(let i=a;i<a+c;i++)ix.push(g.I[i])}for(const a in g.at)G.setAttribute(a,g.at[a]);G.setIndex(ix);const u=this.m.userData;u.l=[this.m.geometry,G];u.k=u.o=0;DUE.push(this.m)}
+ quanto(){const u=this.m.userData;if(!u.l)return;const e=this.g.matrixWorld.elements,c=camera.position,d=Math.hypot(e[12]-c.x,e[13]-c.y,e[14]-c.z)*Math.tan(camera.fov*.00873)*2.14,k=d>(u.k?16:19)?1:0;u.o=d>9?1:0;if(k!==u.k){u.k=k;for(const q of this.addosso||[]){q.userData.k=k;q.userData.o=k}}}
  /* rotazione locale di un osso: x piega in avanti, y gira, z inclina di lato */
  e(b,x,y=0,z=0){this.lq[this.i(b)].setFromEuler(eI.set(x,y,z,'YXZ'));return this}
  fk(a=0,z=this.n.length){for(let i=a;i<z;i++){const p=this.pa[i];if(p<0){this.mq[i].copy(this.lq[i]);this.mp[i].copy(this.rad)}else{this.mq[i].multiplyQuaternions(this.mq[p],this.lq[i]);this.mp[i].copy(this.r[i]).sub(this.r[p]).applyQuaternion(this.mq[p]).add(this.mp[p]);const o=this.sp&&this.sp[i];if(o)this.mp[i].add(o)}}return this}
@@ -169,7 +175,7 @@ class Persona{
  piede(s,t,polo=AVANTI,y=0,x=0){this.arto('cos','gam','pie',s,t,polo);qA.setFromEuler(eI.set(x,y,0,'YXZ'));return this.mondo(this.i('pie'+s),qA)}
  /* da chiamare quando si cambia posa di colpo: ricorda le ossa di adesso e per t secondi le fonde con la posa nuova */
  sfuma(t=.6){this.sfD=t;this.sfZ=time;(this.sfQ??=this.b.map(_q)).forEach((q,i)=>q.copy(this.b[i].quaternion));(this.sfP??=V3()).copy(this.b[0].position);return this}
- fine(){this.occhi();const sf=this.sfD?sstep(0,1,(time-this.sfZ)/this.sfD):1;if(sf<1){this.b.forEach((b,i)=>b.quaternion.slerpQuaternions(this.sfQ[i],this.lq[i],sf));this.b[0].position.lerpVectors(this.sfP,this.rad,sf)}else{this.sfD=0;this.b.forEach((b,i)=>b.quaternion.copy(this.lq[i]));this.b[0].position.copy(this.rad)}
+ fine(){this.occhi();this.quanto();const sf=this.sfD?sstep(0,1,(time-this.sfZ)/this.sfD):1;if(sf<1){this.b.forEach((b,i)=>b.quaternion.slerpQuaternions(this.sfQ[i],this.lq[i],sf));this.b[0].position.lerpVectors(this.sfP,this.rad,sf)}else{this.sfD=0;this.b.forEach((b,i)=>b.quaternion.copy(this.lq[i]));this.b[0].position.copy(this.rad)}
   /* la spalla che si sporge per la mano (sp) sposta anche l'osso vero, se no la mano disegnata resta indietro rispetto a quella calcolata */
   if(this.sp||this.spA){this.spA=0;for(const i of[this.i('braS'),this.i('braD')]){const p=this.pa[i],o=this.sp?.[i],b=this.b[i].position.subVectors(this.r[i],this.r[p]);if(o&&o.lengthSq()>0){b.add(prT.copy(o).applyQuaternion(prQ1.copy(this.mq[p]).invert()));this.spA=1}}}return this}
  zero(){for(const q of this.lq)q.identity();this.rad.copy(this.r[0]);return this}

@@ -5,7 +5,7 @@
 .inporto .hud{display:none!important}
 .gioco #top,.inporto #fps,.gioco #dash div:nth-child(2),.gioco #dash div:nth-child(4),.gioco #set{display:none}
 .gioco #fps{left:50%;top:auto;bottom:max(4px,env(safe-area-inset-bottom));transform:translateX(-50%);font-size:13px;opacity:.75}
-.gioco #dash{bottom:max(24px,calc(env(safe-area-inset-bottom) + 20px));top:auto;gap:24px;pointer-events:none}
+.gioco #dash{bottom:max(20px,calc(env(safe-area-inset-bottom) + 16px));top:auto;gap:24px;pointer-events:none;background:rgba(8,16,19,.40);border-radius:7px;padding:7px 18px 6px}
 .tn{font-variant-numeric:tabular-nums}
 #gst{left:max(16px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));width:184px;background:var(--pan);border-radius:6px;padding:8px 10px 10px;pointer-events:none}
 .bar{display:grid;grid-template-columns:1fr auto;align-items:baseline;font-size:14px;line-height:1.35;color:var(--dim)}

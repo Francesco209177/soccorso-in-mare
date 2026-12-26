@@ -1317,10 +1317,10 @@ let mirV=true;function present(){if(cfg.skip)return;const q=Q(),dB=camera.positi
  if(mobile)scene.updateMatrixWorld();
  // ombra e riflesso si rifanno ogni tanto, mai nello stesso fotogramma: cosi' nessun fotogramma pesa il doppio
  const fn=frameN++,salto=mirP.distanceToSquared(camera.position)>30,mi=fn%q[2]===0||salto;
- if(!mobile?1:salto||!mi&&fn-shN>=q[15]||fn-shN>=q[15]*2){shN=fn;setLod(mobile&&q[9]?2:dB<q[6]?1:2);R.shadowMap.needsUpdate=true;R.setRenderTarget(shT);R.render(scene,shCam)}
+ if(!mobile?1:salto||!mi&&fn-shN>=q[15]||fn-shN>=q[15]*2){shN=fn;setLod(mobile&&q[9]?2:dB<q[6]?1:2);G.due?.(1);R.shadowMap.needsUpdate=true;R.setRenderTarget(shT);R.render(scene,shCam)}
  // il riflesso serve solo vicino alla barca o in porto
- if(mi){mirP.copy(camera.position);const v=dB<240||G.mir;if(v){setLod(2);renderMirror()}else if(mirV){R.setRenderTarget(mirT);const a=R.getClearAlpha();R.setClearAlpha(0);R.clear();R.setClearAlpha(a);uHm.value=0}mirV=v}
- const vic=S.cam===5||S.cam===1||S.cam===2||cfg.view;if(mobile&&cartG)cartG.visible=!dentro&&dB<q[6]*.95;setLod(Math.max(mobile?vic?Math.min(1,q[9]):q[9]:0,vic||dB<q[6]?0:dB<q[6]*2.4?1:2));R.setRenderTarget(hdr);R.clear();R.render(scene,camera);
+ if(mi){mirP.copy(camera.position);const v=dB<240||G.mir;if(v){setLod(2);G.due?.(2);renderMirror()}else if(mirV){R.setRenderTarget(mirT);const a=R.getClearAlpha();R.setClearAlpha(0);R.clear();R.setClearAlpha(a);uHm.value=0}mirV=v}
+ const vic=S.cam===5||S.cam===1||S.cam===2||cfg.view;if(mobile&&cartG)cartG.visible=!dentro&&dB<q[6]*.95;setLod(Math.max(mobile?vic?Math.min(1,q[9]):q[9]:0,vic||dB<q[6]?0:dB<q[6]*2.4?1:2));G.due?.(0);R.setRenderTarget(hdr);R.clear();R.render(scene,camera);
  posa(pal.exp,S.lens&&S.cam!==9&&!dentro?clamp(wet,0,1):0,mPost,null,1)}
 /* bagliore e resa filmica di quello che c'e' in hdr, fino allo schermo. m: materiale finale al posto di mPost (stessi uniform t e b) */
 function posa(ex,bagno=0,m=mPost,to=null,sole=0){let src=hdr;bl.forEach((b,i)=>{const u=mDown.uniforms;u.t.value=src.texture;const z=!i&&bl[0].width*3<src.width?1:.8;u.px.value.set(z/src.width,z/src.height);u.thr.value=i?0:.9/ex;pass(mDown,b);src=b});

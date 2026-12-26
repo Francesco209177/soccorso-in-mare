@@ -6,7 +6,7 @@ uso: python base3d.py USCITA LAVORO PYTHON_CON_BPY CARTELLA_MESHOPTIMIZER [veloc
 import sys,os
 QUI=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,QUI)
 OUT,TMP,BPY,MESHOPT=sys.argv[1:5];VEL='veloce' in sys.argv;os.makedirs(TMP,exist_ok=True)
-MAT='cemento asfalto muro fascia lamiera lamtet doghe vetroc finA finS bianco arancio petrolio giallo nero grigio acciaio allu gomma rosso verde blu luce led legno interno crusc cuscino telo cima ottone inox rete antis coperta scuro qua qual quas dec strisce neve verdes blus oliva giubba plastica terra foglia paglia pav lente tappeto chiaro imbott scarico'.split()
+MAT='cemento asfalto muro fascia lamiera lamtet doghe vetroc finA finS bianco arancio petrolio giallo nero grigio acciaio allu gomma rosso verde blu luce led legno interno crusc cuscino telo cima ottone inox rete antis coperta scuro qua qual quas dec strisce neve verdes blus oliva giubba plastica terra foglia paglia pav lente tappeto chiaro imbott scarico rosa'.split()
 exec(open(QUI+'/mezzi_kit.py').read());exec(open(QUI+'/interni_kit.py').read())
 rg=np.random.default_rng(11);Y0=3.60;B='bas';D='arr';H='hin';LAMPA=[];LAMPB=[];SCH=[]
 XA,XB,ZA,ZB=-18.5,17.5,-44.,16.        # bordo del terrapieno
@@ -50,14 +50,21 @@ def lampara(n,p,d,A=LAMPB,f=26.,r=.12,mat='luce'):  # proiettore: corpo, vetro a
 co=2.6;PT=[(XA,ZA),(XB-co,ZA),(XB,ZA+co),(XB,ZB-co),(XB-co,ZB),(XA,ZB)]
 nx_,nz_=(26,42) if VEL else (44,72);g=np.array([[(x,Y0,z) for z in np.linspace(ZA,ZB,nz_)] for x in np.linspace(XA,XB,nx_)]);p=Pelle(g,sp=.05,mat='asfalto');p.N[:]=(0,1,0);a=p.P[p.T[0]];p.T=p.T if np.cross(a[1]-a[0],a[2]-a[0])[1]>0 else p.T[:,::-1]
 d=p.taglia(np.maximum(p.x+p.z-(XB+ZB-co),p.x-p.z-(XB-ZA-co)));p.gr[~d]=9;zp=lambda:p.gr==0
+def segno(cx,cz,hx,hz,mat):   # rettangolo dipinto per terra: quattro tagli dritti, spigoli netti anche se e' piu' stretto dei triangoli
+    s=zp()&(np.abs(p.x[p.T].mean(1)-cx)<hx+2.2)&(np.abs(p.z[p.T].mean(1)-cz)<hz+2.2)
+    for f in(lambda:p.x-cx-hx,lambda:cx-hx-p.x,lambda:p.z-cz-hz,lambda:cz-hz-p.z):s=p.taglia(f(),s)
+    p.mt[s]=MI[mat]
+dentro_r=lambda x0,x1,z0,z1:zp()&(p.x[p.T].mean(1)>x0)&(p.x[p.T].mean(1)<x1)&(p.z[p.T].mean(1)>z0)&(p.z[p.T].mean(1)<z1)
 R=10.6;ot=lambda k=0.:np.maximum(np.maximum(np.abs(p.x),np.abs(p.z)),(np.abs(p.x)+np.abs(p.z))*.7071)-R*.96+k
 p.dipingi(ot(-.55),'cemento',zp());p.dipingi(ot(0),'pav',zp())
-p.riga(ot(.28),.14,'bianco',sel=zp());p.riga(np.hypot(p.x,p.z)-5.6,.30,'giallo',sel=zp());p.dipingi(np.minimum(np.minimum(drett(p.x,p.z,-1.05,0,.22,1.75,.01),drett(p.x,p.z,1.05,0,.22,1.75,.01)),drett(p.x,p.z,0,0,1.0,.22,.01)),'bianco',sel=zp())
+p.riga(ot(.28),.14,'bianco',sel=zp());p.riga(np.hypot(p.x,p.z)-5.6,.30,'giallo',sel=zp())
+for a in((-1.05,0,.22,1.75),(1.05,0,.22,1.75),(0,0,.83,.22)):segno(*a,'bianco')
 p.dipingi(np.maximum(np.abs(p.x-6.5)-10.2,np.abs(p.z+19.2)-1.5),'cemento',zp())                                    # soglia dell'hangar
-p.riga(smax(.01,np.abs(p.x-3.2*sst(-12,-20,p.z)*1.0)-0.001,p.z+10.8,-21.-p.z),.075,'giallo',sel=zp())                 # linea di traino verso l'hangar
-for x in(-15.8,-12.9,-10.0,-7.1):p.riga(smax(.01,np.abs(p.x-x)-.001,p.z+15.2,-20.6-p.z),.055,'bianco',sel=zp())        # posti dei mezzi
-p.dipingi(smax(.01,np.abs(p.x+5.3)-1.0,p.z+21.6,-25.-p.z),'giallo',zp());p.dipingi(np.maximum(np.abs(p.x+5.3)-.92,np.abs(p.z+23.3)-1.62),'asfalto',zp());[p.riga(smax(.01,np.abs(p.x+p.z*.7+22.2-1.1*k)-.001,np.abs(p.x+5.3)-.92,np.abs(p.z+23.3)-1.62),.09,'giallo',sel=zp()) for k in range(4)]
-for k in range(6):p.dipingi(drett(p.x,p.z,-12.8+.0*k,-11.2+.62*k+.0,1.6,.17,.01) if 0 else drett(p.x,p.z,-16.9+.62*k,-11.4,.17,1.25,.01),'bianco',zp())   # strisce pedonali
+p.riga(p.x-3.2*sst(-12,-20,p.z),.075,'giallo',sel=dentro_r(-1,5,-20.9,-10.8))                 # linea di traino verso l'hangar
+for x in(-15.8,-12.9,-10.0,-7.1):segno(x,-17.9,.055,2.7,'bianco')        # posti dei mezzi
+segno(-5.3,-23.2,1.0,1.75,'giallo');segno(-5.3,-23.2,.90,1.65,'asfalto')
+for k in range(5):p.riga(p.x+p.z*.7+23.6-1.0*k,.085,'giallo',sel=dentro_r(-6.2,-4.4,-24.85,-21.55))      # zona da tenere libera
+for k in range(6):segno(-16.9+.62*k,-11.4,.17,1.25,'bianco')   # strisce pedonali
 p.dipingi(np.maximum(np.abs(p.x-(XA+XB)/2)-30,-(np.minimum(np.minimum(p.x-XA,XB-p.x),np.minimum(p.z-ZA,ZB-p.z))-.55)),'cemento',zp()) if 0 else p.dipingi(np.minimum(np.minimum(np.minimum(p.x-XA,XB-p.x),np.minimum(p.z-ZA,ZB-p.z)),np.minimum(XB+ZB-co-p.x-p.z,XB-ZA-co-p.x+p.z)*.7071)-.55,'cemento',zp())
 p.esce(B,p.gr==0)
 yy=[Y0,Y0-.04,Y0-.55,Y0-.60,2.2,1.2,.5,-.2,-1.2,-7.];of=[-.0,.10,.10,.0,.0,.0,.0,.0,.0,.0]
@@ -252,8 +259,8 @@ for i,(v,off) in enumerate((('-z',-2.05),('-x',-2.05))):    # consolle lungo i l
         qs=q.sub(0,1.00,.16,pic=-.22);cornicetta(H,qs,0,0,.40,.235,.425,.262,.030,'nero',0,.01,.004,.008);SCH.append([qs.p(0,0,.023),qs.X,qs.Y,.40,.235]);box(H,qs.p(0,0,-.012),(.41,.25,.014),'nero',.01,1,qs.A);LAMPA.append((qs.p(0,0,.12),tuple(qs.Z),.15,.35))
         prisma(H,Piano(q.p(0,.752,.50),q.X,-q.Z),rett(.24,.085,.01,1),.014,'nero',0,0,0,.004);cornetta(H,Piano(q.p(.50,.752,.44),q.X,-q.Z),0,0,'nero',None,.3,.075) if k_%2==0 else tazza(H,q.p(.48,.752,.46),.038,.09,'bianco')
         o_=q.p(0,0,1.05);torn(H,[(.27,0),(.27,.03),(.04,.06),(.04,.40)],'nero',o_,SU_,14);cuscino_(H,o_+np.array((0,.45,0)),(.24,.24,.05),'cuscino',AX);n_=q.Z;cuscino_(H,o_+n_*.24+np.array((0,.80,0)),(.22,.27,.045),'cuscino',(q.X,q.Y,q.Z))
-q=par(TC[0],T1,TC[1]-2.18,'+z');prisma(H,q,rett(1.35,.62,.02,1),.03,'nero',0,1.50,0,.006);eti(H,q,0,1.50,1.30,.58,'nautica|2','qual',.0305,420)
-torn(H,[(.22,0),(.22,.5),(.24,.52),(.24,.56),(0,.57)],'legno',(TC[0]-1.9,Y0+T1,TC[1]-1.7),SU_,16)
+q=par(TC[0],T1,TC[1]-2.18,'+z');prisma(H,q,rett(1.35,.62,.02,1),.03,'nero',0,1.50,0,.006);eti(H,q,0,1.50,1.30,.58,'nautica|2','qual',.038,420)
+torn(H,[(.12,0),(.145,.34),(.155,.35),(.150,.36),(.140,.345),(.118,.02),(0,.02)],'grigio',(TC[0]-2.0,Y0+T1,TC[1]-1.95),SU_,20)
 # tetto della torre: radar, faro a lampi, antenne, aria condizionata
 ty=Y0+T2+.32;torn(B,[(.36,0),(.36,.25),(.22,.40),(.20,1.35),(.30,1.42),(.30,1.55),(0,1.56)],'bianco',(TC[0],ty,TC[1]),SU_,22);RAB=[float(TC[0]),float(ty+1.72),float(TC[1])];n='rab';torn(n,[(.16,-.16),(.18,-.10),(.16,.02),(0,.04)],'grigio',(0,0,0),SU_,16);box(n,(0,.12,0),(1.55,.11,.13),'bianco',.05,3);box(n,(0,.12,.132),(1.50,.085,.006),'arancio',.003)
 for a,b,h in((-2.2,-2.2,3.4),(2.2,-2.1,2.6),(-2.3,2.0,2.2),(2.2,2.2,1.5)):x,z=TC[0]+a,TC[1]+b;torn(D,[(.05,0),(.05,.22),(.03,.26)],'nero',(x,ty,z),SU_,10);tubi(D,[(x,ty+.2,z),(x,ty+h,z)],[.020,.007],'bianco',6)
@@ -319,9 +326,9 @@ for s in(-1,1):
     eti(D,_terna(c_+np.array((s*.862,0,0)),(s,0,0)),0,.0,1.05,.17,'insegna|CARBURANTE JET A-1|#23282b|#dfe2dd','qua',.006,220);eti(D,_terna(c_+np.array((s*.862,-.36,0)),(s,0,0)),0,0,.62,.10,'insegna|VIETATO FUMARE|#ffffff|#c81a0e','qua',.03,260)
 blocco(D,FX+2.95,FX+3.65,Y0+.02,Y0+1.35,FZ-1.9,FZ-1.2,'arancio',.05,2);q=par(FX+3.65,.95,FZ-1.55,'+x');eti(D,q,0,.12,.26,.12,'pompa|0820','quas',.004,520);torn(D,[(.34,-.10),(.40,-.10),(.40,.10),(.34,.10)],'nero',(FX+3.3,Y0+1.85,FZ-1.55),VX,24);[torn(D,[(.42,-.01),(.42,.01)],'giallo',(FX+3.3+t,Y0+1.85,FZ-1.55),VX,24) for t in(-.12,.12)];tubo_(D,[(FX+3.3,Y0+1.5,FZ-1.2),(FX+3.55,Y0+.35,FZ-.7),(FX+3.8,Y0+.05,FZ-.1),(FX+4.4,Y0+.05,FZ+.7),(FX+3.7,Y0+.05,FZ+1.5),(FX+4.3,Y0+.05,FZ+2.2)],.030,'nero',34,7);torn(D,[(.035,-.12),(.045,0),(.03,.14)],'ottone',(FX+4.4,Y0+.07,FZ+2.32),verso((.4,0,1)),10)
 def estcar(n,x,z,rot=0.):q=su(x,z,0,rot);estintore(n,q.p(0,0,.12),.95,.17,'rosso',(0,1,0),tuple(-q.Y));[ruota(n,q.p(a*.25,.12,.16),.16,.04,(q.Y,q.Z,q.X),'nero') for a in(-1,1)];tubi(n,[q.p(-.16,.20,.2),q.p(-.16,.24,1.15),q.p(.16,.24,1.15),q.p(.16,.20,.2)],.018,'nero',6,12)
-estcar(D,-11.9,12.6,.4);estcar(D,11.8,-13.6,2.4);estcar(D,3.0,-19.6,0.);estcar(D,-12.0,-12.4,-.7)
+estcar(D,-11.9,12.6,.4);estcar(D,14.6,-6.2,1.9);estcar(D,13.7,-19.75,0.);estcar(D,-12.0,-12.4,-.7)
 # cannoncini a schiuma ai lati della piazzola
-for x,z in((-12.4,-6.6),(12.6,9.4)):
+for x,z in((-12.4,-6.6),(13.6,-8.6)):
     o=np.array((x,Y0,z));d=nor(np.array((-x,0,-z)));torn(D,[(.30,0),(.30,.04),(.12,.08),(.11,.70),(.17,.74),(.17,.86),(.10,.92)],'rosso',o,SU_,18,40,(0,0));tubi(D,[o+(0,.9,0),o+(0,1.12,0),o+d*.25+(0,1.22,0),o+d*1.0+(0,1.42,0),o+d*1.35+(0,1.50,0)],[.09,.09,.08,.06,.085],'rosso',12,18);tubi(D,[o+(0,1.10,0),o-d*.55+(0,1.25,0)],.02,'nero',6);anello(D,.16,.014,'nero',o+np.array((d[2],0,-d[0]))*.22+(0,.62,0),verso((d[2],0,-d[0])),20,6)
     blocco(D,x-.9+(1.5 if x<0 else 0) if 0 else x-1.25*np.sign(-x)*-1-.35,x-1.25*np.sign(-x)*-1+.35,Y0,Y0+.62,z-.55,z+.55,'giallo',.03) if 0 else None
 # manica a vento sul palo a bande, anemometro
@@ -332,7 +339,7 @@ for i,z in enumerate(np.linspace(0,2.4,16)):w=.32-.17*z/2.4;r.append([(math.cos(
 for k_ in range(5):q=np.array(r[k_*3:k_*3+4]);ar_('man',maglia(q),'arancio' if k_%2==0 else 'bianco',ang=70);ar_('man',maglia(q,inv=True),'arancio' if k_%2==0 else 'bianco',ang=70)
 anello('man',.32,.013,'acciaio',(0,0,0),((1,0,0),(0,1,0),(0,0,1)),20,6)
 # ---------- pali con le torri faro, bandiere, varco d'ingresso con sbarra e garitta, rampa verso il molo
-for x,z,d1,d2 in((-17.4,-12.6,(1,-1.5,-.9),(.9,-1.4,.9)),(16.4,-18.2,(-1,-1.5,.6),(-.7,-1.5,1.)),(-17.4,3.4,(1,-1.3,-.6),(1.,-1.3,.5))):
+for x,z,d1,d2 in((-17.4,-12.6,(1,-1.5,-.9),(.9,-1.4,.9)),(16.4,-18.2,(-1,-1.5,.6),(-.7,-1.5,1.)),(-17.4,13.4,(1,-1.3,-1.15),(1.,-1.3,-.5))):
     blocco(B,x-.28,x+.28,Y0,Y0+.45,z-.28,z+.28,'cemento',.03);tubi(B,[(x,Y0+.4,z),(x,Y0+8.6,z)],[.105,.065],'grigio',10);tubi(D,[(x-.55,Y0+8.55,z),(x+.55,Y0+8.55,z)] if abs(x)>17 and 0 else [(x,Y0+8.55,z-.6),(x,Y0+8.55,z+.6)],.035,'grigio',7);[lampara(D,(x,Y0+8.72,z+a),d_,LAMPB,150.,.16) for a,d_ in((-.45,d1),(.45,d2))]
 BAN=[]
 for i in range(3):x,z=-3.6-1.15*i,-19.4 if 0 else -20.0;x=-4.2-.95*i;z=-26.0+.0;x,z=(-16.9+1.1*i,-23.2);torn(D,[(.16,0),(.16,.05),(.07,.10)],'cemento',(x,Y0,z),SU_,14);tubi(D,[(x,Y0+.05,z),(x,Y0+7.4,z)],[.045,.028],'bianco',9);torn(D,[(.03,0),(.05,.03),(.05,.07),(0,.11)],'ottone',(x,Y0+7.38,z),SU_,12);BAN.append([[x+.03,Y0+7.25,z],[x+.03,Y0+6.15,z]])
@@ -397,11 +404,15 @@ def mucchio(n,x,z,r_,h,mat='neve',sem=0):
     ar_(n,loft(np.array(S),None,(0,1)),mat,ang=80)
 for i,(x,z,r_,h) in enumerate(((-17.0,-10.6,1.2,.62),(16.2,-13.0,1.0,.55),(15.8,-20.2,1.1,.8),(-5.0,-41.0,1.3,1.0),(-4.4,-27.,.9,.5),(-16.7,14.4,1.1,.6),(-11.2,14.8,.9,.45),(-5.2,-24.8,.8,.45),(16.6,8.0,.7,.35))):mucchio('n1',x,z,r_,h,'neve',i)
 q=su(-6.0,-20.0,0,.9);box('n1',q.p(0,0,.42),(.26,1.0,.16),'rosso',.08,3,q.A);box('n1',q.p(0,.75,.58),(.28,.42,.14),'rosso',.10,3,q.A);prisma('n1',Piano(q.p(0,.55,.85),q.X,nor(q.Z*.8+q.Y*-.5)),rett(.26,.20,.06,3),.012,'vetroc',0,0,0,.002);cuscino_('n1',q.p(0,-.35,.66),(.20,.55,.08),'cuscino',q.A);tubi('n1',[q.p(-.32,.25,.92),q.p(0,.32,.86),q.p(.32,.25,.92)],.016,'nero',6,8);box('n1',q.p(0,-.35,.15),(.20,.85,.13),'gomma',.10,3,q.A);[tubi('n1',[q.p(s*.42,.35,.06),q.p(s*.42,1.25,.05),q.p(s*.42,1.50,.18)],[.035,.035,.02],'nero',7,12) for s in(-1,1)];[tubi('n1',[q.p(s*.42,.85,.08),q.p(s*.22,.80,.42)],.022,'grigio',6) for s in(-1,1)]
+def foglie_(n,o,d,su,l,w,mat,piega=.06):   # una foglia: punta, base, costa un po' incavata, due facce
+    d=nor(d);k=nor(np.cross(d,su));u=np.cross(k,d);P=np.array([o,o+d*l*.42+k*w-u*l*piega*.2,o+d*l*.45-u*l*piega*.45-u*w*.35,o+d*l*.42-k*w-u*l*piega*.2,o+d*l-u*l*piega*1.6]);F=[(0,2,1),(0,3,2),(1,2,4),(2,3,4)];F=np.array(F+[f[::-1] for f in F]);ar_(n,(np.r_[P,P],np.r_[F[:4],F[4:]+5],np.zeros((10,2))),mat,ang=80)
 def palma(n,x,z,h,sem):
     g=np.random.default_rng(sem);torn(n,[(.0,0),(.42,0),(.52,.55),(.55,.58),(.50,.62),(.46,.56),(0,.56)],'terra',(x,Y0,z),SU_,20);C=curva([(x,Y0+.5,z),(x+.12,Y0+h*.5,z+.05),(x+.38,Y0+h,z+.12)],12);tubi(n,C,np.linspace(.13,.085,12),'legno',9);c_=C[-1]
     for i in range(13):
-        a=i*2*PI/13+g.random()*.3;e_=.75-.6*(i%3)*.5;d=np.array((math.cos(a),0,math.sin(a)));w=np.array((-d[2],0,d[0]));L=1.55+.35*g.random();P=[c_+d*L*t+np.array((0,L*(e_*t-1.05*t*t),0)) for t in np.linspace(0,1,9)];ww=[.05,.16,.22,.24,.23,.20,.15,.09,.01]
-        S=np.array([[p_-w*b-(0,.10*b/.24,0),p_+(0,.02,0),p_+w*b-(0,.10*b/.24,0)] for p_,b in zip(P,ww)]);g_=maglia(S);ar_(n,g_,'foglia',ang=60);ar_(n,(g_[0],[f[::-1] for f in g_[1]],g_[2]),'foglia',ang=60)
+        a=i*2*PI/13+g.random()*.3;e_=.75-.6*(i%3)*.5;d=np.array((math.cos(a),0,math.sin(a)));w=np.array((-d[2],0,d[0]));L=1.55+.35*g.random();f_=lambda t:c_+d*L*t+np.array((0,L*(e_*t-1.05*t*t),0));tubi(n,[f_(t) for t in np.linspace(0,1,8)],[.020,.014,.004],'foglia',4)
+        for t in np.linspace(.12,1.,17 if not VEL else 6):
+            p_=f_(t);v=nor(f_(min(1.02,t+.02))-f_(t-.02));l=.50*math.sin(PI*min(1,.16+.84*t))**.7*(1. if t<.97 else .55)
+            for s_ in(-1,1):foglie_(n,p_,nor(w*s_*(.95-.45*t)+v*(.35+.75*t)+np.array((0,-.28-.25*g.random(),0))),nor(np.cross(v,w)),l*(.9+.2*g.random()),.026,'foglia',.10)
 for i,(x,z,h) in enumerate(((-17.3,-24.2,3.2),(-5.4,-24.9,2.8),(-17.2,1.2,3.4),(15.6,-20.0,2.7))):palma('n2',x,z,h,i)
 q=su(-9.6,-23.6);  # tettoia di foglie con le tavole
 for a in(-1,1):
@@ -410,7 +421,15 @@ for k_ in range(3):S=[[(-7.9+a*(2.0-1.9*t)*(1+.03*k_),Y0+2.2+1.25*t-.10*k_,-22.6
 [box('n2',(-9.9+.12*i,Y0+1.15,-22.2+.35*i),(.03,1.1,.26),('arancio','giallo')[i%2],.03,3,rx(.05)) for i in range(2)]
 def vaso(n,x,z,sem):
     g=np.random.default_rng(sem);torn(n,[(0,0),(.24,0),(.34,.50),(.37,.52),(.37,.58),(.31,.58),(.29,.50),(0,.50)],'terra',(x,Y0,z),SU_,18)
-    for i in range(9):a=g.random()*6.28;r_=.10+.22*g.random();o=np.array((x+math.cos(a)*r_,Y0+.75+.75*g.random(),z+math.sin(a)*r_));cuscino_(n,o,(.24,.20,.24),'foglia',None,None,.8,.8,9,6);[cuscino_(n,o+nor(g.normal(size=3)*(1,.7,1))*.22,(.045,.035,.045),('rosso','bianco')[i%2],None,None,.9,.9,6,4) for _ in range(3)]
+    for i in range(15 if not VEL else 5):   # rami che si aprono, foglie strette a mazzetti, fiori in cima
+        a=i*2.4+g.random()*.5;r_=.10+.40*math.sqrt((i+.5)/15);h=1.45-.55*(r_/.5)**2+.15*g.random();b=np.array((x+math.cos(a)*r_*.25,Y0+.50,z+math.sin(a)*r_*.25));e=np.array((x+math.cos(a)*r_,Y0+.52+h*.62,z+math.sin(a)*r_));C=curva([b,(b+e)/2+np.array((0,.10,0)),e],10);tubi(n,C,[.011,.005],'legno',5)
+        for t in np.linspace(.22,1.,11):
+            o=C[min(9,int(t*9))]+g.normal(size=3)*.006
+            for j_ in range(3):q_=a+j_*2.09+t*7+g.random()*.6;foglie_(n,o,nor(np.array((math.cos(q_),.75+.5*t-.6*g.random(),math.sin(q_)))),(0,1,0),.115+.045*g.random(),.0125,'foglia',.10)
+        if i%5<3:
+            for m_ in range(6):   # fiore: cinque petali
+                f_=nor(np.array((math.cos(a+m_*1.05)*.8,.7,math.sin(a+m_*1.05)*.8)));c_=C[-1]+f_*(.035+.03*g.random())+np.array((0,.02,0));u_=nor(np.cross(f_,(0,1,.1)));v_=np.cross(f_,u_)
+                for y_ in range(5):e_=u_*math.cos(y_*1.2566)+v_*math.sin(y_*1.2566);foglie_(n,c_,nor(e_+f_*.35),f_,.030,.0105,('rosa','bianco')[sem%2],.04)
 for i,(x,z) in enumerate(((-11.4,-24.4),(-9.9,-24.4),(-17.2,-24.3),(-17.2,1.0))):vaso('n0',x,z,i)
 FO=fogli();FE=fogli(FOGE,QUAE,2048)
 Q={'bas':(.72,.14),'arr':(.80,.05),'hin':(.80,.06),'pon':(.85,.12),'rab':(1.,.3),'man':(1.,.4),'n0':(.8,.2),'n1':(.9,.3),'n2':(.9,.3),'dec':(1.,1.)}
