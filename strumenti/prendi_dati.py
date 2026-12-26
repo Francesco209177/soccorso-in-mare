@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Scarica i dati pesanti (modelli, texture, suoni) dal deposito pubblico del gioco di pesca, sempre alla stessa versione, e li mette nella cartella del progetto.
-   python3 strumenti/prendi_dati.py                 quello che serve alla base (circa 38 MB)
-   python3 strumenti/prendi_dati.py nord tropici    gli altri due porti
+   python3 strumenti/prendi_dati.py                 tutto quello che serve al gioco, tre mappe (circa 56 MB)
+   python3 strumenti/prendi_dati.py base            solo la prima mappa (circa 38 MB)
    python3 strumenti/prendi_dati.py elenco          i gruppi disponibili
 Si legge soltanto: quel deposito e' di un altro gioco e non va mai modificato. Ogni file si controlla con l'impronta in dati.json; quelli gia' a posto si saltano."""
 import concurrent.futures as cf,hashlib,json,pathlib,subprocess,sys,time
@@ -19,7 +19,7 @@ def prendi(n):
         time.sleep(2+3*giro)
     t.unlink(missing_ok=True);return n,'NON PRESO: '+(r.stderr.strip() or 'impronta diversa')[:160]
 if __name__=='__main__':
-    g=sys.argv[1:] or ['base']
+    g=sys.argv[1:] or ['base','nord','tropici']
     if g==['elenco']:
         for k,v in J['gruppi'].items():print(f"{k:12} {v['mb']:6.1f} MB  {v['cosa']}")
         sys.exit()

@@ -76,14 +76,11 @@
    "file": [
     "porto_nord.json",
     "vita_punti_nord.json",
-    "riva_nord.json",
     "mat_nord_c.webp",
     "mat_nord_n.webp",
     "alb_nord_c.webp",
     "alb_nord_n.webp",
-    "monti_nord.webp",
-    "poster_nord.jpg",
-    "mondo_nord.jpg"
+    "monti_nord.webp"
    ]
   },
   "tropici": {
@@ -92,13 +89,10 @@
    "file": [
     "porto_tropici.json",
     "vita_punti_tropici.json",
-    "riva_tropici.json",
     "mat_tropici_c.webp",
     "mat_tropici_n.webp",
     "alb_tropici_c.webp",
     "alb_tropici_n.webp",
-    "poster_tropici.jpg",
-    "mondo_tropici.jpg",
     "gente/te1.json",
     "gente/te1.webp",
     "gente/te2.json",

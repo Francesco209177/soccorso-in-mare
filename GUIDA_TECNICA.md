@@ -19,7 +19,7 @@ Per chi scrive il codice. La base è un gioco 3D in una sola pagina web (WebGL2,
 Si parte così:
 
 ```bash
-python3 strumenti/prendi_dati.py          # circa 36 MB, pochi secondi
+python3 strumenti/prendi_dati.py          # le tre mappe, circa 56 MB, pochi secondi
 python3 src/build.py                      # scrive index.html
 (cd strumenti && npm install)             # solo la prima volta, per il controllo dei nomi
 bash strumenti/controlla.sh               # costruisce, controlla sintassi e nomi
