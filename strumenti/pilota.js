@@ -27,5 +27,18 @@ const ved=()=>{const u=d.U(),B=s.B,R=u.onda,X=d.REC,p=(X_,Z)=>d.toW(X_,Z);
    // si passa di fianco, a otto metri, non addosso
    const w=Math.atan2(n.c.p.x-B.p.x,n.c.p.z-B.p.z),o=D<90?7.5:0;versoP(n.c.p.x+Math.cos(w)*o,n.c.p.z-Math.sin(w)*o,D>140?99:D<60&&e>.5?.6:D>60?5.5:D>32?3:1.8)}return}
  if(u.Z>75)versoP(...p(0,60),u.dP>240?99:4.5);else if(u.Z>47&&u.X<30)versoP(...p(0,34),4);else versoP(...p(d.MOOR.x-3,d.MOOR.z),Math.hypot(u.X-d.MOOR.x,u.Z-d.MOOR.z)>40?4:2.4)};
-const giro=()=>{const u=d.U();if(!u||u.fine>1)return;d.MZ.t==='eli'?eli():ved()};
+/* ── gommone e moto d'acqua: ci si ferma col naufrago accanto alla zona di recupero (a sinistra), poi si afferra ── */
+const pic=()=>{const u=d.U(),B=s.B,L=d.LEG,Z=L.mio().cf.Z,p=(X_,Z_)=>d.toW(X_,Z_),ferma=()=>{s.S.rud*=.9;s.S.thr=B.spd>.3?-.4:B.spd<-.3?.3:0};
+ if(L.f>=2){ferma();return}
+ if(u.far<150&&u.Z<70){versoP(...(u.Z<40&&u.X>14?p(3,46):p(0,u.Z<45?70:260)),u.Z<40&&u.X>14?5:99);return}
+ const n=L.libero()?d.DIS.vicino(B.p.x,B.p.z):null;
+ if(n&&!u.fine){const dx=n.c.p.x-B.p.x,dz=n.c.p.z-B.p.z,D=Math.hypot(dx,dz),q=L.d===n&&n.D_!=null?n:null;if(!n.visto&&D<130)n.visto=1;
+  if(q&&(q.D_<1.5||PIL.fermo&&q.D_<2.5)&&Math.abs(B.spd)<3){PIL.fermo=1;ferma();premi('prendi');return}
+  PIL.fermo=0;if(D>45||PIL.wn!==n){PIL.wn=n;PIL.w0=Math.atan2(dx,dz)}
+  const w=PIL.w0,off=Z.x+Z.o+.3,tx=n.c.p.x-Math.cos(w)*off-Math.sin(w)*Z.z,tz=n.c.p.z+Math.sin(w)*off-Math.cos(w)*Z.z,Dt=Math.hypot(tx-B.p.x,tz-B.p.z),e=Math.abs(wrap(Math.atan2(tx-B.p.x,tz-B.p.z)-(B.hd||0)));
+  if(Dt<1.1){ferma();premi('prendi');return}if(Dt<9&&e>1.9)PIL.w0=Math.atan2(dx,dz);   // passato oltre: si riparte da qui
+  versoP(tx,tz,D>140?99:e>.7&&Dt<50?1.2:Dt>60?8:Dt>25?4:Dt>8?2.2:1.1);return}
+ // rientro: fuori dal porto, in mezzo, poi al proprio posto dal lato del mare
+ if(u.Z>75)versoP(...p(0,60),u.dP>240?99:6);else if(u.Z>47&&u.X<30)versoP(...p(0,34),5);else{const t=d.PIAZ.porto(...(d.MZ.pic==='gom'?[-38.8,18]:[-33.8,27.5])),D=Math.hypot(u.X-t[0],u.Z-t[1]);if(D<2)ferma();else versoP(...p(t[0],t[1]),D>40?5:D>12?2.6:1.5)}};
+const giro=()=>{const u=d.U();if(!u||u.fine>1)return;d.MZ.t==='eli'?eli():d.MZ.pic?pic():ved()};
 return{log,guida:1,fermo:0,giro,premi,vola,get t(){return t},corri(sec,fin,dt=.033){__cfg.sea=window._sea??=mkSea();const n=Math.round(sec/dt);let i=0;for(;i<n;i++){giro();s.tick(dt);t+=dt;if(fin&&fin(d.U(),i))break}__cfg.sea=undefined;return i*dt}}})();

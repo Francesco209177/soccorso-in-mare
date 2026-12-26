@@ -1335,7 +1335,7 @@ let AC,A={},sound=true;
 /* ───────── Fisica della barca ───────── */
 const B={p:V3(0,0,0),v:V3(),q:new T.Quaternion(),w:V3(),spd:0,slam:0,wasIn:1};
 /* numeri della barca: yb fondo, dm e dr pescaggio massimo e di riposo, c1 c2 smorzamento, ip ir inerzie, sp spinta, re resistenza, pl planata, h1 h2 altezze della ripresa */
-const FB0={yb:1.3,dm:3.3,dr:1.95,dz:1.2,c1:1.5,c2:1.9,ip:34,ir:13,sp:1.75,re:.0175,rl:.05,pl:0,sb:.012,ti:.30,h1:2.6,h2:2.9,k1:.45,k2:.8,kd:1,pr:1.6,rm:1},
+const FB0={yb:1.3,dm:3.3,dr:1.95,dz:1.2,c1:1.5,c2:1.9,ip:34,ir:13,sp:1.75,re:.0175,rl:.05,pl:0,sb:.012,ti:.30,h1:2.6,h2:2.9,k1:.45,k2:.8,kd:1,pr:1.6,rm:1,tv:99,af:0,hc:0},   // af: quanto frena la prua che si infila nell'onda (mezzi leggeri); hc: quanto sale la ripresa col mare grosso
  /* i tre pescherecci in mare: Maestrale onesto, Tramontana lunga, pesante e potente che taglia l'onda, Levante lenta e tonda che ci sale sopra e rolla morbida */
  FBM=[{},{c1:1.62,c2:2.15,ip:46,ir:18,sp:2.08,re:.0166,rl:.052,sb:.010,ti:.27,h1:3.05,h2:3.3,kd:1.10,rm:.9},{c1:1.75,c2:2.25,ip:30,ir:14.5,sp:1.46,re:.0192,rl:.046,sb:.014,ti:.33,h1:2.4,h2:2.75,kd:.96}],FB={...FB0};
 /* sonde di galleggiamento: si rifanno sullo scafo montato */
@@ -1346,17 +1346,18 @@ function setProbes(){pts.forEach((p,i)=>{t1.copy(p.l).applyQuaternion(B.q).add(B
 function physics(dt){const n=Math.max(1,Math.ceil(dt/.008)),h=dt/n;let sl=0;
  // pendenza media dell'acqua: la barca scivola giù dalle onde
  let gx=0,gz=0,mh=0,sxx=0,szz=0;pts.forEach((p,i)=>mh+=waterAt(i)*p.k);pts.forEach((p,i)=>{t1.copy(p.r).applyQuaternion(B.q);const H=waterAt(i)-mh;gx+=H*t1.x*p.k;gz+=H*t1.z*p.k;sxx+=t1.x*t1.x*p.k;szz+=t1.z*t1.z*p.k});const sq=sxx+szz;gx/=sq;gz/=sq;
- for(let s=0;s<n;s++){let F=0,wetS=0;const Tq=t3.set(0,0,0);qi.copy(B.q).invert();
+ for(let s=0;s<n;s++){let F=0,wetS=0,bw=0;const Tq=t3.set(0,0,0);qi.copy(B.q).invert();
   pts.forEach((p,i)=>{t1.copy(p.r).applyQuaternion(B.q);const y=B.p.y+t1.y-FB.yb,wh=waterAt(i),d=clamp(wh-y,0,FB.dm);let vy=B.v.y+(B.w.z*t1.x-B.w.x*t1.z);const w=d>0?1:0;const rv=vy-pV[i];
    let f=p.k*(9.81*d/FB.dr-w*rv*(i>=15?FB.c2:FB.c1)*Math.min(1,d/FB.dz));if(i>=15&&d>.05&&rv<-3.6)sl=Math.max(sl,Math.min(1.6,(-rv-3.6)/4));
-   F+=f;wetS+=w*p.k;Tq.x+=-t1.z*f;Tq.z+=t1.x*f});
+   F+=f;wetS+=w*p.k;Tq.x+=-t1.z*f;Tq.z+=t1.x*f;if(i>=12&&d>FB.dr*1.6)bw+=p.k*(d-FB.dr*1.6)});
   B.v.y+=(F-9.81*(1+.13*G.ld))*h;
   t1.set(0,0,1).applyQuaternion(B.q);const fl=Math.hypot(t1.x,t1.z)||1,fx=t1.x/fl,fz=t1.z/fl,rx=fz,rz=-fx;
   let vf=B.v.x*fx+B.v.z*fz,vr=B.v.x*rx+B.v.z*rz;const st=waterAt(1)-(B.p.y-FB.pr)>0?1:.25,thr=S.thr>0?S.thr:S.thr*.6;
   vf+=(thr*(thr<0?FB.rm:1)*FB.sp*G.en*G.pes*st-vf*(FB.rl+G.drag)-vf*Math.abs(vf)*FB.re-(gx*fx+gz*fz)*9.81*.42)*h;
+  if(FB.af&&bw>0)vf*=1-Math.min(.5,bw*FB.af*h);
   const wr=uWind.value.x*rx+uWind.value.z*rz;vr+=(-vr*1.1-(gx*rx+gz*rz)*9.81*.3+wr*.02)*h;
   B.v.x=fx*vf+rx*vr;B.v.z=fz*vf+rz*vr;B.spd=vf;
-  const yaw=-B.rud*G.tim*(.35+Math.abs(vf)*.16)*(vf<-.3?-1:1)*wetS*FB.ti;
+  const yaw=-B.rud*G.tim*(.35+Math.min(Math.abs(vf),FB.tv)*.16)*(vf<-.3?-1:1)*wetS*FB.ti;
   // coppie in assi barca
   Tq.applyQuaternion(qi);const wl=t2.copy(B.w).applyQuaternion(qi);const up=t1.set(0,1,0).applyQuaternion(qi);
   wl.x+=(Tq.x/FB.ip-wl.x*.35)*h;wl.z+=(Tq.z/(FB.ir*(1+.5*G.ld*(1-G.st)))-wl.z*(.42+(G.sm||0)-.16*G.ld*(1-G.st))+B.rud*vf*FB.sb)*h;if(FB.pl){/* planata: la prua si alza passando di velocita', poi la barca si distende e il peso lo regge l'acqua */const q=(vf-4.3)/2.3,w_=Math.min(1,wetS);wl.x-=w_*13.5*(.090*Math.exp(-q*q)+.050*sstep(3,9,vf)+.020*Math.max(0,S.thr))*h;B.v.y+=w_*9.81*.30*sstep(3,10,vf)*h}
@@ -1366,7 +1367,7 @@ function physics(dt){const n=Math.max(1,Math.ceil(dt/.008)),h=dt/n;let sl=0;
   B.p.addScaledVector(B.v,h)}
  B.slam=Math.max(sl,B.slam*Math.exp(-dt*3.2));B.hit=sl}
 B.rud=0;
-function boatSpray(dt){if(PICC.on)return VED.schizzi(dt);const f=V3(0,0,1).applyQuaternion(B.q),sp=Math.max(0,B.spd),k=mobile?.45:1;
+function boatSpray(dt){if(PICC.on)return(MZ.pic?LEG:VED).schizzi(dt);const f=V3(0,0,1).applyQuaternion(B.q),sp=Math.max(0,B.spd),k=mobile?.45:1;
  const at=(t,s,o)=>{const y=.2;return V3(s*(halfW(t,y)+o),y,zAt(t,y)).applyQuaternion(B.q).add(B.p)};
  const slam=B.hit>.05?B.hit:0,wv=clamp(waterAt(18)+pV[18]*.05-(B.p.y+f.y*9),-3,4);
  let n=(sp*sp*.9+slam*3200+Math.max(0,wv)*sp*8)*dt*k;n=Math.min(420,Math.floor(n+Math.random()));
@@ -1393,7 +1394,7 @@ let camTit=.24; // nel titolo la barca sta a destra, il testo a sinistra
 function camStep(dt){const f=V3(0,0,1).applyQuaternion(B.q),hd=Math.atan2(f.x,f.z);B.hd=hd;const p=B.p;let rate=3.2;const want=V3(),tgt=V3();fovT=48;
  if(cfg.view){const[e,t]=cfg.view;camP.set(...e).applyQuaternion(B.q).add(p);camT.set(...t).applyQuaternion(B.q).add(p);camera.up.set(0,1,0)}
  else if(G.cam){G.cam(dt);camRi=0}
- else if(S.cam===1||S.cam===2)VED.cam(dt);
+ else if(S.cam===1||S.cam===2)(MZ.pic?LEG:VED).cam(dt);
  else if(S.cam===5){ // da vicino, solidale alla barca: giro automatico, si ferma quando guardi tu
   B.sT=(B.sT||0)+dt;if(B.sT>11){B.sT=0;B.hold=0;B.sp=((B.sp||0)+1)%SPOTS.length;O.yaw=G.y0;O.pit=G.p0;O.dist=G.d0}
   const[,t,r,y,e0]=PICC.on?SPOTP[(B.sp||0)%SPOTP.length]:spotDi((B.sp||0)%SPOTS.length),a=y+O.yaw-G.y0+(B.sT-5)*.022*(B.hold?0:1),e=clamp(e0+(O.pit-G.p0),-.35,1.4),d=r*O.dist/G.d0*(camera.aspect<1?1.3:1);
@@ -1403,7 +1404,7 @@ function camStep(dt){const f=V3(0,0,1).applyQuaternion(B.q),hd=Math.atan2(f.x,f.
   else if(S.cam===3){const c=time/16,i=Math.floor(c),k=c-i,sh=[[2.35,.03,19,46],[.5,.10,30,40],[-1.1,.02,16,52],[3.0,.05,24,34],[-2.2,.16,34,42]][i%5];a=hd+sh[0]+(k-.5)*.5+(O.yaw-G.y0);e=sh[1];d=sh[2]*O.dist/G.d0;fovT=sh[3];if(B.shot!==i){B.shot=i;camInit=0}}
   else{a=hd+Math.PI+O.yaw;e=clamp(O.pit+.55,.25,1.45);d=O.dist*1.9}
   if(camera.aspect<1)d*=1.35;d*=FB.kd;if(G.near)d*=G.near;
-  want.set(p.x+Math.sin(a)*Math.cos(e)*d,p.y*FB.k1+FB.h1+Math.sin(e)*d,p.z+Math.cos(a)*Math.cos(e)*d);tgt.set(p.x,p.y*FB.k2+FB.h2,p.z).addScaledVector(f,2-G.tz);
+  want.set(p.x+Math.sin(a)*Math.cos(e)*d,p.y*FB.k1+FB.h1+FB.hc*cur+Math.sin(e)*d,p.z+Math.cos(a)*Math.cos(e)*d);tgt.set(p.x,p.y*FB.k2+FB.h2,p.z).addScaledVector(f,2-G.tz);
   if(!camInit){camP.copy(want);camT.copy(tgt);camInit=1}
   camP.x+=B.v.x*dt;camP.z+=B.v.z*dt;camT.x+=B.v.x*dt;camT.z+=B.v.z*dt;
   camRi=Math.min(1,camRi+dt/1.5);const ri=sstep(0,1,camRi),k=(1-Math.exp(-dt*rate))*ri;camP.lerp(want,k);camT.lerp(tgt,(1-Math.exp(-dt*5))*ri); // dopo una ripresa speciale riparte piano

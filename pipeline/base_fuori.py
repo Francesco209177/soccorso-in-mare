@@ -60,11 +60,34 @@ for s in(-1,1):   # misure dell'elicottero: ruote principali a +-1,28 e z -1,46,
     tubi('tac',[(s*1.44,.06,-1.79),(s*1.50,.02,-1.46),(s*1.44,.06,-1.13)],.007,'cima',5,10)
 for b in(-1,1):box('tac',(0,.05,3.04+b*.27),(.20,.05,.05),'giallo',.02,1)
 tubi('tac',[(1.0,.62,.2),(1.5,.25,.35),(2.4,.012,.8),(3.6,.012,.6),(4.6,.012,1.1)],.007,'giallo',5,24);torn('tac',[(.05,0),(.05,.03),(.02,.05),(0,.05)],'acciaio',(4.65,0,1.12),SU_,12)
-# ---------- pontile: moto d'acqua sulla pedana di cubi, passerella per salire a bordo (pezzo pas), cartello, casse
+# ---------- pontile: pedana di cubi per le moto d'acqua, passerella per salire a bordo (pezzo pas), cartello, casse
 n='pon';PZ2=PZ1+.25
 for i in range(6):
-    for j in range(5):box(n,(PX-1.27+.508*i,PY-.40,PZ2+.26+.508*j),(.245,.20,.245),'blus' if (i+j)%2 else 'nero',.05,2)
-for s,m in((-1,'arancio'),(1,'giallo')):motoacqua(n,_pia_moto(PX+s*.72,PY-.34,PZ2+1.30),m,'bianco')
+    for j in range(8):box(n,(PX-1.27+.508*i,PY-.40,PZ2+.26+.508*j),(.245,.20,.245),'blus' if (i+j)%2 else 'nero',.05,2)
+# le moto d'acqua sulla pedana sono quelle vere (motoacqua.json), posate da leggeri.js: qui i due scivoli di gomma su cui poggia la carena, il fermo di prua e l'anello
+MOTO=[[PX+s*.72,PY-.20+.265,PZ2+2.05] for s in(-1,1)]
+for s in(-1,1):
+    for a_ in(-.30,.30):box(n,(PX+s*.72+a_,PY-.20+.068,PZ2+2.20),(.050,.068,1.45),'gomma',.03,2)
+    box(n,(PX+s*.72,PY-.20+.09,PZ2+.20),(.20,.09,.06),'gomma',.04,2);torn(n,[(.030,0),(.030,.012),(.012,.02),(.010,.06)],'inox',(PX+s*.72,PY-.20+.18,PZ2+.20),SU_,10);anello(n,.035,.007,'inox',(PX+s*.72,PY-.20+.27,PZ2+.20),((1,0,0),(0,1,0),(0,0,1)),14,5)
+# ---------- barella con le ruote (pezzo brl, la muove il gioco): origine a terra sotto il centro, testa verso +z, schienale alzato
+n='brl';BH=.84;BRL=[-14.35,Y0,-14.1];ct,st_=math.cos(.66),math.sin(.66);AB=((1,0,0),(0,ct,-st_),(0,st_,ct));hb=np.array((0,BH+.03,.08));bz=np.array(AB[2]);by=np.array(AB[1])
+for s in(-1,1):
+    tubi(n,[(s*.27,BH-.03,-.99),(s*.27,BH,-.90),(s*.27,BH,.86),(s*.27,BH-.03,.97)],.017,'allu',10,26)
+    for z in(-.48,.48):
+        for u_ in(-1,1):tubi(n,[(s*.255,BH-.02,z+u_*.27),(s*.255,.18,z-u_*.27)],.013,'allu',8)
+        torn(n,[(.020,-.022),(.020,.022)],'acciaio',(s*.255,(BH+.16)/2,z),VX,10)
+    tubi(n,[(s*.255,.18,-.82),(s*.255,.18,.82)],.014,'allu',8)
+    for z in(-.76,.76):ruota(n,(s*.255,.075,z),.075,.024,VX,'grigio');tubi(n,[(s*.255,.18,z),(s*.255,.085,z)],.011,'acciaio',6);box(n,(s*.255,.135,z),(.030,.012,.045),'acciaio',.006,1)
+    tubi(n,[(s*.29,BH+.01,-.72),(s*.305,BH+.19,-.68),(s*.305,BH+.19,-.14),(s*.29,BH+.01,-.10)],.010,'acciaio',7,18)
+    tubi(n,[hb+(s*.25,0,0),hb+(s*.25,0,0)+bz*.80],.013,'allu',8);tubi(n,[hb+(s*.25,-.03,.42),hb+(s*.25,0,0)+bz*.50-by*.02],.011,'acciaio',7)
+    for z in(-.52,-.30):box(n,(s*.288,BH-.10,z),(.004,.10,.021),'cinghia',.002,1);box(n,(s*.292,BH-.21,z),(.008,.018,.026),'acciaio',.004,1)
+for z,r_,m_ in((-.99,.017,'gomma'),(.97,.017,'gomma'),(-.84,.012,'allu'),(.82,.012,'allu')):tubi(n,[(-.27,BH-.03 if abs(z)>.9 else BH,z),(.27,BH-.03 if abs(z)>.9 else BH,z)],r_,m_,8)
+for z in(-.76,.76):tubi(n,[(-.255,.18,z),(.255,.18,z)],.012,'allu',7)
+box(n,(0,BH+.012,-.42),(.262,.010,.50),'allu',.006,1);box(n,tuple(hb+bz*.40-by*.004),(.262,.010,.40),'allu',.006,1,AB)
+cuscino_(n,(0,BH+.058,-.43),(.250,.040,.50),'telo');cuscino_(n,tuple(hb+bz*.41+by*.042),(.250,.040,.40),'telo',AB);cuscino_(n,tuple(hb+bz*.66+by*.105),(.165,.034,.105),'bianco',AB)
+box(n,(0,BH+.125,-.80),(.19,.030,.105),'imbott',.022,2);box(n,(0,BH+.118,-.80),(.194,.004,.030),'cinghia',.002,1)
+tubi(n,[hb+(-.25,0,0)+bz*.80,hb+(-.25,0,0)+bz*.86+by*-.03,hb+(.25,0,0)+bz*.86+by*-.03,hb+(.25,0,0)+bz*.80],.013,'allu',8,16)
+n='pon'
 q=su(PX+1.25,-8.2,PY-Y0,PI);[tubi(n,[q.p(a*.52,0,0),q.p(a*.52,0,1.55)],.022,'inox',7) for a in(-1,1)];cornicetta(n,Piano(q.p(0,-.02,1.18),q.X,q.Z),0,0,.55,.30,.58,.33,.025,'petrolio',0,.01,.004,.008);eti(n,Piano(q.p(0,-.02,1.18),q.X,q.Z),0,0,.55,.30,'pontile','qua',.018,420);box(n,q.p(0,-.012,1.18),(.575,.004,.325),'petrolio',.002,1,q.A)
 [box(n,(PX+1.05,PY+.22,z),(.30,.22,.38),m,.03,2) for z,m in((-2.4,'verdes'),(1.2,'blus'))];rotolo(n,(PX-.95,PY+.01,12.6),SU_,.30,.018,5,'cima',2);rotolo(n,(PX+.95,PY+.01,9.0),SU_,.24,.016,5,'arancio',2)
 A_=np.array((PX-1.35,PY+.06,2.2));B_=np.array((PX-2.85,PY+.98,2.2));d=nor(B_-A_);quad('pas',[A_+(0,0,.28),B_+(0,0,.28),B_-(0,0,.28),A_-(0,0,.28)],'allu');quad('pas',[A_-(0,.03,.28),B_-(0,.03,.28),B_+(0,-.03,.28),A_+(0,-.03,.28)],'allu');[box('pas',A_+(B_-A_)*t+(0,.012,0),(.012,.010,.27),'grigio',.003,1,(d,np.cross((0,0,1),d),(0,0,1))) for t in np.linspace(.06,.94,9)];[tubi('pas',[A_+(0,0,.28),B_+(0,0,.28)],.02,'allu',7) for _ in(0,)];tubi('pas',[A_-(0,0,.28),B_-(0,0,.28)],.02,'allu',7);tubi('pas',[A_+(.05,0,-.28),A_+(.05,.95,-.28),B_+(0,.95,-.28),B_+(0,.0,-.28)],.014,'inox',6)

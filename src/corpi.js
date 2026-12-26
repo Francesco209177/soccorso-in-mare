@@ -57,6 +57,8 @@ function passo1(c,dt){const n=Math.max(1,Math.ceil(dt/.012)),h=dt/n,pt=c.pt;
   a1.set(0,1,0).applyQuaternion(qI);if(c.acqua<.8)a3.z+=-5*Math.max(0,.55-a1.y)*Math.sign(-a1.x||1)*h;c.w.copy(a3).applyQuaternion(c.q);
   const de=Math.atan2(fx,fz)-Math.atan2(windD.x,windD.y),im=(-c.rud*(.35+Math.abs(vf)*.16)*(vf<-.3?-1:1)*c.ti*(c.sp?1:0)+c.traverso*Math.sin(2*de)*(c.sp&&Math.abs(c.thr)>.1?0:1)*Math.min(1,cur*1.5+.2))*wet_;c.w.y+=(im-c.w.y)*1.4*h;
   const a=c.w.length();if(a>1e-6){qD.setFromAxisAngle(a1.copy(c.w).divideScalar(a),a*h);c.q.premultiply(qD).normalize()}c.p.addScaledVector(c.v,h)}
+ // all'ormeggio (c.orm: x, z, prua nel mondo): le cime lo tengono al suo posto, libero di alzarsi e rollare
+ if(c.orm){const o=c.orm,e=1-Math.exp(-dt*2.5);c.p.x+=(o.x-c.p.x)*e;c.p.z+=(o.z-c.p.z)*e;c.v.x*=1-e;c.v.z*=1-e;let da=o.a-c.hd;da=Math.atan2(Math.sin(da),Math.cos(da));qD.setFromAxisAngle(Y,da*e);c.q.premultiply(qD);c.w.y*=1-e}
  a1.set(0,0,1).applyQuaternion(c.q);c.hd=Math.atan2(a1.x,a1.z);c.mh=mh;c.bagnato=wet_;c.g.position.copy(c.p);c.g.quaternion.copy(c.q);scrivi(c);
  // vicino a chi guarda: schizzi quando batte, schiuma lungo i fianchi
  const D=c.p.distanceTo(camera.position);c.dist=D;if(bot>.12&&c.botta<.05){c.botta=1;G.di('corpo',c,'botta',bot);if(D<160&&c.L>=3)spruzza(c,bot)}c.botta=Math.max(0,c.botta-dt*1.6);
@@ -64,4 +66,4 @@ function passo1(c,dt){const n=Math.max(1,Math.ceil(dt/.012)),h=dt/n,pt=c.pt;
  if(c.acqua>1&&c.p.y<mh-c.dm-1.5&&!c.giu){c.giu=1;G.di('corpo',c,'affondato')}if(c.giu&&c.p.y<mh-30)c.g.visible=false}
 function spruzza(c,f){const n=Math.round((mobile?14:46)*f*Math.min(1.4,c.L/11));for(let i=0;i<n;i++){const s=Math.random()<.5?1:-1;a1.set(s*c.B*rnd(.42,.15),.2,c.L*rnd(.50,.34)).applyQuaternion(c.q).add(c.p);a2.set(s,0,.3).applyQuaternion(c.q);const e=(.35+f)*Math.min(1,c.L/12);emit(a1.x,Math.max(a1.y,c.mh),a1.z,a2.x*rnd(8,2)*e+c.v.x,rnd(10,3)*e,a2.z*rnd(8,2)*e+c.v.z,rnd(1.6,.7),Math.random()<.75)}}
 G.ogni.push(dt=>{if(dt>0)for(const c of L.slice())if(!c.fermo)passo1(c,Math.min(dt,.05))});
-return{nuovo,barca,coperchio,lista:L,SCAFI,libere:()=>occ.reduce((a,b)=>a+(b?0:1),0),tutti:()=>{while(L.length)L[0].via()}}})();
+return{nuovo,barca,coperchio,lista:L,SCAFI,libere:()=>occ.reduce((a,b)=>a+(b?0:1),0),tutti:()=>{for(const c of L.slice())if(!c.o.fisso)c.via()}}})();
