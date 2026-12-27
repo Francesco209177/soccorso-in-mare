@@ -8,21 +8,23 @@ const salva=()=>{try{localStorage[GK]=JSON.stringify(PG)}catch(e){}};
 /* il mare: tempesta, altezza vera delle onde, nodi di vento */
 const MARI_=[{n:'Mare grosso',t:.40,d:'Onde di quattro metri, vento a trenta nodi. Per imparare.'},{n:'Burrasca',t:.62,d:'Onde di sette metri, raffiche a quarantacinque nodi.'},{n:'Tempesta',t:.86,d:'Onde di dieci metri. Una testa si vede solo per un attimo.'}];
 /* le chiamate. chi: persone in acqua; T temperatura a inizio ricerca; fa minuti passati; d distanza dal porto per elicottero e motovedetta */
+/* la centrale radio ha il nome della base della mappa */
+const CENTRALE='Centrale '+(['Corvo','Skarvøy','Coralina'][MO]||'Corvo');
 const MIS={scuola:{n:'Esercitazione guidata',tod:'day',eser:1,solo:1,fa:1,D:[640,450],zr:85,vede:2.4,fatto:'In acqua',ind:[],chi:[['uomo',36.6,.03,'il collega']],
    d:'Un collega fa il naufrago poco fuori dal porto, di giorno, con un fumogeno arancione. L\'istruttore ti spiega i comandi un passo alla volta. Non conta nel diario.',
    mare:{n:'Mare mosso',t:.2,d:'Per l\'esercitazione il mare è sempre lo stesso: mosso, con onde di due metri e mezzo.'},cerca:'Cerca il fumo arancione sull\'acqua',tag:()=>PG.scuola&&PG.scuola[PG.mez]?'già fatta con questo mezzo':'per cominciare · una persona',
    inzona:'Siete in zona. Adesso occhi sull\'acqua: cercate il fumo arancione.',
    radio:['Esercitazione di recupero, niente fretta. Un collega vi aspetta in acqua poco fuori dal porto, con il giubbotto e un fumogeno arancione.']},
  uomo:{n:'Uomo a mare',tod:'night',d:'Di notte, un marinaio è caduto da un peschereccio. Una persona in acqua, giubbotto con lucetta.',fa:6,D:[1500,980],zr:250,ind:['salvagente'],chi:[['uomo',34.9,1,'il marinaio']],
-   radio:['Centrale Corvo a tutte le unità: uomo a mare.','Peschereccio Santa Rita: un marinaio è finito in acqua sei minuti fa. Ha il giubbotto e la lucetta.','La posizione è quella della caduta: vento e corrente lo hanno già spostato.']},
+   radio:[CENTRALE+' a tutte le unità: uomo a mare.','Peschereccio Santa Rita: un marinaio è finito in acqua sei minuti fa. Ha il giubbotto e la lucetta.','La posizione è quella della caduta: vento e corrente lo hanno già spostato.']},
  aereo:{n:'Aereo ammarato',tod:'dusk',d:'Un aereo da turismo è sceso in mare col motore spento. Tre persone in acqua, l\'aereo affonda.',fa:4,D:[1650,1050],zr:230,raz:1,fatto:'Ammarato',ind:['cuscino','sacca'],chi:[['donna',34.6,1,'la pilota'],['uomo',35.0,1.05,'il passeggero'],['ragazzo',34.7,1,'il ragazzo']],
-   radio:['Centrale Corvo a tutte le unità: aereo in mare.','Monomotore con tre persone a bordo, ammarato quattro minuti fa. Il segnale si è interrotto.','Cercate la chiazza e i giubbotti: l\'aereo non galleggerà a lungo.']},
+   radio:[CENTRALE+' a tutte le unità: aereo in mare.','Monomotore con tre persone a bordo, ammarato quattro minuti fa. Il segnale si è interrotto.','Cercate la chiazza e i giubbotti: l\'aereo non galleggerà a lungo.']},
  kayak:{n:'Kayak rovesciato',tod:'day',d:'Di giorno, un kayak si è capovolto poco fuori dal porto. Un ragazzo in acqua: il vento gli porta via lo scafo.',fa:5,D:[1150,780],zr:175,rel:'kayak',fatto:'Rovesciato',ind:['pagaia','stagna'],chi:[['ragazzo',35.2,.9,'il canoista']],
-   radio:['Centrale Corvo a tutte le unità: kayak rovesciato.','Da terra hanno visto un kayak arancione capovolgersi cinque minuti fa. A bordo c\'era un ragazzo, con il giubbotto.','Il kayak vuoto corre col vento più di lui: se trovate lo scafo, risalite il vento.']},
+   radio:[CENTRALE+' a tutte le unità: kayak rovesciato.','Da terra hanno visto un kayak arancione capovolgersi cinque minuti fa. A bordo c\'era un ragazzo, con il giubbotto.','Il kayak vuoto corre col vento più di lui: se trovate lo scafo, risalite il vento.']},
  fuoco:{n:'Barca in fiamme',tod:'night',d:'Di notte, una barca a vela brucia al largo. I due a bordo si sono buttati in acqua: il rogo si vede da lontano, loro no.',fa:7,D:[1600,1020],zr:240,rel:'fuoco',fatto:'In acqua',ind:['parabordo'],chi:[['uomo',35.0,1.05,'lo skipper'],['donna',34.8,1,'la velista']],
-   radio:['Centrale Corvo a tutte le unità: barca in fiamme.','Barca a vela Maestrale: incendio a bordo. I due dell\'equipaggio si sono buttati in acqua con i giubbotti sette minuti fa.','Il rogo si vede da lontano, ma loro non sono lì: la barca scarroccia più in fretta di una persona.']},
+   radio:[CENTRALE+' a tutte le unità: barca in fiamme.','Barca a vela Maestrale: incendio a bordo. I due dell\'equipaggio si sono buttati in acqua con i giubbotti sette minuti fa.','Il rogo si vede da lontano, ma loro non sono lì: la barca scarroccia più in fretta di una persona.']},
  affonda:{n:'Peschereccio che affonda',tod:'sunset',d:'Al tramonto, un peschereccio imbarca acqua da poppa. Tre in acqua con i giubbotti: la barca va giù in pochi minuti.',fa:3,D:[1700,1080],zr:200,rel:'affonda',raz:1,fatto:'In acqua',ind:['cassetta','galleggianti'],chi:[['uomo',35.1,1.1,'il comandante'],['donna',34.9,1.05,'la motorista'],['ragazzo',34.8,1,'il mozzo']],
-   radio:['Centrale Corvo a tutte le unità: peschereccio che affonda.','Motopesca Stella Polare: una falla a poppa, le pompe non ce la fanno. In tre hanno lasciato la barca tre minuti fa.','Hanno i giubbotti e un razzo. Il peschereccio resta a galla ancora per poco.']}};
+   radio:[CENTRALE+' a tutte le unità: peschereccio che affonda.','Motopesca Stella Polare: una falla a poppa, le pompe non ce la fanno. In tre hanno lasciato la barca tre minuti fa.','Hanno i giubbotti e un razzo. Il peschereccio resta a galla ancora per poco.']}};
 /* quello che si legge accanto al titolo di una chiamata: l'ora e quante persone */
 const misTag=m=>m.tag?m.tag():m.chi?({day:'giorno',dusk:'crepuscolo',night:'notte',sunset:'tramonto'}[m.tod]||'')+' · '+(m.chi.length===1?'una persona':['','','due','tre','quattro'][m.chi.length]+' persone'):'';
 const MEZZI={eli:{n:'Elicottero Albatro',d:'Veloce, arriva dappertutto. Va tenuto fermo sopra le onde mentre il soccorritore scende col verricello.',v:'140 nodi',a:'16 minuti',l:'raffiche e visibilità',c:'il più veloce'},ved:{n:'Motovedetta Procella',d:'Più lenta, non teme il mare. Si mette di traverso per fare riparo e si recupera dal fianco.',v:'25 nodi',a:'illimitata',l:'onde al traverso',c:'regge ogni mare'},
@@ -71,7 +73,7 @@ const PRI={male:2,sos:2,bene:1};let msgT=0,msgP=0,rosso=0;
 function say(t,k='',d=3){const p=PRI[k]||0;if(msgT>0&&p<msgP)return;msgP=p;msgT=d;const e=$('msg');e.textContent=t;e.className='hud gio on '+k}
 const zitto=()=>{msgT=0;msgP=0;$('msg').className='hud gio'};
 /* radio: chi parla e cosa dice, una frase alla volta in basso a sinistra */
-const RAD={q:[],t:0};function radioDi(t,chi='Centrale Corvo',d){RAD.q.push([chi,t,d||clamp(t.length*.062,3.2,8)])}
+const RAD={q:[],t:0};function radioDi(t,chi=CENTRALE,d){RAD.q.push([chi,t,d||clamp(t.length*.062,3.2,8)])}
 function radioStep(dt){const e=$('radio');if((RAD.t-=dt)<=0){const m=RAD.q.shift();if(m){RAD.t=m[2];tx(e.firstElementChild,m[0]);tx(e.lastElementChild,m[1]);e.classList.add('on');if(AC){nota(1450,.05,.03);nota(1100,.06,.03,.07);SU.radio?.()}}else{RAD.t=0;e.classList.remove('on')}}}
 const radioZitta=()=>{RAD.q.length=0;RAD.t=0;$('radio').classList.remove('on')};
 async function buio(v,t=''){const e=$('fade');e.textContent=t;e.classList.toggle('on',!!v);await attesa(calm?40:v?430:300)}
