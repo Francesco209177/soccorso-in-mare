@@ -5,7 +5,7 @@ function banco(){const m=(f,q=.3)=>{const b=AC.createBiquadFilter();b.type='lowp
  // turbine: due fischi che si rincorrono piu' un soffio
  const g=N_.canale(0,fe),o=[[1,.5],[1.013,.4],[2.71,.12]].map(([k,v])=>{const x=AC.createOscillator(),y=AC.createGain();x.type='sine';y.gain.value=v;x.connect(y).connect(g);x.start();return{f:x.frequency,k}}),s=AC.createBufferSource(),b=AC.createBiquadFilter(),h=AC.createGain();s.buffer=A.wh;s.loop=true;b.type='bandpass';b.Q.value=2.2;h.gain.value=.55;s.connect(b).connect(h).connect(g);s.start();tu={g:g.gain,o,b:b.frequency}}
 function passo(){if(!AC||!A.ok||AC.state!=='running'||typeof ELI==='undefined'||!ELI.pronta)return;const e=ELI,vi=e.g.visible&&e.giri>.02;if(!vi&&!A_)return;if(!ch){ch=1;N_.striscia('mezzi')}if(!A_)banco();const t=AC.currentTime;if(t-tT<.05)return;tT=t;
- const den=e.dentro()?1:0,va=N_.va,D=N_.ascolta(e.p.x,e.p.y+2.5,e.p.z),P=N_.dove()[0],r=e.giri,car=clamp(e.car,0,1.5),casa=modo!=='uscita',v=(vi?1:0)*sstep(.03,.5,r)*(casa?.35:1),lo=1/(1+Math.max(0,D-9)/22);
+ const den=e.dentro()?1:0,va=N_.va,D=N_.ascolta(e.p.x,e.p.y+2.5,e.p.z),P=N_.dove()[0],r=e.giri,car=clamp(e.car,0,1.5),casa=modo!=='uscita'&&!G.allarme,v=(vi?1:0)*sstep(.03,.5,r)*(casa?.35:1),lo=1/(1+Math.max(0,D-9)/22);
  va(A.elF,clamp(9000/(1+D/45),420,9000)*(den?.18:1),.1);va(A.elP,P,.1);
  // due copie appena scordate: il battito si addensa sotto carico
  const f=(.30+.70*r)*(1+.03*(car-.7)+.02*e.m.su);N_.gira(E,v*(den?.16:.62)*lo*(.75+.45*car),f*1.16);N_.gira(E2,v*(den?.10:.34)*Math.pow(lo,.6)*(.6+.7*sstep(.8,1.4,car)+.5*sstep(20,45,Math.hypot(e.v.x,e.v.z))),f*.58);N_.gira(I,v*den*(.50+.22*car),(.35+.65*r)*(1+.025*(car-.7)));

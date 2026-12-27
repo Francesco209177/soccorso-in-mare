@@ -6,7 +6,7 @@ uso: python base3d.py USCITA LAVORO PYTHON_CON_BPY CARTELLA_MESHOPTIMIZER [veloc
 import sys,os
 QUI=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,QUI)
 OUT,TMP,BPY,MESHOPT=sys.argv[1:5];VEL='veloce' in sys.argv;os.makedirs(TMP,exist_ok=True)
-MAT='cemento asfalto muro fascia lamiera lamtet doghe vetroc finA finS bianco arancio petrolio giallo nero grigio acciaio allu gomma rosso verde blu luce led legno interno crusc cuscino telo cima ottone inox rete antis coperta scuro qua qual quas dec strisce neve verdes blus oliva giubba plastica terra foglia paglia pav lente tappeto chiaro imbott scarico rosa calce zocc parq piastr divano crema trasp vetro fume tasto cinghia'.split()
+MAT='cemento asfalto muro fascia lamiera lamtet doghe vetroc finA finS bianco arancio petrolio giallo nero grigio acciaio allu gomma rosso verde blu luce led legno interno crusc cuscino telo cima ottone inox rete antis coperta scuro qua qual quas dec strisce neve verdes blus oliva giubba plastica terra foglia paglia pav lente tappeto chiaro imbott scarico rosa calce zocc parq piastr divano crema trasp vetro fume tasto cinghia tavola'.split()
 exec(open(QUI+'/mezzi_kit.py').read());exec(open(QUI+'/interni_kit.py').read())
 rg=np.random.default_rng(11);Y0=3.60;B='bas';D='arr';H='hin';LAMPA=[];LAMPB=[];SCH=[]
 XA,XB,ZA,ZB=-18.5,17.5,-44.,16.        # bordo del terrapieno
@@ -405,7 +405,7 @@ for x,y_,z,v in((XB-.62,.9,-16.,'-x'),(XA+.35,.9,6.,'+x'),(-11.2,.9,ZB-.35,'-z')
 # ---------- pontile galleggiante della motovedetta, dentro il porto: cassoni, doghe, pali, passerella, colonnine, gru per il gommone
 n='pon';PX,PZ0,PZ1,PY=-32.2,-9.5,15.5,.62;pm=(PZ0+PZ1)/2;pl=(PZ1-PZ0)/2
 for k_ in range(5):zq=PZ0+2.5+5.0*k_;blocco(n,PX-1.42,PX+1.42,-.55,PY-.14,zq-2.42,zq+2.42,'cemento',.05)
-r_=np.linspace(PZ0,PZ1,int((PZ1-PZ0)/.19));[box(n,(PX,PY-.045,z+.09),(1.55,.028,.083),'legno',.006) for z in r_[:-1]] if not VEL else blocco(n,PX-1.55,PX+1.55,PY-.08,PY-.015,PZ0,PZ1,'legno',.01)
+r_=np.linspace(PZ0,PZ1,int((PZ1-PZ0)/.19));[box(n,(PX,PY-.045,z+.09),(1.55,.028,.083),'tavola',.006) for z in r_[:-1]] if not VEL else blocco(n,PX-1.55,PX+1.55,PY-.08,PY-.015,PZ0,PZ1,'tavola',.01)
 for s in(-1,1):box(n,(PX+s*1.55,PY-.12,pm),(.05,.12,pl),'grigio',.01);torn(n,[(.10,-pl),(.10,pl)],'gomma',(PX+s*1.66,PY-.16,pm),None,10)
 for z in np.arange(PZ0+1.3,PZ1,3.7):
     for s in(-1,1):q=Piano((PX+s*1.28,PY-.01,z),(1,0,0),(0,0,-1));tubi(n,[q.p(0,-.16,.075),q.p(0,-.07,.06),q.p(0,.07,.06),q.p(0,.16,.075)],[.016,.022,.022,.016],'inox',8,10);[torn(n,[(.035,0),(.022,.012),(.022,.06)],'inox',q.p(0,b,0),q.A,10) for b in(-.05,.05)]
@@ -480,4 +480,4 @@ Q={'bas':(.72,-.045),'arr':(.80,-.040),'hin':(.80,-.025),'tor':(.80,-.025),'sed'
 SOL=('bas','arr','hin','tor','sed','cor','pon','n0','n1','n2');T_B=('bas','arr','hin','tor','sed','cor')
 scrivi('base.json',Q,dict(y=Y0,sch=[[rd(a) for a in q[:3]]+list(q[3:]) for q in SCH],fo=FO,fo2=FO2,fe=FE,rab=rd(RAB),man=rd(MAN),ban=[[rd(a) for a in b] for b in BAN],lup=[rd(a) for a in LUP],lur=[rd(a) for a in LUR],lap=rd(LAP),far=[rd(q[0]) for q in LAMPB if q[3]>20],pon=[PX,PY,(PZ0+PZ1)/2,(PZ1-PZ0)/2],orm=[ORM['x'],ORM['z']],bordo=[XA,XB,ZA,ZB,co],
     case=[[HX0,HX1,HZ0,HZ1,Y0+HR+.9],[OX0,OX1,OZ0,OZ1,Y0+P2+1.6],[TX0-1,TX1+1,TZ0-1,TZ1+1,Y0+T2+3.2],[MX-.8,MX+.8,MZ_-.8,MZ_+.8,Y0+MHt+3]],torre=rd([TC[0],Y0+T1,TC[1]]),porta=[rd(a) for a in PORTA],ven=[rd(a) for a in VEN],cop=rd(COP),tut=[rd(a) for a in TUT],moto=[rd(a) for a in MOTO],brl=rd(BRL),all=rd(ALL),aer=[AEX,Y0,AEZ],gri=GRI,ost=OST,rampa=[[float(a) for a in xr],[float(a) for a in yr],RZ0,RZ1],passo=[[-28.4,2.12,-5.4],[PX+.7,PY+.03,-1.2]]),
-    dist=2.6,insieme=[(list(T_B),['bas','arr'],2.6),(['bas','hin'],['hin'],2.6),(['bas','tor'],['tor'],2.6),(['bas','sed'],['sed'],1.9),(['bas','arr','cor'],['cor'],1.8),(['bas','arr','cor','pon'],['pon'],1.6),(['bas','arr','cor','n0'],['n0'],1.2),(['bas','arr','n1'],['n1'],1.2),(['bas','arr','n2'],['n2'],1.2)],luci=dict(A=LAMPA,B=LAMPB,su=SOL,perc=95.5,ris=('sed','hin','tor','cor'),amb=dict(sed=.17,tor=.15,hin=.06),medie=dict(tut=.20)),mobili=('an1','an2','tut'))
+    dist=2.6,insieme=[(list(T_B),['bas','arr'],2.6),(['bas','hin'],['hin'],2.6),(['bas','tor'],['tor'],2.6),(['bas','sed'],['sed'],1.9),(['bas','arr','cor'],['cor'],1.8),(['bas','arr','cor','pon'],['pon'],1.6),(['bas','arr','cor','n0'],['n0'],1.2),(['bas','arr','n1'],['n1'],1.2),(['bas','arr','n2'],['n2'],1.2)],luci=dict(A=LAMPA,B=LAMPB,su=SOL,perc=95.5,ris=('sed','hin','tor','cor'),amb=dict(sed=.17,tor=.15,hin=.06),medie=dict(tut=.20)),mobili=('an1','an2','tut'),sottili=('pon',))

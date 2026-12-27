@@ -52,6 +52,14 @@ python3 -m http.server 8000               # per giocarci in un browser vero: htt
 | `vedetta.js` | `VED`: la motovedetta autoraddrizzante «Procella», equipaggio, plancia, capovolgimento |
 | `base.js` | `PIAZ`: la base operativa in tutte e tre le mappe (piazzale, hangar, sede, torre, pontile), urti, luci, radar, bandiere, schermi, personale |
 | `piedi.js` | `PIEDI`: girare la base a piedi in prima persona, parlare, salire in torre e sui mezzi |
+| `andatura.js` | `ANDA`: cammino e corsa calcolati, col piede d'appoggio che resta dove tocca terra |
+| `leggeri.js` | `LEG`: gommone «Sterna» e moto d'acqua «Guizzo», con la fisica della barca e i loro numeri |
+| `sbarco.js` | `SBARCO`: il rientro che si vede, con barellieri, coperte e il gruppo che sale fino all'ambulanza |
+| `indizi.js` | gli oggetti che il mare restituisce prima delle persone e che stringono la zona da battere |
+| `storie.js` | `STORIE`: i relitti delle chiamate nuove (kayak rovesciato, barca in fiamme, peschereccio che affonda) |
+| `scuola.js` | l'esercitazione guidata, un passo alla volta |
+| `turno.js` | `TURNO`: turno di guardia, allarme in base e corsa al mezzo |
+| `gradi.js` | `GRADI`: gradi, encomi, albo dei soccorsi e base che cresce |
 | `soccorso.js` | `DIS` le persone in acqua, `VER` il verricello e il soccorritore |
 | `elicottero.js` | `ELI`: volo, rotori, vento delle pale, faro, piloti, operatore al portellone |
 | `recupero.js` | `REC`: recupero dal fianco della motovedetta (cima, marinaio in acqua, culla che rotola, coperta) |
@@ -60,6 +68,8 @@ python3 -m http.server 8000               # per giocarci in un browser vero: htt
 | `prova.js` | il pannello dei comandi della pagina `/prova/` (tasto F2) |
 
 `barchetta.js` ora sta in `riferimento/`: esempio di secondo mezzo guidabile piccolo.
+
+File della base di partenza ritoccati per il soccorso (da ricordare se si confronta con il gioco di pesca): `andatura.js` (corsa in salita, accelerazioni), `vita.js` e `persone.js` (due livelli per pezzo, persone che corrono), `suono.js` (al chiuso il mare e il vento arrivano attutiti: `G.chiuso`), `index.src.html` (il bagliore scarta i valori impossibili, vedi la trappola 9).
 
 ## 3. Il fotogramma
 
@@ -136,12 +146,23 @@ Tipi già modellati, con tre livelli di dettaglio: `gozzetto` 4,6 m, `gozzo` 5,9
 I tre fari veri sono in `spots` e illuminano anche il mare attraverso `LGT`.
 Cavo del verricello: `SBQ.cima({mat,mi,r,n}).tendi(a,b,molle)` è un cavo che si piega e si tende; il materiale viene da `SBQ.mate(...)` del modello a cui è attaccato. Il suono del verricello lo comanda `G.verr={s:3,k:.3,kg:90,ten:.4}` con `SU.verricello(1)`.
 
+## 5 ter. La base viva (Tappa 2)
+
+**Turno di guardia `TURNO`** (`turno.js`). Dal bottone «Turno di guardia»: `TURNO.vai({mis,mez,t})` sceglie a caso chiamata e mezzo (mai l'esercitazione, mai la chiamata dell'ultima volta; i mezzi hanno pesi diversi e contano solo quelli ammessi da `mezzoNo`), mette fuori dalle finestre il tempo di quella chiamata e fa entrare chi gioca a piedi in sala pronti. `st` vale `'attesa'` e dopo una ventina di secondi `'allarme'` (`suona()`): cartello rosso, bordo che lampeggia (`#turL`), lampeggiante sulla facciata e sirena (`G.allarme`), la sala operativa che chiama, la freccia con i metri che mancano (`guida()`).
+La strada la trova `macchia()`: una macchia che si allarga dal punto d'imbarco (`meta(mezzo)`) su celle di dieci centimetri, con le stesse regole di chi gioca (`PIEDI.suolo`); da ogni cella si sa quindi dove andare e quanto manca. `strada()` la risale dal divano, toglie i punti inutili e arrotonda gli spigoli solo dove si può camminare; `liscio()` ne fa la media su sessanta centimetri, così ogni spigolo diventa una curva.
+Il collega del divano (`PIAZ.gente`, ruolo `divano`) corre con `corri()` e `ANDA.posa`: rallenta in curva, scarta di lato se chi gioca gli sta davanti, aspetta se la porta è occupata, arriva e fa segno. Chi gioca non lo attraversa: `PIEDI.corpi` dà i corpi presenti, `PIEDI.sposta(du,dv)` ci scivola intorno. `PIEDI.fretta` è il mezzo assegnato: la sua azione compare anche senza guardarlo. Prima dell'allarme non si esce (`PIEDI.prima`). Alla partenza l'uscita porta `U.all={t,mez,scelto}` e nel rapporto compare «Dall'allarme alla partenza». `Esc` passa da `zero()`, che rimette tempo, collega e luci com'erano.
+**Gradi `GRADI`** (`gradi.js`). Il grado viene da `PG.salvati` (soglie in `L`), gli encomi stanno in `PG.enc` e si prendono una volta sola (`dopo(u,salvati,totale,esito,gradoPrima)` è chiamata da `esito()` e restituisce le righe da mostrare: promozione, novità in base, encomi). `PG.mezOk` ricorda con quali mezzi si è salvato qualcuno. `scheda()` riempie grado ed encomi nel pannello della base. `base()` aggiorna quello che in base si vede: l'albo dei soccorsi (una tela ridisegnata a ogni rientro, appesa nel corridoio d'ingresso di fronte alla sala pronti), la seconda moto d'acqua sulla pedana dal terzo grado, il gran pavese fra la torre e la torre faro dal quarto. Nomi, galloni ed encomi sono inventati.
+**Luce delle stanze di notte.** Di notte l'occhio del gioco è molto aperto (`pal.exp` arriva a 10): una lampada che di giorno va bene brucerebbe tutta la stanza. In `base.js` la forza delle luci interne segue quindi l'apertura: `ni` vale 0 di giorno e 1 dal crepuscolo in poi, e le lampade si abbassano di conseguenza (`in_`). L'albo dei soccorsi è una tela senza luce propria: prende la luminosità dal colore della lampada del corridoio (`PIAZ.md.userData.lu[0]`), se no di notte sarebbe un rettangolo bianco. Chi aggiunge un oggetto con materiale senza luci (`MeshBasicMaterial`) dentro la base deve fare lo stesso.
+**Mezzi leggeri `LEG`** (`leggeri.js`), **rientro `SBARCO`** (`sbarco.js`), **indizi** (`indizi.js`), **relitti `STORIE`** (`storie.js`), **esercitazione** (`scuola.js`): ognuno ha in testa al file come funziona e cosa espone. Una chiamata nuova si aggiunge a `MIS` in `gioco.js` (ora del giorno, persone, indizi) e, se ha un relitto, a `STORIE`.
+
 ## 6. Modelli
 
 - Tre formati, tutti JSON con blocchi compressi letti da `unpack()`: **scafo grande** (`boat.json`: ogni pezzo ha nome, perno e livelli di dettaglio, si muove con `PZ.m(nome,matrice)` e si toglie con `PZ.via` + `filtra()`), **flotta** (`barche.json`, `FLOTTA.fai`), **pezzi** (`barchetta.json`, `SBQ`). Per i mezzi nuovi il formato migliore è l'ultimo: pezzi con nome, colori e trame per vertice, occlusione cotta, due livelli, un solo materiale.
 - Come si fa un mezzo nuovo: copia l'impostazione di `pipeline/barchetta3d.py` (tutto modellato per formule con `sub_kit.py`, poi occlusione e livelli con `sub_esporta.py`) e il modo in cui `barchetta.js` lo carica, lo anima e ci mette sopra chi guida. Comando: `python3 pipeline/barchetta3d.py USCITA LAVORO PYTHON_CON_BPY CARTELLA_MESHOPTIMIZER`.
 - Blender come modulo Python: `uv venv --python 3.13 env && uv pip install --python env/bin/python bpy==5.3.1 numpy`. Importa `bpy` prima di `mathutils`. Per i livelli di dettaglio serve `meshoptimizer` da npm.
 - Interni realistici (cabina dell'elicottero vista da dentro, sala operativa): si cuociono con Cycles in un foglio solo, come in `pipeline/bottega.py` + `bottega_stanza.py`.
+- **Ombra cotta e pezzi infilati uno nell'altro.** L'occlusione si misura sui vertici. Una tavola o un corrente con i vertici solo alle teste, e le teste dentro un altro solido (le tavole del pontile nelle travi), risulterebbe tutta al buio e in ombra uscirebbe nera. `scrivi(...,sottili=('pon',))` dice in quali pezzi cercare gli elementi lunghi e sottili (`assi_sottili` in `mezzi_kit.py`): per i loro vertici sepolti `raggi_luce.py` misura poco più in dentro lungo il pezzo, al primo punto all'aria. Per vedere difetti di questo tipo: una fotografia con il sole spento (intensità della luce `keyL` a zero), dove resta solo la luce d'ambiente.
+- **Tavole di legno.** Il tavolato del pontile usa il materiale `tavola` (in `TMEZ`, con una tinta per mappa in `TINTE` di `base.js`) e la trama `tavolato` di `pezzi.js`: è la trama del legno con la vena girata di novanta gradi, perché le tavole sono posate di traverso. Per assi posate nell'altro verso c'è la trama `legno` di sempre.
 - Un `GLTFLoader` non c'è: se servisse un modello CC0 in glTF, convertilo con Blender nel formato dei pezzi, così prende la luce e l'usura degli altri.
 
 ## 7. Persone
@@ -163,11 +184,12 @@ Voci: il sistema è in `riferimento/voci.js` (strisce di voce, labbra che si muo
 
 ## 10. Prove
 
-- `strumenti/partita.cjs` è la prova da rifare a ogni modifica importante: gioca da sola quattro missioni intere (due chiamate, due mezzi) senza disegnare (mare calcolato in JavaScript, `mare_cpu.js`; pilota automatico, `pilota.js`). Una sola: `node strumenti/partita.cjs eli uomo 2`.
+- `strumenti/partita.cjs` è la prova da rifare a ogni modifica importante: gioca da sola dodici uscite intere (le cinque chiamate e l'esercitazione, con i quattro mezzi) senza disegnare (mare calcolato in JavaScript, `mare_cpu.js`; pilota automatico, `pilota.js`). Una sola: `node strumenti/partita.cjs eli uomo 2`.
 - `strumenti/vero.cjs` prova il pacchetto `sito/` come lo userebbe una persona: clicca, preme i tasti, controlla errori, file mancanti e chiamate esterne. `node strumenti/vero.cjs eli`, `node strumenti/vero.cjs ved prova/`, `MAPPA=1 node strumenti/vero.cjs ved` per il cambio di mappa.
 - `strumenti/fluido.cjs` cerca gli scatti: gioca missioni intere a 60 fotogrammi al secondo e misura telecamera, mezzi, cavo, mani, piedi e testa di ognuno. Nelle fotografie uno scatto non si vede: va rifatta dopo ogni modifica alle animazioni.
 - `strumenti/tremolii.cjs` cerca numeri e scritte che cambiano e tornano indietro di continuo.
 - `strumenti/piedi.cjs` cammina da sola per la base nelle tre mappe: controlla che da dove si parte si arrivi in ogni stanza, all'hangar, alla piazzola e al pontile, senza incastri. Va rifatta dopo ogni modifica al modello della base.
+- `strumenti/turno.cjs` prova il turno di guardia: allarme, corsa del collega verso i quattro mezzi con chi gioca che lo segue (arrivo, scatti, distanza fra i due, blocchi), salita a bordo, tempo dall'allarme nel rapporto, uscita con Esc. Va rifatta dopo ogni modifica alla base, a `turno.js` o a `piedi.js`.
 - `strumenti/vetrina.cjs` fotografa un modello da solo, senza mare. `ALT=cartella` davanti a qualsiasi prova fa leggere da quella cartella i file che ci sono: serve a provare un modello rapido senza toccare quello buono.
 - `strumenti/vivo.cjs` tiene la pagina aperta e risponde in pochi secondi a `curl`: è il modo più rapido per provare e fotografare. `strumenti/foto.cjs` fa fotografie da un file JSON. Le immagini vanno **guardate**, con occhio severo: lì si vedono i difetti che i controlli non trovano.
 - Nella pagina: `__sim` (avanti con `tick`, `frame`, `settle`, `setCam`) e `G.dev` (tutto quello che i moduli espongono).
@@ -183,6 +205,9 @@ Trappole già incontrate:
 5. Nessuna lettura dalla scheda grafica nel ciclo di gioco e niente oggetti nuovi a ogni fotogramma: usa vettori riusati.
 6. `alPorto()` e `salpa()` non partono se un cambio di scena è in corso (`occupato`): nelle prove aspetta `!G.dev.occupato()`.
 7. Non costruire la pagina mentre una prova la sta caricando.
+8. Per simulare molti secondi usa `__sim.tick(dt)`, che calcola soltanto. Tanti `__sim.frame(dt,false)` di fila riempiono la coda della scheda grafica software: dopo qualche centinaio di fotogrammi ognuno costa mezzo secondo e sembra che il gioco sia lento, ma è la prova. La telecamera a piedi e `PIEDI.scegli()` si aggiornano solo con `frame`: bastano tre fotogrammi prima di leggere.
+9. **Un punto impazzito diventa un anello viola.** Un triangolo lontano e sottilissimo (largo meno di un decimo di punto sullo schermo: ce ne sono nel paese) può dare per un solo fotogramma un punto con valori impossibili, negativi o enormi; succede con la grafica software, e chi gioca dentro l'app su Linux usa proprio quella. Il bagliore lo allargava in un anello viola con il centro nero. Per questo il primo passo del bagliore (`mDown` in `index.src.html`) porta a zero i valori sotto zero e i non numeri e ha un tetto che di notte scende a circa 150 volte il bianco, e la resa finale (`mPost`) azzera i negativi prima di sommare il bagliore. Chi tocca quei due programmi deve tenere queste difese.
+10. **Cercare un punto sbagliato.** Il quadro ad alta dinamica si legge con `R.readRenderTargetPixels(bersaglio,x,y,w,h,new Uint16Array(w*h*4))` e `THREE.DataUtils.fromHalfFloat`. Attenzione: il motore lascia agganciato un buffer di lettura (`PIXEL_PACK_BUFFER`) e allora la lettura fallisce in silenzio e dà tutti zeri: va sganciato prima e riagganciato dopo (`gl.getParameter(gl.PIXEL_PACK_BUFFER_BINDING)`, `gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null)`). Trovato il punto, per sapere chi lo disegna si ridisegna la scena togliendo metà degli oggetti alla volta, poi metà dei triangoli dell'oggetto rimasto. Nascondere i pezzi della base con `visible=false` non basta, il suo codice li riaccende a ogni fotogramma: vanno tolti dal gruppo.
 
 ## 11. Prestazioni
 

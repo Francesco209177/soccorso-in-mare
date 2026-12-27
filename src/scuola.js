@@ -67,7 +67,7 @@ function passo(dt){if(!s.on)return;const u=U;if(!u||u!==s.u){zero();return}if(dt
  else if(s.t>.32){s.i=s.j+1;s.f=0;s.t=0;if(s.i<s.P.length){mostra();el.classList.remove('via');const r=s.P[s.i].r;RAD.q=RAD.q.filter(x=>x[0]!=='Istruttore');if($('radio').firstElementChild.textContent==='Istruttore')RAD.t=Math.min(RAD.t,.35);if(r)radioDi(r,'Istruttore')}else el.hidden=true}}
 /* quello che si legge alla fine: i passi fatti e che cosa viene dopo. Riuscita vuol dire tornati alla base col collega a bordo */
 function esito(u,sa){const L=u.lez||s,ok=!u.rim&&u.fine!==3&&sa>0,cl=u.mez==='eli'?'eli':u.mez==='ved'?'ved':'pic';if(ok){(PG.scuola??={})[u.mez]=1;if(PG.mis==='scuola')PG.mis='kayak'}
- return{t:ok?'Esercitazione riuscita':u.rim?'Esercitazione finita male':'Esercitazione interrotta',
+ return{ok,t:ok?'Esercitazione riuscita':u.rim?'Esercitazione finita male':'Esercitazione interrotta',
   p:ok?{eli:'Decollo, stazionario, verricello e atterraggio: il giro completo.',ved:'Uscita dal porto, riparo sopravvento, cima e ormeggio: il giro completo.',pic:'Uscita dal porto, accosto piano, presa a braccia e ormeggio: il giro completo.'}[cl]+' Adesso tocca alle chiamate vere: comincia dal kayak rovesciato, che è di giorno.'
    :u.rim?'Il collega sta bene, il mezzo un po\' meno. L\'esercitazione non conta nel diario: riprovala con calma.':'Nessun problema: l\'esercitazione non conta nel diario e si può rifare quando vuoi.',
   r:L.P.map((p,i)=>[p.n,L.fatti[i]?'fatto':'da rifare',''])}}

@@ -129,7 +129,7 @@ function vento(){const s=AC.createBufferSource();s.buffer=A.ro;s.loop=true;s.loo
  // due sartie che fischiano e una fessura che ulula: la nota sale con la velocita' dell'aria sul cavo
  for(const[p,Q]of mobile?[[0,13]]:[[.55,19],[-.5,13]]){const b=AC.createBiquadFilter(),a=AC.createGain();b.type='bandpass';b.Q.value=Q;a.gain.value=0;s.connect(b).connect(a);if(p){const n=panno(p);a.connect(n).connect(A.met)}else a.connect(A.met);wv.bp.push({f:b.frequency,g:a.gain,c:rnd(1),d:1})}
  s.start();A.sca=AC.createBiquadFilter();A.sca.Q.value=.5;A.sca.frequency.value=900;A.sca.connect(A.bar)}
-function strati(t,h){const Z=stato,cu=cur,de=Z.den,cop=de?.58:1,q=(a,b,x)=>sstep(a,b,x);if(!A.vg)vento();va(A.fuo.frequency,de?780:!G.cam&&S.cam===4?9000:20000,.07);
+function strati(t,h){const Z=stato,cu=cur,de=Z.den,cop=de?.58:1,q=(a,b,x)=>sstep(a,b,x);if(!A.vg)vento();va(A.fuo.frequency,de?780:G.chiuso?1050:!G.cam&&S.cam===4?9000:20000,G.chiuso?.16:.07);
  // raffiche: arrivano di colpo, muoiono piano, e muovono insieme vento, pioggia e sartie
  if((Z.rafF-=h)<0){const s=.18+.5*cu;Z.rafT=1+rnd(s*1.5,-s);Z.rafF=Z.rafT>1?rnd(3.2,1):rnd(6.5,2)}Z.raf+=(Z.rafT-Z.raf)*(1-Math.exp(-h/(Z.rafT>Z.raf?.45:1.7)));
  {const R=mus.R;if(mus.m==='minaccia'&&R.on){if(R.hit){if(!R.sc){R.sc=1;Z.raf=1.75;Z.rafT=1.2;Z.rafF=2.5}}else{R.sc=0;if(R.eta<2.4){Z.raf+=(.3-Z.raf)*h*2.6;Z.rafT=.3;Z.rafF=.5}}}} // il muro d'acqua toglie il vento un attimo prima di arrivare, poi lo ridà tutto insieme

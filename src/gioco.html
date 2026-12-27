@@ -17,7 +17,7 @@
 <div id="carta" hidden><canvas id="carC" width="1040" height="680" aria-label="Carta nautica della zona"></canvas></div>
 <div id="rosso"></div>
 <section class="pnl" id="porto" aria-label="Base" hidden>
-<header><h2 id="baN">Base del Corvo</h2><div class="conti"><div><b id="cS">0</b>persone salvate</div><div><b id="cN">0</b>uscite</div></div></header>
+<header><div class="tit"><h2 id="baN">Base del Corvo</h2><div class="grado" id="grN"></div><div class="enc" id="encL"></div></div><div class="conti"><div><b id="cS">0</b>persone salvate</div><div><b id="cN">0</b>uscite</div></div></header>
 <div class="corpo"><div class="colo">
 <h3>La mappa</h3><div class="tabs" id="mapL"></div><p class="nota" id="mapD"></p>
 <h3>La chiamata</h3><div id="misL"></div>
@@ -26,9 +26,9 @@
 <h3>Il mare</h3><div class="tabs" id="marL"></div><p class="nota" id="marD"></p>
 <ul class="dati" id="dati"></ul>
 </div></div>
-<footer><button class="go" id="salpa">Decolla</button><button id="aPie">A piedi nella base</button><button id="aLib">Mare libero</button></footer>
+<footer><button class="go" id="salpa">Decolla</button><button id="aTur" title="Aspetta la chiamata in sala pronti: quando suona l'allarme corri al mezzo">Turno di guardia</button><button id="aPie">A piedi nella base</button><button id="aLib">Mare libero</button></footer>
 </section>
-<div id="pie" hidden><i id="pieX"></i><div id="pieP" hidden><kbd>E</kbd><b id="pieN"></b></div><div id="pieD" aria-live="polite"><b id="pieC"></b><span id="pieT"></span></div><div id="pieA"><span><kbd>W A S D</kbd> cammina</span><span><kbd>Mouse</kbd> <i id="pieM">guarda (un clic, oppure tieni premuto)</i></span><span><kbd>Maiusc</kbd> corri</span><span><kbd>E</kbd> usa</span><span><kbd>T</kbd> cambia ora</span><span><kbd>Esc</kbd> menu</span></div><button id="pieE">Torna al menu <kbd>Esc</kbd></button></div>
+<div id="pie" hidden><i id="pieX"></i><div id="pieP" hidden><kbd>E</kbd><b id="pieN"></b></div><div id="pieD" aria-live="polite"><b id="pieC"></b><span id="pieT"></span></div><div id="pieA"><span><kbd>W A S D</kbd> cammina</span><span><kbd>Mouse</kbd> <i id="pieM">guarda (un clic, oppure tieni premuto)</i></span><span><kbd>Maiusc</kbd> corri</span><span><kbd>E</kbd> usa</span><span class="noTur"><kbd>T</kbd> cambia ora</span><span><kbd>Esc</kbd> menu</span></div><i id="turL" aria-hidden="true"></i><div id="tur" hidden aria-live="polite"><b id="turA"></b><span id="turN"></span><span id="turM"></span><i id="turT"></i></div><div id="turG" hidden><svg id="turF" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0-9.5 7.5 8 0 3.6-7.5 8Z"/></svg><span id="turD"></span></div><button id="pieE">Torna al menu <kbd>Esc</kbd></button></div>
 <section class="pnl" id="esito" aria-label="Fine uscita" hidden>
 <header><h2 id="eT"></h2><p id="eP"></p></header><div class="corpo"><ul class="conto" id="eL"></ul></div>
 <footer><button class="go" id="eOk">Alla base</button></footer>

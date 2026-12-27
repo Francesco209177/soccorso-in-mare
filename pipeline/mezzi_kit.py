@@ -156,9 +156,23 @@ class Pelle:
 def saldatura(n,C,r,mat,k=6):tubi(n,C,r,mat,k)
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'sub_esporta.py')).read())
 nome_t=lambda pz:np.concatenate([[n]*c for n,c in pz])
-def raggi_par(P,N,T,na,gruppi_,dist,LU=None,su=()):
+def assi_sottili(P,T,quali):
+    """pezzi lunghi e sottili (tavole, correnti, tubi dritti) fra i triangoli scelti: per ogni vertice il vettore che, lungo l'asse del pezzo, porta alla sua mezzeria; zero per tutto il resto.
+    Lo usa raggi_luce.py per i vertici finiti dentro un altro solido."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    V=np.zeros((len(P),3));Tq=T[quali]
+    if not len(Tq):return V
+    us,inv=np.unique(Tq,return_inverse=True);inv=inv.reshape(-1,3);Pq=P[us];U,w=np.unique(np.round(Pq,4),axis=0,return_inverse=True);w=w.ravel();t=w[inv];n=len(U)
+    k,lab=connected_components(coo_matrix((np.ones(len(t)*2,bool),(np.r_[t[:,0],t[:,1]],np.r_[t[:,1],t[:,2]])),shape=(n,n)),directed=False);c=lab[w]
+    m=np.stack([np.bincount(c,Pq[:,j],k) for j in range(3)],1)/np.bincount(c,minlength=k)[:,None];Q=Pq-m[c];S=np.zeros((k,3,3))
+    for a in range(3):
+        for b in range(a,3):S[:,a,b]=S[:,b,a]=np.bincount(c,Q[:,a]*Q[:,b],k)
+    E=np.linalg.eigh(S)[1];q=np.einsum('ij,ijk->ik',Q,E[c]);lo=np.full((k,3),np.inf);hi=np.full((k,3),-np.inf);np.minimum.at(lo,c,q);np.maximum.at(hi,c,q);ext=hi-lo
+    ok=(ext[:,2]>=.4)&(ext[:,1]<=.22);V[us]=np.where(ok[c][:,None],E[c][:,:,2]*((lo[c,2]+hi[c,2])/2-q[:,2])[:,None],0.);print('pezzi sottili:',int(ok.sum()),'su',k);return V
+def raggi_par(P,N,T,na,gruppi_,dist,LU=None,su=(),sottili=()):
     """occlusione e, per i pezzi in su, luce delle lampade A e B: quattro processi insieme. gruppi_: (pezzi visti insieme, pezzi da misurare[, distanza])"""
-    f=lambda L:np.array([[*o,*(n if n is not None else (0,0,0)),r,i] for o,n,r,i in L],float).reshape(-1,8);LU=LU or dict(A=[],B=[]);D_=dict(P=P,N=N,**{f'T{i}':T[np.isin(na,g[0])] for i,g in enumerate(gruppi_)},**{f'v{i}':np.unique(T[np.isin(na,g[1])]) for i,g in enumerate(gruppi_)},**{f'd{i}':(g[2] if len(g)>2 else dist) for i,g in enumerate(gruppi_)},**{f'L{i}':int(any(x in su for x in g[1])) for i,g in enumerate(gruppi_)},k=len(gruppi_),LA=f(LU['A']),LB=f(LU['B']),raggi=8 if VEL else 30);m=4
+    f=lambda L:np.array([[*o,*(n if n is not None else (0,0,0)),r,i] for o,n,r,i in L],float).reshape(-1,8);LU=LU or dict(A=[],B=[]);D_=dict(P=P,N=N,**{f'T{i}':T[np.isin(na,g[0])] for i,g in enumerate(gruppi_)},**{f'v{i}':np.unique(T[np.isin(na,g[1])]) for i,g in enumerate(gruppi_)},**{f'd{i}':(g[2] if len(g)>2 else dist) for i,g in enumerate(gruppi_)},**{f'L{i}':int(any(x in su for x in g[1])) for i,g in enumerate(gruppi_)},k=len(gruppi_),LA=f(LU['A']),LB=f(LU['B']),raggi=8 if VEL else 30,**(dict(Vs=assi_sottili(P,T,np.isin(na,list(sottili)+[x+'#g' for x in sottili]))) if sottili else {}));m=4
     # stessa geometria, stesse lampade, stessi raggi dell'ultima volta: le luci gia' calcolate vanno bene (cambiare solo le quote costa un minuto invece di sei)
     fatte=[TMP+f'/rl{i}.npy' for i in range(m)];uguali=False
     if os.path.exists(TMP+'/rl.npz') and all(map(os.path.exists,fatte)):
@@ -184,13 +198,14 @@ def sempl2(R,pz,quote,X,err=.02):
         T_=R['T'][a:a+c];a+=c;us=np.unique(T_)
         for k in(0,1):o[k].append((n,us[np.array(l[k],int)].reshape(-1,3)))
     return o
-def scrivi(nome,quote,extra,dist=.35,insieme=None,luci=None,mobili=()):
+def scrivi(nome,quote,extra,dist=.35,insieme=None,luci=None,mobili=(),sottili=()):
     """occlusione, due livelli, compressione. quote: nome -> (parte dei triangoli da vicino, da lontano).
-    luci: dict(A=[(punto, verso o None, raggio, forza)], B=[...], su=(pezzi interni illuminati)); mobili: pezzi interni che si muovono, con una luce media"""
+    luci: dict(A=[(punto, verso o None, raggio, forza)], B=[...], su=(pezzi interni illuminati)); mobili: pezzi interni che si muovono, con una luce media;
+    sottili: pezzi dove tavole e correnti con le teste infilate in altri solidi prendono l'ombra da poco piu' in dentro (vedi raggi_luce.py)"""
     # nome#g: guarnizioni e minuterie, che ricevono ombra ma non ne fanno alla pelle su cui poggiano
     AR,pz=chiudi(PZ);na=nome_t(pz);ns=list(dict.fromkeys(na));g=insieme or [];base_=lambda n:n.split('#')[0];resto=[n for n in dict.fromkeys(map(base_,ns)) if not any(n in m[1] for m in g)];g=g+[([n],[n]) for n in resto]
     g=g+[(v[0],[x+'#g' for x in v[1]],*v[2:]) for v in g if any(x+'#g' in ns for x in v[1])];su=() if luci is None else tuple(luci['su'])
-    A=raggi_par(AR['P'],AR['N'],AR['T'],na,g,dist,luci,su+tuple(x+'#g' for x in su));AO=np.nan_to_num(A[:,0],nan=1.);L=np.nan_to_num(A[:,1:],nan=0.);pz=raggruppa(AR,[(base_(n),c) for n,c in pz]);T2=nome_t(pz)
+    A=raggi_par(AR['P'],AR['N'],AR['T'],na,g,dist,luci,su+tuple(x+'#g' for x in su),sottili);AO=np.nan_to_num(A[:,0],nan=1.);L=np.nan_to_num(A[:,1:],nan=0.);pz=raggruppa(AR,[(base_(n),c) for n,c in pz]);T2=nome_t(pz)
     if luci is not None:
         mx=[max(1e-6,float(np.percentile(L[:,k][L[:,k]>0],luci.get('perc',99.3)))) if (L[:,k]>0).any() else 1. for k in(0,1)];L=L/np.array(mx)
         # vertici finiti sotto cornici e battiscopa (ombra piena): prendono la luce dei vicini che guardano dalla stessa parte
