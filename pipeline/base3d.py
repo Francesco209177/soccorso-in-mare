@@ -111,7 +111,7 @@ LUP=[]
 for i in range(8):
     a0,a1=i*PI/4+PI/8,(i+1)*PI/4+PI/8;R_=R*.96/math.cos(PI/8)*1.03
     for k_ in(0,.5):x=(math.cos(a0)*(1-k_)+math.cos(a1)*k_)*R_;z=(math.sin(a0)*(1-k_)+math.sin(a1)*k_)*R_;torn(D,[(.11,0),(.11,.02),(.075,.05),(.075,.10),(.045,.15),(0,.16)],'verde',(x,Y0,z),SU_,14);LUP.append([x,Y0+.16,z])
-for x,z in((13.2,-13.0),(-13.2,12.2),(13.6,11.6),(-13.6,-13.4)):
+for x,z in((13.2,-13.0),(-13.2,12.2),(13.6,11.6),(-9.8,-10.6)):   # l'ultimo sta oltre la catena, fuori dalla corsia dell'ambulanza e dalla ripresa dell'arrivo
     tubi(D,[(x,Y0,z),(x,Y0+1.05,z)],.05,'giallo',8);d=nor(np.array((-x,-1.1,-z)));lampara(D,(x,Y0+1.18,z),d,LAMPB,30.,.12)
 # ---------- hangar: portali d'acciaio, lamiera grecata, tetto a due falde coi lucernari, portoni scorrevoli mezzi aperti
 HX0,HX1,HZ0,HZ1=-3.,16.,-41.,-20.5;HXC=(HX0+HX1)/2;HW=(HX1-HX0)/2;HE,HR=6.2,8.0;zc_=(HZ0+HZ1)/2;hl=(HZ1-HZ0)/2
@@ -337,7 +337,8 @@ def gommone_c(n,x,z,rot):
     torn(n,[(.05,0),(.06,.05),(.04,.10),(0,.11)],'blu',q.p(0,-2.15,2.12),SU_,12);eti(n,Piano(q.p(1.165,-.4,1.12),q.Y,q.Z),0,0,.75,.075,'insegna|SOCCORSO|#f3f2ec|#dd3d0c','qua',.012,260);eti(n,Piano(q.p(-1.165,-.4,1.12),-q.Y,q.Z),0,0,.75,.075,'insegna|SOCCORSO|#f3f2ec|#dd3d0c','qua',.012,260)
     for a in(-1,1):tubi(n,[q.p(a*.55,-2.4,.55),q.p(a*.55,1.5,.55)],.034,'acciaio',7);tubi(n,[q.p(a*.55,1.5,.55),q.p(a*.05,3.55,.52)],.034,'acciaio',7);ruota(n,q.p(a*.95,-1.0,.33),.33,.10,(q.Y,q.Z,q.X),'grigio');box(n,q.p(a*.95,-1.0,.70),(.14,.42,.025),'nero',.02,1,q.A);tubi(n,[q.p(a*.55,-1.6,.56),q.p(a*.42,-1.6,.80)],.03,'acciaio',6);tubi(n,[q.p(a*.55,.6,.56),q.p(a*.40,.6,.78)],.03,'acciaio',6)
     tubi(n,[q.p(-.95,-1.0,.40),q.p(.95,-1.0,.40)],.035,'acciaio',7);tubi(n,[q.p(0,3.1,.56),q.p(0,3.1,.06)],.022,'acciaio',6);torn(n,[(.08,-.03),(.08,.03)],'gomma',q.p(0,3.1,.08),VX,12)
-ambulanza(D,-14.35,-18.1,PI);fuoristrada(D,-11.4,-18.0,PI);gommone_c(D,-8.5,-17.6,PI)
+ambulanza(D,-14.35,-18.1,0);   # di muso verso la sede: il portellone guarda il piazzale, dove arriva la barella
+fuoristrada(D,-11.4,-18.0,PI);gommone_c(D,-8.5,-17.6,PI)
 q=su(-14.35,-13.0,.003);scritta(q,0,0,.95,.20,'gr|AMBULANZA|#f2f1ea',120,.004)
 # ---------- deposito carburante: vasca, due cisterne, pompa con la manichetta, cartelli, estintore carrellato
 FX,FZ=-15.1,9.6
@@ -347,7 +348,7 @@ for s in(-1,1):
     eti(D,_terna(c_+np.array((s*.862,0,0)),(s,0,0)),0,.0,1.05,.17,'insegna|CARBURANTE JET A-1|#23282b|#dfe2dd','qua',.006,220);eti(D,_terna(c_+np.array((s*.862,-.36,0)),(s,0,0)),0,0,.62,.10,'insegna|VIETATO FUMARE|#ffffff|#c81a0e','qua',.03,260)
 blocco(D,FX+2.95,FX+3.65,Y0+.02,Y0+1.35,FZ-1.9,FZ-1.2,'arancio',.05,2);q=par(FX+3.65,.95,FZ-1.55,'+x');eti(D,q,0,.12,.26,.12,'pompa|0820','quas',.004,520);torn(D,[(.34,-.10),(.40,-.10),(.40,.10),(.34,.10)],'nero',(FX+3.3,Y0+1.85,FZ-1.55),VX,24);[torn(D,[(.42,-.01),(.42,.01)],'giallo',(FX+3.3+t,Y0+1.85,FZ-1.55),VX,24) for t in(-.12,.12)];tubo_(D,[(FX+3.3,Y0+1.5,FZ-1.2),(FX+3.55,Y0+.35,FZ-.7),(FX+3.8,Y0+.05,FZ-.1),(FX+4.4,Y0+.05,FZ+.7),(FX+3.7,Y0+.05,FZ+1.5),(FX+4.3,Y0+.05,FZ+2.2)],.030,'nero',34,7);torn(D,[(.035,-.12),(.045,0),(.03,.14)],'ottone',(FX+4.4,Y0+.07,FZ+2.32),verso((.4,0,1)),10)
 def estcar(n,x,z,rot=0.):q=su(x,z,0,rot);estintore(n,q.p(0,0,.12),.95,.17,'rosso',(0,1,0),tuple(-q.Y));[ruota(n,q.p(a*.25,.12,.16),.16,.04,(q.Y,q.Z,q.X),'nero') for a in(-1,1)];tubi(n,[q.p(-.16,.20,.2),q.p(-.16,.24,1.15),q.p(.16,.24,1.15),q.p(.16,.20,.2)],.018,'nero',6,12)
-estcar(D,-11.9,12.6,.4);estcar(D,14.6,-6.2,1.9);estcar(D,13.7,-19.75,0.);estcar(D,-12.0,-12.4,-.7)
+estcar(D,-11.9,12.6,.4);estcar(D,14.6,-6.2,1.9);estcar(D,13.7,-19.75,0.);estcar(D,-10.3,-12.55,-.7)
 # cannoncini a schiuma ai lati della piazzola
 for x,z in((-12.4,-6.6),(13.6,-8.6)):
     o=np.array((x,Y0,z));d=nor(np.array((-x,0,-z)));torn(D,[(.30,0),(.30,.04),(.12,.08),(.11,.70),(.17,.74),(.17,.86),(.10,.92)],'rosso',o,SU_,18,40,(0,0));tubi(D,[o+(0,.9,0),o+(0,1.12,0),o+d*.25+(0,1.22,0),o+d*1.0+(0,1.42,0),o+d*1.35+(0,1.50,0)],[.09,.09,.08,.06,.085],'rosso',12,18);tubi(D,[o+(0,1.10,0),o-d*.55+(0,1.25,0)],.02,'nero',6);anello(D,.16,.014,'nero',o+np.array((d[2],0,-d[0]))*.22+(0,.62,0),verso((d[2],0,-d[0])),20,6)
@@ -360,7 +361,7 @@ for i,z in enumerate(np.linspace(0,2.4,16)):w=.32-.17*z/2.4;r.append([(math.cos(
 for k_ in range(5):q=np.array(r[k_*3:k_*3+4]);ar_('man',maglia(q),'arancio' if k_%2==0 else 'bianco',ang=70);ar_('man',maglia(q,inv=True),'arancio' if k_%2==0 else 'bianco',ang=70)
 anello('man',.32,.013,'acciaio',(0,0,0),((1,0,0),(0,1,0),(0,0,1)),20,6)
 # ---------- pali con le torri faro, bandiere, varco d'ingresso con sbarra e garitta, rampa verso il molo
-for x,z,d1,d2 in((-17.4,-12.6,(1,-1.5,-.9),(.9,-1.4,.9)),(16.4,-18.2,(-1,-1.5,.6),(-.7,-1.5,1.)),(-17.4,13.4,(1,-1.3,-1.15),(1.,-1.3,-.5))):
+for x,z,d1,d2 in((-17.4,-17.6,(1,-1.5,-.9),(.9,-1.4,.9)),(16.4,-18.2,(-1,-1.5,.6),(-.7,-1.5,1.)),(-17.4,13.4,(1,-1.3,-1.15),(1.,-1.3,-.5))):
     blocco(B,x-.28,x+.28,Y0,Y0+.45,z-.28,z+.28,'cemento',.03);tubi(B,[(x,Y0+.4,z),(x,Y0+8.6,z)],[.105,.065],'grigio',10);tubi(D,[(x-.55,Y0+8.55,z),(x+.55,Y0+8.55,z)] if abs(x)>17 and 0 else [(x,Y0+8.55,z-.6),(x,Y0+8.55,z+.6)],.035,'grigio',7);[lampara(D,(x,Y0+8.72,z+a),d_,LAMPB,150.,.16) for a,d_ in((-.45,d1),(.45,d2))]
 BAN=[]
 for i in range(3):x,z=-3.6-1.15*i,-19.4 if 0 else -20.0;x=-4.2-.95*i;z=-26.0+.0;x,z=(-16.9+1.1*i,-23.2);torn(D,[(.16,0),(.16,.05),(.07,.10)],'cemento',(x,Y0,z),SU_,14);tubi(D,[(x,Y0+.05,z),(x,Y0+7.4,z)],[.045,.028],'bianco',9);torn(D,[(.03,0),(.05,.03),(.05,.07),(0,.11)],'ottone',(x,Y0+7.38,z),SU_,12);BAN.append([[x+.03,Y0+7.25,z],[x+.03,Y0+6.15,z]])
@@ -373,7 +374,7 @@ o=np.array((-17.7,Y0,RZ0-.75));blocco(D,o[0]-.22,o[0]+.22,Y0,Y0+1.05,o[2]-.16,o[
 gx,gz=-16.7,-1.9;blocco(D,gx-.95,gx+.95,Y0,Y0+.12,gz-.95,gz+.95,'cemento',.02)     # garitta
 for v,x,z in(('+x',gx+.8,gz),('-x',gx-.8,gz),('+z',gx,gz+.8),('-z',gx,gz-.8)):q=par(x,.12,z,v);mura(D,q,.8,2.3,.08,'muro',[(-.62,.62,1.0,2.05)] if v!='+x' else [(-.40,.40,.0,2.05)],'interno');quad(D,[q.p(a,b,-.04) for a,b in(((-.62,1.0),(.62,1.0),(.62,2.05),(-.62,2.05)) if v!='+x' else ((-.40,.95),(.40,.95),(.40,2.05),(-.40,2.05)))],'finA');prisma(D,q,rett(.40,.46,.01,1),.03,'petrolio',0,.47,-.06,.005) if v=='+x' else None
 blocco(D,gx-1.05,gx+1.05,Y0+2.42,Y0+2.56,gz-1.05,gz+1.05,'fascia',.03);LAMPA.append(((gx,Y0+2.2,gz),(0,-1,0),.1,1.6));LAMPA.append(((gx+.2,Y0+2.35,gz-1.1),(0,-1,-.2),.06,2.5))
-q=par(-18.0,0,RZ0-2.6,'-x');[tubi(D,[q.p(a,0,-.05),q.p(a,2.75,-.05)],.045,'grigio',8) for a in(-1.35,1.35)];cartello(D,q,0,2.0,1.55,.62,'targa|','qual',240,'petrolio');box(D,q.p(0,2.0,-.006),(1.575,.645,.005),'petrolio',.002,1,q.A)
+q=par(-18.0,0,RZ0-2.6,'-x');[tubi(D,[q.p(a,0,-.05),q.p(a,2.75,-.05)],.045,'grigio',8) for a in(-1.35,1.35)];cartello(D,q,0,2.0,1.55,.62,'targa|','qual',240,'petrolio');box(D,q.p(0,2.0,-.006),(1.575,.645,.005),'petrolio',.002,1,q.A);eti(D,par(-18.0+.0115,0,RZ0-2.6,'+x'),0,2.0,1.26,.56,'retro|','qua',.0005,200)   # il retro, verso il piazzale: quello che legge chi scende al pontile
 # contenitori, boe di scorta, corpi morti, pallet, bidoni, panchina, fioriere, bicicletta: la roba di tutti i giorni
 def container(n,x,z,rot,mat,nome,y=0.):
     q=su(x,z,y,rot);L,W_,Hc=3.03,1.22,1.29

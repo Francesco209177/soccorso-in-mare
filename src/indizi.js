@@ -16,7 +16,28 @@ const TIPI={
   geo:()=>nauPz([[cuscinoG(.46,.13,.44),{p:[0,.02,0],c:'#e3b512'}],[bxg(.47,.012,.05),{p:[0,.085,.10],c:'#1c1f22'}],[bxg(.47,.012,.05),{p:[0,.085,-.10],c:'#1c1f22'}],[new T.TorusGeometry(.05,.008,5,10,3.1416),{p:[.235,.03,0],r:[0,1.5708,0],c:'#1c1f22'}]])},
  sacca:{n:'Sacca dell\'aereo',d:[95,165],dr:.023,
   radio:'Una sacca che galleggia: siamo sulla scia dei rottami. Risalite il vento, piano.',
-  geo:()=>nauPz([[new T.CapsuleGeometry(.15,.42,6,14),{r:[0,0,1.5708],p:[0,.03,0],c:'#b3261e'}],[new T.TorusGeometry(.153,.012,5,18),{r:[0,1.5708,0],p:[.12,.03,0],c:'#2a2f33'}],[new T.TorusGeometry(.153,.012,5,18),{r:[0,1.5708,0],p:[-.12,.03,0],c:'#2a2f33'}],[new T.TorusGeometry(.09,.009,5,12,3.1416),{p:[0,.17,0],c:'#2a2f33'}],[bxg(.30,.006,.012),{p:[0,.182,0],c:'#c9ced1'}]])}};
+  geo:()=>nauPz([[new T.CapsuleGeometry(.15,.42,6,14),{r:[0,0,1.5708],p:[0,.03,0],c:'#b3261e'}],[new T.TorusGeometry(.153,.012,5,18),{r:[0,1.5708,0],p:[.12,.03,0],c:'#2a2f33'}],[new T.TorusGeometry(.153,.012,5,18),{r:[0,1.5708,0],p:[-.12,.03,0],c:'#2a2f33'}],[new T.TorusGeometry(.09,.009,5,12,3.1416),{p:[0,.17,0],c:'#2a2f33'}],[bxg(.30,.006,.012),{p:[0,.182,0],c:'#c9ced1'}]])},
+ pagaia:{n:'Pagaia',d:[9,20],dr:.021,
+  radio:'Una pagaia che galleggia. Va piano quasi come un uomo: lui è qui vicino, appena sopravvento.',
+  geo:()=>nauPz([[cyg(.016,.016,1.86,8),{r:[0,0,1.5708],p:[0,.012,0],c:'#1d2023'}],[new T.SphereGeometry(1,14,8),{s:[.25,.012,.088],p:[1.10,.012,0],r:[.5,0,0],c:'#f2c21a'}],[new T.SphereGeometry(1,14,8),{s:[.25,.012,.088],p:[-1.10,.012,0],r:[-.55,0,0],c:'#f2c21a'}],
+   [cyg(.022,.022,.05,8),{r:[0,0,1.5708],p:[.84,.012,0],c:'#c9ced1'}],[cyg(.022,.022,.05,8),{r:[0,0,1.5708],p:[-.84,.012,0],c:'#c9ced1'}],[new T.TorusGeometry(.05,.008,5,12),{r:[0,1.5708,0],p:[.62,.012,0],c:'#1d2023'}],[new T.TorusGeometry(.05,.008,5,12),{r:[0,1.5708,0],p:[-.62,.012,0],c:'#1d2023'}]])},
+ stagna:{n:'Sacca stagna del kayak',d:[52,88],dr:.027,
+  radio:'La sacca stagna del kayak, arancione. È leggera e corre col vento: lui è più indietro, sopravvento.',
+  geo:()=>nauPz([[new T.CapsuleGeometry(.125,.30,6,14),{r:[0,0,1.5708],p:[0,.04,0],c:'#f07f10'}],[cyg(.045,.045,.23,10),{r:[1.5708,0,0],p:[.31,.06,0],c:'#1d2023'}],[bxg(.05,.03,.045),{p:[.31,.06,.13],c:'#c9ced1'}],[bxg(.05,.03,.045),{p:[.31,.06,-.13],c:'#c9ced1'}],
+   [new T.TorusGeometry(.128,.010,5,18),{r:[0,1.5708,0],p:[-.02,.04,0],c:'#f3efe2'}],[new T.TorusGeometry(.07,.008,5,12,3.1416),{p:[.31,.10,0],r:[0,1.5708,0],c:'#1d2023'}]])},
+ parabordo:{n:'Parabordo della barca',d:[22,46],dr:.027,
+  radio:'Un parabordo della barca a vela. Siamo fra il rogo e loro: avanti sopravvento, piano.',
+  geo:()=>nauPz([[new T.CapsuleGeometry(.105,.40,6,14),{r:[0,0,1.5708],p:[0,.035,0],c:'#f3f1e8'}],[cyg(.05,.085,.07,12),{r:[0,0,-1.5708],p:[.335,.035,0],c:'#1f4e8c'}],[cyg(.05,.085,.07,12),{r:[0,0,1.5708],p:[-.335,.035,0],c:'#1f4e8c'}],
+   [new T.TorusGeometry(.03,.008,5,10),{p:[.39,.035,0],c:'#1f4e8c'}],[cyg(.007,.007,.62,5),{r:[0,.35,1.5708],p:[.70,.02,-.10],c:'#e9e2cc'}],[new T.TorusGeometry(.108,.006,5,18),{r:[0,1.5708,0],p:[.10,.035,0],c:'#1f4e8c'}]])},
+ cassetta:{n:'Cassetta del pesce',d:[30,62],dr:.028,
+  radio:'Una cassetta del pesce, di polistirolo. Viene dal peschereccio e il vento la porta lontano: loro sono sopravvento.',
+  /* cassa di polistirolo: il coperchio appena spostato con la sua riga d'ombra, due reggette azzurre che girano tutto intorno, le prese sui fianchi corti, l'etichetta */
+  geo:()=>nauPz([[bxg(.58,.22,.38),{p:[0,.03,0],c:'#f2f1ea'}],[bxg(.572,.014,.372),{p:[0,.146,0],c:'#7d7f78'}],[bxg(.61,.05,.41),{p:[.014,.177,.008],r:[0,.035,0],c:'#ecebe3'}],
+   ...[-.17,.17].flatMap(x=>[[bxg(.034,.006,.43),{p:[x+.014,.205,.008],c:'#1f6fa8'}],[bxg(.034,.30,.006),{p:[x+.008,.055,.214],c:'#1f6fa8'}],[bxg(.034,.30,.006),{p:[x+.008,.055,-.200],c:'#1f6fa8'}]]),
+   [bxg(.008,.045,.15),{p:[.291,.075,0],c:'#6f716b'}],[bxg(.008,.045,.15),{p:[-.291,.075,0],c:'#6f716b'}],[bxg(.15,.085,.006),{p:[0,.05,.1925],c:'#c2331f'}],[bxg(.11,.012,.007),{p:[0,.062,.193],c:'#f2f1ea'}]])},
+ galleggianti:{n:'Galleggianti della rete',d:[58,105],dr:.024,
+  radio:'I galleggianti di una rete, in fila. Il peschereccio è passato di qui: risalite il vento.',
+  geo:()=>nauPz([[cyg(.008,.008,1.62,5),{r:[0,0,1.5708],p:[0,.0,0],c:'#3a4a38'}],...[-.74,-.38,0,.38,.74].map((x,i)=>[new T.SphereGeometry(1,12,8),{s:[.115,.07,.075],p:[x,.02,i%2?.035:-.03],r:[0,i*.5,0],c:i%2?'#f2c230':'#e8731a'}]),[cyg(.008,.008,.5,5),{r:[1.2,0,1.2],p:[.98,-.02,.14],c:'#3a4a38'}]])}};
 function zero(){for(const q of s.l){q.c?.via();q.g.visible=false;if(q.lu)q.lu.visible=false}s.l.length=0}
 /* mette in acqua gli indizi della chiamata, sottovento a dove sta davvero chi si cerca */
 function metti(u){zero();const L=u.m_.ind;if(!L||!NAU)return;const w=uWind.value,wl=Math.hypot(w.x,w.z)||1,wx=w.x/wl,wz=w.z/wl;mat??=nauCol();

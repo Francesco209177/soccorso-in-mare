@@ -2,14 +2,14 @@
 K='cor'
 def paletto(x,z,h=.95,m='bianco'):torn(K,[(.15,0),(.15,.03),(.05,.05)],'nero',(x,Y0,z),SU_,14);torn(K,[(.032,.04),(.032,h),(.045,h+.01),(.045,h+.06),(0,h+.075)],m,(x,Y0,z),SU_,10)
 def catena(a,b,f=.20):a,b=np.asarray(a,float),np.asarray(b,float);m=(a+b)/2-np.array((0,f*2,0));C=curva([a,(a+m)/2-np.array((0,f*.15,0)),(a+b)/2-np.array((0,f,0)),(b+m)/2-np.array((0,f*.15,0)),b],13);[tubi(K,[p_,q_],.011 if i%2 else .015,'rosso' if (i//2)%2 else 'bianco',5) for i,(p_,q_) in enumerate(zip(C,C[1:]))]
-for L_ in([(-13.0,-12.15),(-11.2,-12.15),(-9.4,-12.15),(-7.6,-12.15)],[(7.4,-12.2),(9.2,-12.2),(11.0,-12.2)],[(-12.3,-9.2),(-12.3,-7.9)] if 0 else [(-15.2,2.4),(-15.2,4.2),(-15.2,6.0)]):
+for L_ in([(-11.2,-12.15),(-9.4,-12.15),(-7.6,-12.15)],[(7.4,-12.2),(9.2,-12.2),(11.0,-12.2)],[(-12.3,-9.2),(-12.3,-7.9)] if 0 else [(-15.2,2.4),(-15.2,4.2),(-15.2,6.0)]):
     [paletto(*a) for a in L_];[catena((a[0],Y0+.93,a[1]),(b[0],Y0+.93,b[1])) for a,b in zip(L_,L_[1:])]
 # segnali: piazzola, divieti, direzioni
 def palo_seg(x,z,rot,L):   # palo con uno o piu' cartelli [(y, hx, hy, etichetta, tondo)]
     q=su(x,z,0,rot);tubi(K,[q.o,q.p(0,0,2.45)],.028,'grigio',9);torn(K,[(.12,0),(.12,.02),(.05,.04)],'grigio',q.o,SU_,14);q2=Piano(q.p(0,-.045,0),q.X,q.Z)
     for y,hx,hy,nm,to in L:
         C=cerchio(hx,26) if to else rett(hx,hy,.02,2);prisma(K,q2.sub(0,0,.010),C,.006,'grigio',0,y,0,.002);prisma(K,Piano(q2.p(0,y,.0105),-q2.X,q2.Y),C,.0025,'grigio',0,0,0,.001);eti(K,q2,0,y,hx*.985,hy*.985,nm,'qua',.0165,420,cerchio(hx*.985,26) if to else None)
-palo_seg(-15.6,-12.6,0,[(2.12,.30,.30,'divieto|10',1),(1.62,.36,.14,'t|SOLO MEZZI/DI SOCCORSO|n|b',0)]);palo_seg(11.9,12.7,-2.3,[(2.05,.34,.30,'attenti|ELICA',0),(1.60,.38,.14,'t|NON OLTREPASSARE/CON ROTORE ACCESO|b|#c81a0e',0)]);palo_seg(-12.6,-9.9,PI*.5+.0,[(2.25,.55,.11,'direz|HANGAR|d','' and 1),(1.99,.55,.11,'direz|SEDE E TORRE|d',0),(1.73,.55,.11,'direz|PONTILE|s',0)])
+palo_seg(-7.05,-12.15,0,[(2.12,.30,.30,'divieto|10',1),(1.62,.36,.14,'t|SOLO MEZZI/DI SOCCORSO|n|b',0)]);palo_seg(11.9,12.7,-2.3,[(2.05,.34,.30,'attenti|ELICA',0),(1.60,.38,.14,'t|NON OLTREPASSARE/CON ROTORE ACCESO|b|#c81a0e',0)]);palo_seg(-16.5,-9.2,PI*.5+.0,[(2.25,.55,.11,'direz|HANGAR|d','' and 1),(1.99,.55,.11,'direz|SEDE E TORRE|d',0),(1.73,.55,.11,'direz|PONTILE|s',0)])
 palo_seg(-6.75,-20.6,PI,[(2.05,.24,.32,'raduno',0)])
 # stendino delle mute, davanti al deposito: le mute le fa dondolare il gioco (pezzo tut)
 SX,SZ=-16.75,3.6
@@ -37,7 +37,7 @@ box(K,q.p(-.20,1.42,.02),(.075,.12,.018),'inox',.006,1,q.A);eti(K,q,-.20,1.42,.0
 for x,y,s in((5.25,6.05,1),(4.62,6.05,-1)):o=q.p(x,y,.16);d=nor(q.Z+q.X*s*.45-q.Y*.12);torn(K,[(.045,-.16),(.055,-.05),(.075,.05),(.15,.17),(.155,.175),(.145,.17),(.06,.04),(0,.03)],'crema',o,verso(d),18,50,(1,1));tubi(K,[o-d*.05,q.p(x,y,.0)],.014,'grigio',6)
 torn(K,[(.12,0),(.13,.03),(.12,.09),(.06,.13),(0,.13)],'rosso',q.p(4.94,5.62,0),q.A,20)
 def telecam(n,p_,d):p_=np.asarray(p_,float);d=nor(d);A=verso(d);box(n,p_,(.045,.045,.13),'bianco',.012,2,A);torn(n,[(.034,.13),(.036,.15),(.030,.15),(0,.142)],'vetroc',p_,A,14);tubi(n,[p_-d*.04,p_-d*.10+(0,.09,0),p_-d*.10+(0,.16,0)],.012,'grigio',6)
-telecam(K,q.p(-5.3,3.05,.35),(.5,-.45,1));telecam(K,(HXC-6.9,Y0+5.6,HZ1+.45),(.3,-.5,1.));telecam(K,(-17.4,Y0+4.6,-12.2),(1.,-.5,.4))
+telecam(K,q.p(-5.3,3.05,.35),(.5,-.45,1));telecam(K,(HXC-6.9,Y0+5.6,HZ1+.45),(.3,-.5,1.));telecam(K,(-17.4,Y0+4.6,-17.2),(1.,-.5,.4))
 tubi(K,[q.p(-5.30,3.0,.03),q.p(-5.30,3.28,.03),q.p(4.94,3.28,.03),q.p(4.94,5.5,.03)],.014,'grigio',6,None)
 # fianco verso l'hangar: condizionatori con le ventole (le fa girare il gioco), tubi, contatori, bici della squadra
 VEN=[];q=par(OX1,0,OZC,'+x')

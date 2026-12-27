@@ -72,7 +72,7 @@ const led=()=>clamp(1.1/Math.max(pal.exp,.4),.06,1.4);
 let AT=null;const attrezzi=async()=>{if(AT)return AT;const D=await carica('attrezzi');AT={D,m:mat(D),pz:(n,g)=>pz(D,n,AT.m,g)};return AT};
 const indossa=(P,osso,n)=>{const q=AT.pz(n,P.b[P.i(osso)]);q.layers.enable(1);(P.addosso??=[]).push(q);return q};
 /* posa seduta: s altezza del sedile dal piano dei piedi, z arretramento, piedi avanti pz */
-function seduto(P,{s=.5,z=0,pz:pz_=.42,py=.09,sch=-.10,lar=.12,rol=0,bec=0}={}){P.zero();P.rad.set(0,s+.10,z);P.e('bacino',sch,0,-rol*.3).e('vita',.04+bec*.4,0,-rol*.35).e('torace',.03+bec*.4,0,-rol*.35).e('collo',-bec*.4,0,rol*.4).e('testa',.06-bec*.4,0,rol*.4);P.fk(0,5);P.fk(5);for(const q of['S','D']){const k=q==='S'?1:-1;P.piede(q,sP.set(k*lar,py,z+pz_),sQ.set(k*.25,1,.5),k*.12)}return P}
+function seduto(P,{s=.5,z=0,pz:pz_=.42,py=.09,sch=-.10,lar=.12,rol=0,bec=0,gin=.25,pun=0}={}){P.zero();P.rad.set(0,s+.10,z);P.e('bacino',sch,0,-rol*.3).e('vita',.04+bec*.4,0,-rol*.35).e('torace',.03+bec*.4,0,-rol*.35).e('collo',-bec*.4,0,rol*.4).e('testa',.06-bec*.4,0,rol*.4);P.fk(0,5);P.fk(5);for(const q of['S','D']){const k=q==='S'?1:-1;P.piede(q,sP.set(k*lar,py,z+pz_),sQ.set(k*gin,1,.5),k*.12,pun)}return P}
 const sP=V3(),sQ=V3();
 /* la scatola asciutta attorno alla cabina del mezzo in uso */
 const cabM=new T.Matrix4();function cabina_(g,c,h){CAB_.cbM.value.copy(cabM.copy(g.matrixWorld).multiply(cabT.makeTranslation(...c))).invert();CAB_.cbH.value.set(h[0],h[1],h[2],1)}const cabT=new T.Matrix4();

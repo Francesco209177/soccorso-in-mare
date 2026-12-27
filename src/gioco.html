@@ -11,20 +11,21 @@
 <div class="hud gio mk" id="mkA" hidden><b></b></div><div class="hud gio mk" id="mkP" hidden><b></b></div><div class="hud gio mk" id="mkS" hidden><b></b></div>
 <div class="hud gio" id="onda" aria-hidden="true"><svg viewBox="-66 -66 132 132"><circle r="56" fill="none" stroke="rgba(8,16,19,.55)" stroke-width="10"/><path d="M0-22C9-12 10 4 8 20H-8C-10 4-9-12 0-22z" fill="#eef3f2" stroke="rgba(8,16,19,.6)" stroke-width="2"/><g id="oA"><path id="oP" d="M-34-45A56 56 0 0 1 34-45" fill="none" stroke="#ff5a3c" stroke-width="10" stroke-linecap="round"/><path id="oF" d="M0-34l-9-13h18z" fill="#ff5a3c"/></g></svg></div>
 <div class="hud gio" id="mir" aria-hidden="true" hidden><svg viewBox="-100 -60 200 120"><g fill="none" stroke="#eafff4" stroke-width=".28"><path d="M-14 0H-4M4 0H14M0-14V-4M0 4V14"/><path d="M-90-40V-52H-74M90-40V-52H74M-90 40V52H-74M90 40V52H74"/></g></svg></div>
+<div class="hud gio" id="lez" aria-live="polite" hidden></div>
 <div class="hud gio" id="msg" role="status" aria-live="polite"></div>
 <div class="hud gio" id="radio" aria-live="polite"><b></b><span></span></div>
 <div id="carta" hidden><canvas id="carC" width="1040" height="680" aria-label="Carta nautica della zona"></canvas></div>
 <div id="rosso"></div>
 <section class="pnl" id="porto" aria-label="Base" hidden>
-<header><h2 id="baN">Base del Corvo</h2></header>
-<div class="conti"><div><b id="cS">0</b>persone salvate</div><div><b id="cN">0</b>uscite</div></div>
-<div class="corpo">
+<header><h2 id="baN">Base del Corvo</h2><div class="conti"><div><b id="cS">0</b>persone salvate</div><div><b id="cN">0</b>uscite</div></div></header>
+<div class="corpo"><div class="colo">
 <h3>La mappa</h3><div class="tabs" id="mapL"></div><p class="nota" id="mapD"></p>
 <h3>La chiamata</h3><div id="misL"></div>
+</div><div class="colo">
 <h3>Con cosa esci</h3><div id="mezL"></div>
 <h3>Il mare</h3><div class="tabs" id="marL"></div><p class="nota" id="marD"></p>
 <ul class="dati" id="dati"></ul>
-</div>
+</div></div>
 <footer><button class="go" id="salpa">Decolla</button><button id="aPie">A piedi nella base</button><button id="aLib">Mare libero</button></footer>
 </section>
 <div id="pie" hidden><i id="pieX"></i><div id="pieP" hidden><kbd>E</kbd><b id="pieN"></b></div><div id="pieD" aria-live="polite"><b id="pieC"></b><span id="pieT"></span></div><div id="pieA"><span><kbd>W A S D</kbd> cammina</span><span><kbd>Mouse</kbd> <i id="pieM">guarda (un clic, oppure tieni premuto)</i></span><span><kbd>Maiusc</kbd> corri</span><span><kbd>E</kbd> usa</span><span><kbd>T</kbd> cambia ora</span><span><kbd>Esc</kbd> menu</span></div><button id="pieE">Torna al menu <kbd>Esc</kbd></button></div>

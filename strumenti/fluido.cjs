@@ -18,10 +18,10 @@ else require('./lib.cjs')({lv:7,px:9000},{w:640,h:360}).then(async({b,p})=>{cons
   const zero=k=>{for(const n in st)if(n.startsWith(k))delete st[n]};
   const OS=[['bacino',.04],['testa',.05],['manS',.08],['manD',.08],['pieS',.08],['pieD',.08]],vis={};
   const persona=(k,P,fase)=>{if(!P)return;let vi=P.g.visible,g=P.g.parent;while(g&&vi){vi=g.visible;g=g.parent}const o=vis[k]??={v:vi,n:0,t:-9};if(o.v!==vi){o.v=vi;const t=d.U()?.t??0;if(t-o.t<1.2)seg('LAMPEGGIA '+k+' ['+fase+']',1,'volte');o.t=t;zero(k+' ')}if(!vi)return;P.g.updateWorldMatrix(true,true);for(const[b,l]of OS){const i=P.i(b);if(i===undefined||!P.b[i])continue;a.setFromMatrixPosition(P.b[i].matrixWorld);punto(k+' '+b,a.x,a.y,a.z,l,fase)}};
-  let cu=-1,cg=null,riposo=0;
+  let cu=-1,cg=null,cn=0,riposo=0;
   window.MISURA=()=>{const u=d.U();if(!u)return;n++;const el=d.MZ.t==='eli',X=d.ELI,W=d.VER,R=d.REC;if(s.S.cam!==VI_&&n<4){s.S.cam=VI_}
    s.camStep(DT);const c=s.camera;const fase=el?'cavo '+W.st+(X.terra?' a terra':''):'recupero '+R.f;
-   if(cu!==s.S.cam||cg!==s.G.cam){cu=s.S.cam;cg=s.G.cam;riposo=3;zero('telecamera')}
+   {const nv=(s.S.cam===1||s.S.cam===3)&&el&&W.nuoto&&W.vn?1:0;if(cu!==s.S.cam||cg!==s.G.cam||cn!==nv){cu=s.S.cam;cg=s.G.cam;cn=nv;riposo=3;zero('telecamera')}}
    if(s.G.shake>.2)riposo=20;if(riposo>0){riposo--;if(!riposo)zero('telecamera')}else{punto('telecamera posto',c.position.x,c.position.y,c.position.z,.05,fase);giro('telecamera giro',c.quaternion,.010,fase)}
    if(el){punto('elicottero',X.p.x,X.p.y,X.p.z,.024,fase);giro('elicottero giro',X.q,.008,fase);if(W.on){const h_=W.S?.P.g;if(h_&&W.st!=='bordo'&&W.st!=='pronto'){h_.getWorldPosition(v);punto('gancio',v.x,v.y,v.z,.045,'cavo')}else zero('gancio');persona('soccorritore',W.S?.P,fase)}else zero('gancio');persona('operatore',X.ope,fase)}
    else{punto('motovedetta',s.B.p.x,s.B.p.y,s.B.p.z,.03,fase);giro('motovedetta giro',s.B.q,.010,fase);d.VED.mozzi?.forEach((m,i)=>persona('mozzo'+i,m.P,fase+' '+m.st))}

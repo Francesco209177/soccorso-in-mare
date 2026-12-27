@@ -178,12 +178,14 @@ for s in(1,-1):
     q5=telaio(3.30,1.60,s,.060) if 0 else None
     # bocchetta orientabile e portabicchiere sulla spalla del cruscotto
     o=np.array((s*.875,1.715,3.09));A_=verso((-s*.55,.35,-1.));torn(n,[(.034,-.012),(.036,0),(.030,.004),(.028,.0)],'nero',o,A_,18);torn(n,[(.027,-.004),(.024,.008),(.012,.012),(.010,.004),(0,.004)],'grigio',o,A_,18)
-# pedaliere: due piastre rigate per pilota, leve, cavi
+# pedaliere: due piastre rigate per pilota, leve, cavi. Stanno a portata di gamba (ZP): chi pilota tiene le ginocchia piegate e larghe, con la barra del ciclico in mezzo
+ZP=3.27
 for s in(1,-1):
-    for t in(-.095,.095):
-        tubi(n,[(s*.52+t,1.10,3.50),(s*.52+t,1.05,3.38),(s*.52+t,1.115,3.315)],.0095,'allu',7,10);q=Piano((s*.52+t,1.135,3.298),(-1,0,0),(0,.86,.50));prisma(n,q,rett(.048,.058,.010,3),.009,'allu',0,0,0,.003)
+    for t in(-.115,.115):
+        tubi(n,[(s*.52+t,1.10,ZP),(s*.52+t,1.05,ZP-.12),(s*.52+t,1.115,ZP-.185)],.0095,'allu',7,10);q=Piano((s*.52+t,1.135,ZP-.202),(-1,0,0),(0,.86,.50));prisma(n,q,rett(.048,.058,.010,3),.009,'allu',0,0,0,.003)
         for k in range(5):box(n,q.p(0,-.036+.018*k,.0105),(.040,.0032,.0016),'nero',.001,1,q.A)
-    tubi(n,[(s*.52-.14,1.10,3.50),(s*.52+.14,1.10,3.50)],.013,'acciaio',8)
+    tubi(n,[(s*.52-.17,1.10,ZP),(s*.52+.17,1.10,ZP)],.013,'acciaio',8)
+    for t in(-.17,.17):tubi(n,[(s*.52+t,PV+.004,ZP+.03),(s*.52+t,1.10,ZP)],.011,'allu',7);box(n,(s*.52+t,PV+.008,ZP+.03),(.022,.008,.030),'grigio',.003,2)
 for k in range(5):tubi(n,[(-.70+.10*k,1.42-.02*k,3.42),(-.4+.12*k,1.30,3.50),(.05+.10*k,1.36,3.50),(.45+.07*k,1.44,3.42)],.0065+.001*(k%2),('nero','cinghia','gomma','nero','rosso')[k],6,20)
 # ---------- ciclico e collettivo: impugnature vere, soffietto (origine allo snodo)
 m='cic';tubi(m,[(0,0,0),(0,.16,.05),(0,.34,.02),(0,.46,-.05),(0,.52,-.06)],[.0155,.0135,.0125,.0135,.0155],'nero',12,22)
