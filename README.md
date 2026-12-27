@@ -1,6 +1,6 @@
 # Soccorso in mare
 
-Gioco 3D nel browser: qualcuno è in acqua in mezzo alla burrasca. Si esce con l'elicottero o con la motovedetta, si ragiona su dove il mare lo ha portato, lo si trova fra le onde e lo si riporta a casa.
+Gioco 3D nel browser: qualcuno è in acqua in mezzo alla burrasca. Si esce con l'elicottero, con la motovedetta, con il gommone o con la moto d'acqua, si ragiona su dove il mare lo ha portato, lo si trova fra le onde e lo si riporta a casa.
 
 Tre mappe, ognuna con la sua base operativa: Costa del Corvo sulla Riviera, Skarvøy in Norvegia, Baia Coralina ai Caraibi.
 
@@ -11,5 +11,6 @@ Funziona su computer con un browser recente e la scheda grafica attiva. Tastiera
 - Pagina del gioco: `index.html`
 - Pagina di prova, con salvataggio a parte e un pannello per far succedere tutto a comando: `prova/` (oppure `#prova` in fondo all'indirizzo)
 - Da dove viene il materiale: `LICENZE.md`
+- Per lavorarci: i sorgenti stanno in `src/` e si montano con `bash strumenti/controlla.sh`; i modelli dei mezzi nascono dai programmi in `pipeline/`. Regole e comandi in `AGENTS.md`, il resto in `GUIDA_TECNICA.md`
 
 Nomi, stemmi e livree dei corpi di soccorso sono inventati.
