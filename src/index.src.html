@@ -1250,10 +1250,12 @@ function stepBolt(dt){bolt.t+=dt;const t=bolt.t;let k=0;if(t<1.4){k=Math.exp(-t*
 
 /* ───────── Post-produzione: bloom, gocce, resa filmica ───────── */
 let W=0,H=0,hdr,bl=[],qK='',hdrS=false;
-/* Un triangolo sottilissimo e lontano puo' dare, per un fotogramma, un punto con valori impossibili (negativi, o non numeri): il bagliore lo allargava in un anello viola con il centro nero.
-   Qui i valori sotto zero e i non numeri diventano zero (la scelta con mix e un vettore di booleani non fa conti, quindi non si porta dietro il non numero).
-   Il tetto te vale 60 di giorno, al crepuscolo e al tramonto; di notte, con l'occhio molto aperto, scende a circa 15 (150 volte il bianco: le luci vere piu' forti, lente del faro e lampioni, arrivano a 10) */
-const mDown=fsMat(`uniform sampler2D t;uniform vec2 px;uniform float thr;void main(){vec4 s=vec4(0);float te=thr>0.?min(60.,thr*165.):60.;for(int i=0;i<4;i++){vec2 k=vec2(i&1,i>>1)*2.-1.;vec4 c=texture(t,vUv+k*px);s+=mix(vec4(0),min(c,vec4(te)),greaterThan(c,vec4(0)));}s*=.25;float l=max(s.r,max(s.g,s.b));o=vec4(s.rgb*(thr>0.?smoothstep(thr*.6,thr*2.,l):1.),1.);}`,{t:{value:null},px:{value:new T.Vector2()},thr:{value:0}});
+/* Un triangolo sottilissimo e lontano puo' dare, per un fotogramma, un punto con valori impossibili (enormi, con un canale molto sotto zero, o non numeri):
+   il bagliore lo allargava in un anello viola con il centro nero. Un colore con un canale molto sotto zero non e' luce: nel primo passo (thr>0) si scarta tutto il campione.
+   La soglia e' un quarto del bianco (thr vale .9 diviso l'apertura dell'occhio) e almeno un quarto del canale piu' forte: un colore vero, anche molto saturo, non si tocca.
+   I piccoli valori sotto zero e i non numeri diventano zero
+   (la scelta con mix e un vettore di booleani non fa conti, quindi non si porta dietro il non numero). Il tetto resta 60: il faro dell'elicottero arriva a 40 e deve tenere il suo alone */
+const mDown=fsMat(`uniform sampler2D t;uniform vec2 px;uniform float thr;void main(){vec4 s=vec4(0);float no=thr>0.?-thr*.28:-1e9;for(int i=0;i<4;i++){vec2 k=vec2(i&1,i>>1)*2.-1.;vec4 c=texture(t,vUv+k*px);float lo=min(c.r,min(c.g,c.b));if(!(lo<no&&lo<-.25*max(c.r,max(c.g,c.b))))s+=mix(vec4(0),min(c,vec4(60)),greaterThan(c,vec4(0)));}s*=.25;float l=max(s.r,max(s.g,s.b));o=vec4(s.rgb*(thr>0.?smoothstep(thr*.6,thr*2.,l):1.),1.);}`,{t:{value:null},px:{value:new T.Vector2()},thr:{value:0}});
 const mUp=fsMat(`uniform sampler2D t;uniform vec2 px;void main(){vec3 s=texture(t,vUv).rgb*4.;for(int i=0;i<4;i++){vec2 k=vec2(i&1,i>>1)*2.-1.;s+=texture(t,vUv+k*px).rgb*1.;vec2 m=i<2?vec2(k.x,0):vec2(0,k.x);s+=texture(t,vUv+m*px).rgb*2.;}o=vec4(s/16.,1.);}`,{t:{value:null},px:{value:new T.Vector2()}},{x:{blending:T.AdditiveBlending}});
 const mPost=fsMat(HASH+`uniform sampler2D t,b;uniform float ex,time,wet,asp,night,fl,kb,ter;uniform vec2 px;uniform vec4 rg;
 vec3 drop(vec2 u,float t){ // gocce che colano: xy rifrazione, z copertura
@@ -1271,14 +1273,18 @@ vec3 fxaa(vec2 p){vec4 M=T_(p);if(fx>.5){vec2 e=px*.5;float a=T_(p-e).a,b=T_(p+v
   vec4 A=.5*(T_(p-q*.16667)+T_(p+q*.16667)),B=.5*A+.25*(T_(p-q*.5)+T_(p+q*.5));M=B.a<lo||B.a>hi?A:B;}}
  float k=dot(M.rgb,vec3(.299,.587,.114))*ex;return M.rgb/max(1.-k,.02);}
 #endif
+#if LEG==0
+// un punto con un canale molto sotto zero (oltre un quarto del bianco e un quarto del suo canale piu' forte) non e' luce ma un errore di disegno: diventa nero, cosi' non colora i vicini
+vec3 S_(vec2 p,float no){vec3 c=texture(t,p).rgb;float lo=min(c.r,min(c.g,c.b));return lo<no&&lo<-.25*max(c.r,max(c.g,c.b))?vec3(0):c;}
+#endif
 void main(){vec2 u=vec2(vUv.x*asp,vUv.y);vec3 d=vec3(0);if(wet>.01){d=drop(u,time);if(LEG<2)d+=dots(u,16.,time)*.8+dots(u+3.7,34.,time*1.3)*.6;}
  vec2 uv=vUv-d.xy*.032;vec2 c=vUv-.5;float r2=dot(c,c);
 #if LEG>0
  vec3 s=fxaa(uv);
 #else
- vec3 s;s.r=texture(t,uv+c*r2*.0045).r;s.g=texture(t,uv).g;s.b=texture(t,uv-c*r2*.0045).b;
- // nitidezza leggera
- vec3 n=(texture(t,uv+vec2(px.x,0)).rgb+texture(t,uv-vec2(px.x,0)).rgb+texture(t,uv+vec2(0,px.y)).rgb+texture(t,uv-vec2(0,px.y)).rgb)*.25;s=max(s+(s-n)*.10,s*.85);
+ float no=-.25/ex;vec3 s;s.r=S_(uv+c*r2*.0045,no).r;s.g=S_(uv,no).g;s.b=S_(uv-c*r2*.0045,no).b;s=mix(vec3(0),s,greaterThan(s,vec3(0)));
+ // nitidezza leggera: con vicini veri (mai sotto zero) non da' piu' del dieci per cento; il tetto ferma un vicino impazzito, che altrimenti accenderebbe questo punto
+ vec3 n=(texture(t,uv+vec2(px.x,0)).rgb+texture(t,uv-vec2(px.x,0)).rgb+texture(t,uv+vec2(0,px.y)).rgb+texture(t,uv-vec2(0,px.y)).rgb)*.25;s=clamp(s+(s-n)*.10,s*.85,s*1.1);
 #endif
  s=mix(vec3(0),s,greaterThan(s,vec3(0)));
  vec3 bm=texture(b,uv).rgb*kb;s=mix(s,bm*.22,min(d.z,1.)*.12)+bm*.085;
