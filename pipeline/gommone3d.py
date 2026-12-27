@@ -79,9 +79,25 @@ tubi(B,[(0,YD+.24,ZB-.16),(0,YD+.47,ZB-.14)],.022,'inox',10);tubi(B,[(-.085,YD+.
 rotolo(DT,(.0,YD+.268,zg+.22),((1,0,0),(0,0,-1),(0,1,0)),.11,.009,5,'cima',2)
 # ---------- consolle di guida
 ZC=.22;YC=YD+.86
-box(B,(0,YD+.43,ZC),(.33,.43,.26),'bianco',.035,3);box(B,(0,YD+.02,ZC),(.36,.02,.29),'grigio',.01)
+def scocca(n,x,z,sezioni,mat,r=.041):
+    """Stampato a sezioni arrotondate, con quote relative al pagliolo."""
+    profili=[]
+    for h,w,d,offset,raggio in sezioni:
+        c=rett(w,d,min(r,raggio),6)
+        profili.append([(x+a,YD+h,z+b+offset) for a,b in c])
+    ar_(n,loft(profili,None,(1,1)),mat,ang=59)
+
+scocca(B,0,ZC,[(.008,.343,.267,.016,.04),(.028,.351,.275,.016,.04),
+               (.065,.342,.265,.017,.04)],'grigio')
+scocca(B,0,ZC,[(.063,.327,.256,.013,.04),(.093,.311,.253,.010,.038),
+               (.218,.273,.250,.014,.036),(.465,.289,.252,.007,.039),
+               (.655,.333,.261,.001,.04),(.738,.334,.260,.010,.04),
+               (.806,.311,.231,.031,.04),(.873,.283,.187,.055,.04)],'bianco')
 box(B,(0,YD+.20,ZC+.42),(.26,.20,.16),'bianco',.03,2);cuscino_(B,(0,YD+.425,ZC+.42),(.25,.15,.035),'cuscino',AX,None,.3,.3,30,10)       # sedile davanti alla consolle
-pd=Piano((0,YC+.03,ZC-.14),(-1,0,0),(0,math.cos(.58),math.sin(.58)));box('con',pd.p(0,0,-.022),(.33,.165,.03),'bianco',.02,2,pd.A);prisma('con',pd,rett(.305,.142,.012,3),.004,'nero',0,0,.008,.0015)
+pd=Piano((0,YC+.03,ZC-.14),(-1,0,0),(0,math.cos(.58),math.sin(.58)))
+prisma('con',pd,rett(.330,.166,.032,5),.045,'grigio',0,0,-.038,.014)
+prisma('con',pd,rett(.305,.142,.017,4),.004,'nero',0,0,.008,.0015)
+prisma('con',pd,rett(.321,.020,.013,4),.047,'nero',0,.148,-.021,.008)
 cornicetta('con',pd,-.105,.005,.118,.080,.136,.098,.016,'nero',.012,.010,.004,.005);SCH.append([pd.p(-.105,.005,.0232),pd.X,pd.Y,.118,.080])
 for x in(.085,.205):strum('con',pd,x,.062,.046,None,z=.012);SCH.append([pd.p(x,.062,.0193),pd.X,pd.Y,.0446,.0446,1])
 piastra('con',pd,.145,-.055,.105,.038,'vhf|VHF 1|16',.012,'qual',.012,1300,.005)
@@ -112,9 +128,21 @@ estintore('con',(.185,YD+.04,-.50),.30,.045,'rosso',(0,1,0),(1,0,0));borsa('con'
 # sedile in sella per chi governa, due per l'equipaggio
 SED=[]
 def sella(x,z,l=.30):
-    box(B,(x,YD+.25,z),(.135,.25,l*.72),'bianco',.035,3);f=lambda a,b:.012*(1-np.abs(a)**3)+.03*np.clip(-b-.55,0,1);cuscino_(B,(x,YD+.535,z),(.155,l,.045),'cuscino',AX,f,.35,.32,34,12)
-    tubi(B,[(x-.14,YD+.50,z-l+.02),(x-.14,YD+.78,z-l-.05),(x+.14,YD+.78,z-l-.05),(x+.14,YD+.50,z-l+.02)],.012,'inox',8,20);cuscino_(B,(x,YD+.70,z-l-.035),(.13,.07,.022),'cuscino',((1,0,0),(0,1,0),(0,0,1)),None,.4,.3,24,8)
-    for s in(-1,1):tubi(B,[(x+s*.135,YD+.30,z+l*.3),(x+s*.165,YD+.30,z+l*.3),(x+s*.165,YD+.30,z-l*.3),(x+s*.135,YD+.30,z-l*.3)],.010,'inox',7,14)
+    scocca(B,x,z,[(.010,.149,l*.70,-.012,.03),(.026,.154,l*.70,-.012,.03),
+                  (.055,.145,l*.67,-.013,.028)],'grigio')
+    scocca(B,x,z,[(.050,.136,l*.63,-.014,.038),(.083,.121,l*.59,-.009,.034),
+                  (.183,.098,l*.52,.019,.036),(.318,.108,l*.57,.025,.038),
+                  (.455,.141,l*.74,.016,.044),(.502,.148,l*.80,.005,.044)],'bianco',r=.044)
+    f=lambda a,b:.012*(1-np.abs(a)**3)+.03*np.clip(-b-.55,0,1)
+    cuscino_(B,(x,YD+.535,z),(.155,l,.045),'cuscino',AX,f,.35,.32,34,12)
+    # Schienale avvolgente su due montanti corti con sedi integrate.
+    for s in (-1,1):
+        tubi(B,[(x+s*.108,YD+.463,z-l*.70),(x+s*.127,YD+.548,z-l*.91),
+                 (x+s*.132,YD+.685,z-l-.040)],.014,'inox',10,16)
+        tubi(B,[(x+s*.119,YD+.314,z+l*.25),(x+s*.154,YD+.322,z+l*.21),
+                 (x+s*.157,YD+.319,z-l*.21),(x+s*.115,YD+.305,z-l*.25)],.010,'inox',8,18)
+    cuscino_(B,(x,YD+.693,z-l-.030),(.149,.111,.030),'grigio',rx(-.18),None,.44,.36,30,12)
+    cuscino_(B,(x,YD+.691,z-l+.005),(.136,.102,.033),'cuscino',rx(-.18),None,.44,.36,30,12)
     SED.append([x,round(YD+.58,3),z])
 sella(0,-.58);sella(.34,-1.42,.27);sella(-.34,-1.42,.27)
 # ---------- roll-bar di poppa: arco d'acciaio con fanale, lampeggiante, antenne, faro e sacco di raddrizzamento
@@ -136,37 +164,180 @@ for x in(-.30,0,.30):anello(DT,.107,.007,'cinghia',(x,YA-.135,ZA-.19),((0,0,1),(
 cs=np.array((xa-.10,ya+.52,ZA+.30));X_=nor((0,.55,-.84));Y_=nor((0,.84,.55));anello(DT,.25,.055,'arancio',cs,(X_,Y_,np.array((1.,0,0))),30,10)
 for a in range(4):q=a*PI/2+.4;torn(DT,[(.058,-.05),(.058,.05)],'bianco',cs+(X_*math.cos(q)+Y_*math.sin(q))*.25,verso(-X_*math.sin(q)+Y_*math.cos(q)),12,60,(0,0))
 i=int(np.argmin(np.abs(sa-(LT-2.6))));j=int(np.argmin(np.abs(sa-(LT-4.3))));tubi(DT,[sul(i,2.55,.02),sul(j,2.55,.02)],.013,'allu',8);o=sul(j,2.55,.02);tubi(DT,[o,o+np.array((0,.0,.06)),o+np.array((.05,.03,.10)),o+np.array((.06,.0,.04))],.006,'inox',6,10)
-# ---------- due fuoribordo sullo specchio: «mot» ha l'origine sul perno di sterzo, l'elica nella sua
+# I motori ruotano intorno ai perni originali. Le selle restano sullo specchio.
 MOT=[[.34,YT,round(ZP-.085,3)],[-.34,YT,round(ZP-.085,3)]]
-for x,_,_ in MOT:box(B,(x,YT-.10,ZP-.012),(.15,.12,.012),'inox',.004)
 m='mot'
-f=lambda a,b:.03*(1-np.abs(a)**2)*(1-np.abs(b)**4);cuscino_(m,(0,.30,-.10),(.175,.275,.165),'nero',AX,f,.40,.46,38,18);cuscino_(m,(0,.115,-.10),(.180,.280,.045),'grigio',AX,None,.3,.46,38,8)
-for sx in(-1,1):box(m,(sx*.172,.33,-.10),(.004,.022,.16),'arancio',.003)
-box(m,(0,.24,-.372),(.07,.05,.006),'grigio',.004);box(m,(0,.02,.035),(.10,.085,.05),'grigio',.02,2);tubi(m,[(-.12,.03,.07),(.12,.03,.07)],.016,'inox',8)
-for sx in(-1,1):box(m,(sx*.085,-.12,.045),(.012,.11,.028),'grigio',.006);torn(m,[(.022,-.008),(.030,0),(.022,.008)],'inox',(sx*.085,-.19,.085),((0,1,0),(1,0,0),(0,0,1)),10,50)
-box(m,(0,-.35,-.10),(.050,.45,.085),'nero',.03,2);box(m,(0,-.86,-.09),(.022,.07,.07),'nero',.012)
-piatto(m,arro([(-.27,-.11),(.06,-.11),(.06,.11),(-.27,.11)],2,.25),(0,-.80,-.10),(0,0,1),(1,0,0),.012,'nero',.004)
-torn(m,[(0,-.19),(.030,-.17),(.052,-.08),(.055,.06),(.040,.14),(.020,.17),(0,.175)],'nero',(0,-.94,-.08),None,18,45,(0,0))
-piatto(m,arro([(.06,0),(-.02,0),(-.16,-.21),(-.07,-.22)],2,.25),(0,-.99,-.06),(0,0,1),(0,1,0),.016,'nero',.006)
+from scipy.interpolate import PchipInterpolator
+
+def profilo_sezioni(sezioni, n=48, esponente=.70):
+    """Genera sezioni trasversali da quota, semilarghezza e limiti longitudinali."""
+    profilo=np.asarray(sezioni,float)
+    forma=PchipInterpolator(profilo[:,0],profilo[:,1:],axis=0)
+    def superficie(y,a):
+        w,davanti,dietro=np.moveaxis(forma(y),-1,0)
+        c,s=np.cos(a),np.sin(a)
+        return np.stack((w*np.sign(c)*abs(c)**esponente,
+                         np.broadcast_to(y,np.broadcast(y,a).shape),
+                         (davanti+dietro)/2+(davanti-dietro)/2*np.sign(s)*abs(s)**esponente),axis=-1)
+    return superficie,np.linspace(0,2*PI,n,endpoint=False)
+
+# Calandra monoscocca: naso largo, coda stretta e di baglio inclinato.
+calandra,angoli=profilo_sezioni([
+    (.092,.136,.139,-.308),(.122,.182,.183,-.370),(.163,.195,.205,-.408),
+    (.217,.204,.221,-.451),(.290,.209,.223,-.469),(.403,.201,.210,-.444),
+    (.483,.184,.177,-.394),(.531,.149,.124,-.327),(.557,.089,.056,-.252),
+    (.566,.022,-.043,-.119)])
+def guscio(y,a):
+    p=calandra(y,a)
+    # I due fianchi convergono nella parte posteriore.
+    p[...,0]*=1-.19*sst(-.14,-.43,p[...,2])
+    return p
+
+def fascia_calandra(y0,y1,mat,passo,cap=(0,0),rientro=0.):
+    y=np.linspace(y0,y1,passo)
+    sezione=guscio(y[:,None],angoli)
+    sezione[...,0]*=1-rientro
+    sezione[...,2]=-.12+(sezione[...,2]+.12)*(1-rientro)
+    ar_(m,loft(sezione,None,cap),mat,ang=72)
+
+fascia_calandra(.092,.210,'nero',11,(1,0))
+fascia_calandra(.210,.219,'gomma',3)
+fascia_calandra(.219,.489,'petrolio',24)
+fascia_calandra(.489,.493,'allu',3)
+fascia_calandra(.493,.566,'petrolio',14,(0,1))
+# Prese d'aria sagomate sui due quarti posteriori, con lamelle sulla pelle.
+for a0 in (4.02,5.40):
+    def feritoia(a,b,spessore):
+        a,b=np.broadcast_arrays(a,b)
+        p=guscio(.397+b,a0+a)
+        p[...,0]+=np.cos(a0+a)*spessore
+        p[...,2]+=np.sin(a0+a)*spessore
+        return p
+    for j in range(5):
+        h=.034-j*.018
+        x=.275-.019*j
+        griglia_aria=np.array([feritoia(np.linspace(-x,x,19),h+d,.0025) for d in (-.005,.005)])
+        ar_(m,volta(maglia(griglia_aria),(math.cos(a0),0,math.sin(a0))),'scuro',ang=70)
+    for h in (.050,-.054):
+        x=.275 if h>0 else .19
+        tubi(m,feritoia(np.linspace(-x,x,18),h,.002),.0035,'grigio',6)
+# Serratura incassata sul bordo inferiore.
+q=Piano((0,.241,-.454),(-1,0,0),(0,1,0))
+prisma(m,q,rett(.053,.018,.013,4),.010,'nero',0,0,0,.002)
+prisma(m,q,rett(.031,.006,.004,3),.007,'allu',0,-.002,.010,.001)
+
+# Gamba carenata e riduttore a siluro. Le quote si raccordano alla calandra e
+# all'asse dell'elica, con una piastra anticavitazione passante.
+gamba,angoli_gamba=profilo_sezioni([
+    (-.958,.043,.071,-.194),(-.895,.049,.097,-.227),(-.775,.063,.133,-.223),
+    (-.679,.064,.149,-.221),(-.516,.074,.148,-.244),(-.324,.092,.146,-.267),
+    (-.175,.113,.154,-.290),(-.028,.138,.176,-.319),(.112,.147,.175,-.312),
+    (.148,.158,.164,-.310)],40,.91)
+for y0,y1,mat,cap in ((-.958,-.757,'grigio',(1,0)),(-.757,-.748,'allu',(0,0)),
+                     (-.748,.148,'nero',(0,1))):
+    ar_(m,loft(gamba(np.linspace(y0,y1,19)[:,None],angoli_gamba),None,cap),mat,ang=67)
+piatto(m,arro([(-.33,-.073),(-.265,-.127),(-.15,-.146),(.11,-.115),(.17,-.057),
+                (.17,.057),(.11,.115),(-.15,.146),(-.265,.127),(-.33,.073)],3,.20),
+       (0,-.748,0),(0,0,1),(1,0,0),.017,'grigio',.006)
+piatto(m,arro([(-.25,-.07),(-.18,-.099),(.106,-.077),(.15,0),(.106,.077),(-.18,.099)],3,.18),
+       (0,-.562,0),(0,0,1),(1,0,0),.012,'nero',.004)
+torn(m,[(.013,-.273),(.048,-.264),(.063,-.216),(.064,-.09),(.062,.025),
+        (.046,.117),(.026,.173),(.005,.202)],'grigio',(0,-.94,0),None,36,65)
+piatto(m,arro([(.087,-.955),(-.165,-.950),(-.232,-1.177),(-.188,-1.198),
+               (-.119,-1.17),(-.013,-1.004)],3,.17),
+       (0,0,0),(0,0,1),(0,1,0),.023,'grigio',.007)
+for s in (-1,1):
+    for j in range(4):
+        y=-.842-j*.017
+        # Cavità di presa acqua orientate lungo il piede.
+        p=gamba(y,0 if s==1 else PI)
+        box(m,(p[0],y,p[2]+.006),(.003,.004,.024),'scuro',.002,1)
+    tubi(m,[(s*.067,-.24,.104),(s*.070,-.14,.122),(s*.073,-.049,.139)],.016,'inox',10)
+    torn(m,[(.027,0),(.027,.104),(.020,.120)],'grigio',(s*.067,-.267,.101),verso((s*.024,1,.17)),16)
+for x,y,z in MOT:
+    box(B,(x,YT-.104,ZP-.012),(.136,.129,.014),'grigio',.013,3)
+    for s in (-1,1):
+        a=x+s*.109
+        piatto(B,arro([(0,YT+.042),(-.17,YT+.054),(-.216,YT+.008),
+                       (-.163,YT-.19),(-.013,YT-.215)],3,.17),(a,0,ZP),
+                (0,0,1),(0,1,0),.028,'allu',.007)
+        for h in (-.041,-.149):
+            bullone(DT,(a,YT+h,ZP-.034),verso((0,0,-1)),.013,.011)
+    tubi(DT,[(x+.124,YT+.04,ZP+.137),(x+.125,YT+.14,ZP+.12),
+             (x+.09,YT+.19,ZP+.00),(x+.086,YT+.13,ZP-.041)],.017,'gomma',10,24)
+    torn(DT,[(.029,0),(.029,.012),(.021,.017)],'grigio',(x+.124,YT+.04,ZP+.136),SU_,16)
+# Elica a tre pale svergolate, montata sul pezzo mobile già letto dal gioco.
 ELI=[0,-.94,-.295]
 n='eli'
 for i in range(3):
-    a=i*2*PI/3;Y=np.array((math.cos(a),math.sin(a),0));X=np.array((-math.sin(a),math.cos(a),0));Zb=np.array((0,0,1.));Lb=[]
-    for r_,c_,tw in((.030,.05,1.1),(.065,.085,.95),(.105,.110,.72),(.135,.085,.55),(.150,.03,.48)):Lb.append([Y*r_+X*(u*c_*math.cos(tw))+Zb*(u*c_*math.sin(tw)+h) for u,h in((-.5,0),(0,.006),(.5,0),(0,-.002))])
-    ar_(n,loft(np.array(Lb),None,(1,1)),'inox',ang=60)
-torn(n,[(0,-.085),(.020,-.07),(.034,0),(.034,.05)],'inox',(0,0,0),None,14)
+    a=i*2*PI/3
+    raggio=np.array((math.cos(a),math.sin(a),0))
+    tangente=np.array((-math.sin(a),math.cos(a),0))
+    asse=np.array((0,0,1))
+    sezioni=[]
+    for r,l,t,s in ((.029,.048,1.18,0),(.056,.076,1.0,.008),(.09,.101,.81,.018),
+                    (.117,.096,.69,.026),(.138,.067,.57,.033),(.151,.035,.50,.037),
+                    (.157,.007,.47,.038)):
+        sezione=[]
+        for u in np.linspace(0,2*PI,18,endpoint=False):
+            c=.5*l*math.cos(u)
+            h=(.0045*(1-.5*r/.157))*math.sin(u)
+            sezione.append(raggio*r+tangente*(s+c*math.cos(t)-h*math.sin(t))
+                           +asse*(c*math.sin(t)+h*math.cos(t)))
+        sezioni.append(sezione)
+    ar_(n,loft(sezioni,None,(1,1)),'inox',ang=76)
+torn(n,[(.052,.038),(.053,.025),(.045,-.012),(.042,-.056),(.031,-.072),
+        (.030,-.081),(.017,-.089)],'inox',seg=30,ang=60)
+torn(n,[(.018,-.089),(.018,-.097),(.013,-.100)],'grigio',seg=8)
+
 # ---------- scritte sui tubolari e sulla consolle
 def tub_(s0,phi0,lato):   # superficie del tubolare per stampa(): a lungo il tubo verso destra di chi guarda, b in su
     def f(a,b):
-        sx=s0+a if lato>0 else LT-s0-a;i=int(np.clip(np.searchsorted(sa,sx),1,NA-1));u=(sx-sa[i-1])/max(sa[i]-sa[i-1],1e-9);c=AS[i-1]*(1-u)+AS[i]*u;fu=nor(FU[i-1]*(1-u)+FU[i]*u);ph=phi0+b/RT;N_=fu*math.cos(ph)+SU*math.sin(ph);return c+N_*(RT+.004),N_
+        sx=s0+a if lato>0 else LT-s0-a;i=int(np.clip(np.searchsorted(sa,sx),1,NA-1));u=(sx-sa[i-1])/max(sa[i]-sa[i-1],1e-9);c=AS[i-1]*(1-u)+AS[i]*u;fu=nor(FU[i-1]*(1-u)+FU[i]*u);ph=phi0+b/RT;N_=fu*math.cos(ph)+SU*math.sin(ph);return c+N_*(RT+.006),N_
     return f
 # lato>0: fianco di sinistra (x>0), chi guarda da fuori ha la prua a sinistra: la scritta corre verso poppa, cioe' verso l'inizio del tubo
 for lato in(1,-1):
     def gira(f,lato=lato):return (lambda a,b:f(-a,b)) if lato>0 else f
     stampa(gira(tub_(2.45,.58,lato)),.95,.125,'st|SOCCORSO|#f3f2ec',30,6,520);stampa(gira(tub_(4.45,.60,lato)),.26,.10,'st|G-02|#f3f2ec',10,5,620);stampa(gira(tub_(1.02,.58,lato)),.11,.11,'stE',6,6,640)
 for s in(1,-1):
-    pl=Piano((s*.3312,YD+.52,ZC),(0,0,-s),(0,1,0));stampa(piana_(pl,0,0,.001),.13,.13,'stE',1,1,700);stampa(piana_(pl,0,-.23,.001),.21,.040,'st|STERNA|#0b3c48',1,1,700)
-Q={'bar':(.62,.12),'con':(.9,.15),'det':(.9,.10),'vtr':(.7,.3),'dec':(.6,.25),'vol':(1.,.3),'man':(1.,.4),'mot':(.9,.25),'eli':(.9,.3),'ant':(1.,.5),'far':(1.,.4)}
+    pl=Piano((s*.314,YD+.591,ZC),(0,0,-s),(0,1,0));stampa(piana_(pl,0,0,.003),.084,.062,'stE',1,1,700)
+# Bandelle termosaldate, con la stessa inclinazione su entrambe le murate
+for lato in (-1,1):
+    for centro,larghezza,col in [(1.02,.198,'petrolio'),(3.66,.102,'bianco'),(3.87,.052,'bianco'),(4.44,.45,'petrolio'),(5.04,.062,'bianco'),(6.43,.31,'grigio')]:
+        def fascia(u,a):
+            d=centro+u-.134*(a-.60)
+            i=np.interp(d if lato==1 else LT-d,sa,np.arange(NA))
+            j=int(i)
+            return sul(j,a,.003)*(1-i+j)+sul(j+1,a,.003)*(i-j)
+        S=np.array([[fascia(u,a) for a in np.linspace(.09,2.52,16)] for u in np.linspace(-larghezza,larghezza,max(3,int(larghezza*38)))])
+        ar_(B,volta(maglia(S),S[len(S)//2,8]-AS[np.argmin(abs(sa-(centro if lato==1 else LT-centro)))]),col,ang=70)
+    for z in (-1.9,-.35,1.14):
+        # bordi dei tappeti di passaggio
+        x=lato*.58
+        box(DT,(x,YD+.011,z),(.145,.004,.60),'antis',.003,1)
+        for dx in (-.11,.11):
+            tubi(DT,[(x+dx,YD+.015,z-.53),(x+dx,YD+.015,z+.53)],.003,'grigio',5)
+# stivaggio stagno a poppa
+z=-2.77
+box(DT,(0,.453,z),(.365,.145,.22),'petrolio',.036,3)
+box(DT,(0,.568,z),(.372,.014,.225),'gomma',.010)
+box(DT,(0,.612,z),(.374,.036,.225),'arancio',.027,3)
+for x in (-.255,.255):
+    box(DT,(x,.65,z),(.024,.005,.208),'cinghia',.004)
+    for s in (-1,1):
+        box(DT,(x,.498,z+s*.224),(.024,.14,.006),'cinghia',.004)
+        box(DT,(x,.56,z+s*.234),(.034,.033,.009),'inox',.005)
+        box(DT,(x,.56,z+s*.244),(.022,.02,.004),'nero',.002)
+stampa(piana_(Piano((0,.650,z),(-1,0,0),(0,0,1)),0,0,.001),.18,.047,'st|EMERGENZA|#fff|b',ris=850)
+# Mozzo, indice e viti sul volante
+torn('vol',[(.032,-.005),(.032,.006),(.024,.007)],'inox',seg=24)
+torn('vol',[(.021,-.007),(.023,-.004)],'petrolio',seg=20)
+for a in np.arange(6)*PI/3:
+    torn('vol',[(.003,-.008),(.003,-.005)],'nero',(.027*math.cos(a),.027*math.sin(a),0),None,6)
+torn('vol',[(.015,-.012),(.016,0),(.015,.012)],'arancio',(0,.165,0),VX,14)
+for i in range(5):
+    box('con',pd.p(-.24+.04*i,-.112,.022),(.008,.002,.002),'verde' if i<2 else 'rosso',.001,1,pd.A)
+Q={'bar':(.62,.12),'con':(.9,.15),'det':(.9,.10),'vtr':(.7,.3),'dec':(.6,.25),'vol':(1.,.3),'man':(1.,.4),'mot':(.94,.16),'eli':(.9,.3),'ant':(1.,.5),'far':(1.,.4)}
 FO=fogli();FE=fogli(FOGE,QUAE,2048)
 TUB=[[round(float(v),4) for v in AS[i]] for i in np.linspace(0,NA-1,41).astype(int)]
 scrivi('gommone.json',Q,dict(yt=YT,k=[KX,KY,KZ,OY],hu=[HU[k] for k in('b0','b1','be','wd','ps','e0','e1','pf','s1','se')],pav=YD,rt=RT,tub=TUB,sch=[[rd(a) for a in q[:3]]+list(q[3:]) for q in SCH],fo=FO,fe=FE,vol=VOL,avol=[list(v) for v in AV],man=MAN,mot=MOT,eli=ELI,sed=SED,lamp=LAMP,fan=FAN,ant=ANT,far=FAR,con=[0,round(YC,3),ZC],arco=[round(xa,3),round(ya,3),round(ZA,3),round(YA,3)],poppa=round(ZP,4),prua=round(float(half[:,2].max())+RT,3)),dist=.3,mobili=())

@@ -31,8 +31,10 @@ for b in cs.loops:
             l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))];k=max(6,int(l[-1]/.17));q=(np.arange(k)+.5)*l[-1]/k;u=np.r_[True,np.diff(l)>1e-7];f_=lambda A,w:np.stack([np.interp(w,l[u],A[u,j]) for j in range(3)],1);P2,N2,P3=f_(P,q),nor(f_(N,q)),f_(P,np.clip(q+.01,0,l[-1]));B_=nor(np.cross(N2,P3-P2));B_=B_*np.sign(((P2-P.mean(0))*B_).sum(1))[:,None]
             for p_,nn,bb in zip(P2,N2,B_):bullone(DT,p_+bb*.034+nn*.002,verso(nn),.0085,.007)
         cs.cornice(DT,b,.092,.005,'allu',passo=.06)
-q=np.linspace(0,2*PI,73);v=np.sign(np.sin(q))*np.abs(np.sin(q))**(2/6.5);r=np.c_[np.sign(np.cos(q))*np.abs(np.cos(q))**(2/6.5)*1.612*(1-.16*sst(-.1,1,v)),np.full(73,3.088),(1.965-3.085)/2+(1.965+3.085)/2*v];tubi(DT,r,.012,'bianco',6)
-for x,z in((-.93,1.985),(0,2.03),(.93,1.985)):box(DT,(x,2.965,z),(.050,.040,.040),'nero',.012,2);torn(DT,[(.014,-.03),(.014,.012),(0,.014)],'acciaio',(x,2.93,z+.012),verso((0,.55,.83)),10);tubi(DT,[(x+.12,2.955,z-.012),(x+.12,2.925,z+.020)],.006,'nero',6)
+for x,y,z in TG:
+    box(DT,(x,y+.025,z-.010),(.050,.039,.037),'nero',.012,2)
+    torn(DT,[(.014,-.03),(.014,.012),(0,.014)],'acciaio',
+         (x,y,z),verso((0,.55,.83)),10)
 for s in(1,-1):
     griglia_v(DT,cab(-2.40,1.52,s),0,0,.24,.115,6,'bianco');griglia_v(DT,cab(1.80,1.50,s),0,0,.15,.080,4,'bianco')
     q=cab(-1.62,1.50,s);prisma(DT,q,rett(.20,.115,.02,3),.10,'rosso',0,0,0,.010) if 0 else None
@@ -154,3 +156,25 @@ tubi(DT,[(0,yt+2.42,-2.76),(.30,yt+2.46,-2.76)],.010,'bianco',7);torn(DT,[(.016,
 n='ane';torn(n,[(.012,-.02),(.014,.0),(.008,.016),(0,.018)],'nero',(0,0,0),SU_,10)
 for k in range(3):a=k*2*PI/3;d=np.array((math.cos(a),0,math.sin(a)));e=np.array((-math.sin(a),0,math.cos(a)));tubi(n,[d*.01,d*.085],.0032,'acciaio',5);torn(n,[(0,-.022),(.016,-.016),(.024,0),(.022,.001),(.013,-.013),(0,-.018)],'nero',d*.098,verso(e),12,60)
 torn(DT,[(.05,0),(.055,.06),(.10,.15),(.125,.19),(.115,.185),(.045,.06),(0,.06)],'bianco',(-.42,yt+1.62,-2.44),verso((0,-.1,1)),18);torn(DT,[(.045,0),(.05,.05),(.08,.12),(.10,.15),(.09,.145),(.04,.05),(0,.05)],'inox',(-.45,tet(.45,1.45)+.055,1.42),None,18)
+
+# Proiettori stagni sul pulpito e guaine dei montanti del varco
+for s in (-1,1):
+    z=6.30
+    x=s*(wb(z)-.115)
+    y=ybordo(z)+.76
+    for h in (-.066,.066):
+        torn(DT,[(.034,-.017),(.036,.017)],'grigio',(x,y+h,z),SU_,12)
+        tubi(DT,[(x,y+h,z),(x-s*.135,y+h,z),(x-s*.16,y,z)],.013,'inox',8)
+    q=Piano((x-s*.16,y,z+.035),(1,0,0),(0,.97,.24))
+    box(DT,q.p(0,0,0),(.115,.075,.047),'grigio',.023,3,q.A)
+    box(DT,q.p(0,0,.048),(.109,.068,.011),'nero',.01,2,q.A)
+    for u in (-.067,0,.067):
+        for v in (-.029,.029):
+            torn(DT,[(.027,0),(.026,.006),(.021,.009)],'inox',q.p(u,v,.058),q.A,14)
+            torn(DT,[(.021,0),(.019,.006),(.009,.009)],'lente',q.p(u,v,.066),q.A,14)
+    for u in (-.094,.094):
+        for v in (-.053,.053):bullone(DT,q.p(u,v,.057),q.A,.004,.004)
+    tubi(DT,[q.p(0,0,-.045),(x-s*.11,y-.09,z-.105),(x,y-.16,z-.025),(x,y-.73,z-.017)],.008,'gomma',7,18)
+    # Protezione avvolta attorno alla battagliola
+    for h in (.15,.19,.23,.27,.31):
+        anello(DT,.018,.004,'cima',(x+s*.011,y-.76+h,z),SU_,12,5)

@@ -31,6 +31,9 @@ for s in(1,-1):
     p.dipingi(p.y-.10-.05*sst(4,8.5,p.z),'fondo');p.riga(p.y-.145-.05*sst(4,8.5,p.z),.030,'bianco')
     # fascia arancio che sale verso prua, bordata di bianco
     a=lambda:p.y-(ys()-.60+.10*sst(1,8,p.z));p.dipingi(-a(),'arancio');p.riga(a(),.032,'bianco')
+    # Bande di riconoscimento ritagliate nella vernice, tra varco e oblò
+    for z0,h,col in ((.22,.067,'bianco'),(.50,.072,'bianco'),(1.02,.315,'arancio'),(1.54,.07,'bianco')):
+        p.dipingi(np.maximum.reduce([np.abs(p.z-z0+.74*(p.y-.18))-h,.18-p.y,a()+.032]),col)
     for zc in(-5.6,-3.0,-.2,2.6,5.0):p.riga(p.z-zc-.10*p.y,.003,sel=p.y[p.T].mean(1)>.2)
     # oblo' di prua
     for zc in(3.5,4.35):
@@ -64,7 +67,18 @@ for y0,w,t1,m in((-.42,.05,.92,'fondo'),(.34,.07,.985,'scafo')):
 # ---------- bottazzo: grosso profilo di gomma tutto intorno, con cima salvagente a festoni
 Tb=np.linspace(0,.992,130);c=np.array([(math.cos(a)*.105,math.sin(a)*.115) for a in np.linspace(0,2*PI,14,False)])
 for s in(1,-1):
-    P=fianco(Tb,orlo(Tb),s);P[:,1]-=.085;P[:,0]+=s*.02;ar_(B,tubo(P,1.,14,sez=c,su=(0,1,0)),'gomma',ang=70);Q=P.copy();Q[:,0]+=s*.098;ar_(B,tubo(Q,1.,8,sez=np.array([(math.cos(a)*.016,math.sin(a)*.030) for a in np.linspace(0,2*PI,8,False)]),su=(0,1,0)),'arancio',ang=70)
+    P=fianco(Tb,orlo(Tb),s)
+    P[:,1]-=.085
+    P[:,0]+=s*.02
+    taper=1-.70*sst(.945,.992,Tb)
+    ar_(B,tubo(P,taper,14,sez=c,su=(0,1,0)),'gomma',ang=70)
+    mask=Tb<.951
+    Q=P[mask].copy()
+    Q[:,0]+=s*.112
+    profilo=np.array([(math.cos(a)*.021,math.sin(a)*.025)
+                     for a in np.linspace(0,2*PI,8,False)])
+    fine=1-.86*sst(.905,.947,Tb[mask])
+    ar_(B,tubo(Q,fine,8,sez=profilo,su=(0,1,0)),'arancio',ang=70)
 P=np.stack([np.linspace(-1,1,21)*float(halfW(0.,Yk(yo))*KX),np.full(21,yo-.085),np.full(21,ZP-.02)],1);ar_(B,tubo(P,1.,14,sez=c,su=(0,1,0)),'gomma',ang=70)
 # ---------- coperta: bolzone leggero, antisdrucciolo, battagliola bassa di bordo
 CASA=lambda z,y:None
@@ -76,12 +90,18 @@ dk.dipingi(np.abs(dk.x)-np.interp(dk.z,zz,wbz),'coperta')
 for z in(-7.3,-6.0,-4.6,3.3,4.9,6.3):dk.riga(dk.z-z,.012,'bianco')
 for u,v,a,b in((0,-6.65,.42,.34),(0,5.62,.30,.30)):dk.riga(drett(dk.x,dk.z,u,v,a,b,.08),.018,'nero')
 for s in(1,-1):dk.dipingi(drett(dk.x,dk.z,s*2.15,(ZR0+ZR1)/2,.62,.95,.05),'arancio');dk.dipingi(drett(dk.x,dk.z,s*2.15,(ZR0+ZR1)/2,.50,.83,.05),'coperta')
-RG=np.array([(1.00,1.80,3.10,-3.05,6.5),(1.22,1.80,3.10,-3.05,6.5),(1.75,1.79,2.98,-3.05,6.5),(2.18,1.75,2.72,-3.04,6.5),(2.95,1.62,1.92,-2.98,6.5),(3.06,1.60,1.86,-2.97,6.5),(3.14,1.59,1.82,-2.965,6.5)])   # pianta della tuga: quota, mezza larghezza, prua, poppa, tondo
+RG=np.array([
+    (1.00,1.78,3.25,-3.05,5.7),(1.22,1.78,3.25,-3.05,5.7),
+    (1.66,1.81,3.18,-3.05,5.6),(1.96,1.81,3.04,-3.045,5.55),
+    (2.16,1.79,2.845,-3.035,5.45),(2.24,1.77,2.791,-3.031,5.40),
+    (2.55,1.73,2.555,-3.018,5.36),(2.88,1.675,2.292,-2.999,5.32),
+    (3.02,1.647,2.155,-2.987,5.26),(3.085,1.644,2.078,-2.982,5.25),
+    (3.14,1.646,1.998,-2.970,5.25)])
 def laV(z,y):w,f,p_,e=[float(np.interp(y,RG[:,0],RG[:,j])) for j in range(1,5)];v=min(1,max(-1,(z-(f+p_)/2)/((f-p_)/2)));return w*(1-abs(v)**e)**(1/e)*(1-.16*float(sst(-.1,1,v)))
 d=dk.taglia(np.abs(dk.x)-np.array([laV(z,1.22) for z in dk.z])+.035);dk.gr[d]=1
 dk.esce(B,dk.gr==0);yc=lambda z,x=0.:ybordo(z)+.045*(1-(x/max(wb(z),.1))**2)
 for s in(1,-1):  # falchetta
-    for a,b in((0,float(tz(ZR0,1.4))),(float(tz(ZR1,1.4)),.985)):
+    for a,b in((0,float(tz(ZR0-.125,1.4))),(float(tz(ZR1+.125,1.4)),.84)):
         t=np.linspace(a,b,70);P=fianco(t,orlo(t),s,-.03);S=np.stack([P+np.array((s*x,y,0)) for x,y in((.02,-.01),(.022,.085),(.0,.10),(-.022,.085),(-.024,-.01))],1);ar_(B,loft(S,None,(1,1)),'bianco',ang=40)
 # ---------- tuga: anelli in pianta che salgono e rientrano. Ogni anello: quota, mezza larghezza, z di prua, z di poppa, tondo degli angoli
 def tuga(L,mat,n=150,stretto=.16,sp=.05,passi=40,uv=0):
@@ -89,16 +109,64 @@ def tuga(L,mat,n=150,stretto=.16,sp=.05,passi=40,uv=0):
     for y,w,f,p_,e in zip(*C):
         q=np.linspace(0,2*PI,1441);x=np.sign(np.cos(q))*np.abs(np.cos(q))**(2/e);v=np.sign(np.sin(q))*np.abs(np.sin(q))**(2/e);z=(f+p_)/2+(f-p_)/2*v;x=x*w*(1-stretto*sst(-.1,1,v));l=np.r_[0,np.cumsum(np.hypot(np.diff(x),np.diff(z)))];g=np.linspace(0,l[-1],n+1);r.append(np.c_[np.interp(g,l,x),np.full(n+1,y),np.interp(g,l,z)])
     r=np.array(r);return Pelle(r,None if not uv else np.stack([np.broadcast_to(np.r_[0,np.cumsum(np.linalg.norm(np.diff(r[len(r)//2],axis=0),axis=1))],r.shape[:2]),r[...,1]],-1),sp=sp,mat=mat,chiusa=True)
+# Cabina di pilotaggio con parabrezza a tre facce, spalle raccordate e
+# cornice del tetto sporgente. La parete interna riusa le sezioni di RG.
 Y0=1.22;YT=3.12
-cs=tuga([(Y0,1.80,3.10,-3.05,6.5),(1.75,1.79,2.98,-3.05,6.5),(2.18,1.75,2.72,-3.04,6.5),(2.95,1.62,1.92,-2.98,6.5),(3.06,1.60,1.86,-2.97,6.5),(YT,1.62,1.98,-3.10,6.5),(3.17,1.60,1.97,-3.10,6.2),(3.20,1.50,1.86,-3.0,6.),(3.235,1.1,1.4,-2.55,5.),(3.25,.4,.4,-1.5,3.),(3.252,.02,-.4,-.45,2.)],'bianco',170 if not VEL else 110,passi=64 if not VEL else 40)
+cs=tuga([*map(tuple,RG[1:-1]),(3.12,1.66,2.025,-3.10,5.25),
+         (3.17,1.65,2.012,-3.10,5.20),(3.20,1.54,1.92,-3.0,5.1),
+         (3.235,1.10,1.40,-2.55,4.7),(3.25,.4,.4,-1.5,3.),
+         (3.252,.02,-.40,-.45,2.)],
+        'bianco',170 if not VEL else 110,passi=57 if not VEL else 38)
 nzm=lambda:cs.N[cs.T].mean(1)
-cs.dipingi(3.065-cs.y,'arancio');cs.riga(cs.y-1.72-.0*cs.z,.045,'petrolio');cs.dipingi(cs.y-1.62,'bianco')
-W_=1
-def fin(f,sel,nome,g=1):d=cs.taglia(f,sel&(cs.gr==0),nome);cs.gr[d]=g
-FINV=[(f'f{i}',lambda c,a=a,b=b:dpoli(c.x,c.y,[(a,2.24),(b,2.24),(b*.96,2.90),(a*.96,2.90)],.07),lambda n_:n_[:,2]>.30) for i,(a,b) in enumerate(((-1.29,-.50),(-.44,.44),(.50,1.29)))]   # nome, contorno, da che parte guarda
-for s in(1,-1):
-    for i,C in enumerate(([(2.03,2.255),(1.50,2.88),(.92,2.90),(.92,2.24)],[(.80,2.24),(.80,2.90),(-.32,2.90),(-.32,2.24)],[(-.44,2.24),(-.44,2.90),(-1.45,2.90),(-1.45,2.24)])):FINV.append((f'l{i}{s}',lambda c,C=C:dpoli(c.z,c.y,C,.08),lambda n_,s=s:n_[:,0]*s>.5))
-FINV+=[('r0',lambda c:drett(c.x,c.y,.92,2.52,.40,.33,.08),lambda n_:n_[:,2]<-.5),('r1',lambda c:drett(c.x,c.y,-.55,2.52,.24,.28,.08),lambda n_:n_[:,2]<-.5)]
+cs.dipingi(3.105-cs.y,'arancio')
+cs.riga(cs.y-1.742-.065*sst(-1.6,2.25,cs.z),.039,'petrolio')
+cs.riga(cs.y-1.820-.065*sst(-1.6,2.25,cs.z),.010,'arancio')
+cs.dipingi(np.maximum.reduce([2.112-cs.y,cs.y-3.007,-1.73-cs.z]),'petrolio')
+# Guscio superiore della visiera. La sporgenza cresce verso il parabrezza.
+def visiera(y,w,pr,po,e):
+    q=np.linspace(0,2*PI,128,endpoint=False)
+    v=np.sign(np.sin(q))*abs(np.sin(q))**(2/e)
+    x=w*np.sign(np.cos(q))*abs(np.cos(q))**(2/e)*(1-.16*sst(-.1,1,v))
+    return np.c_[x,y+0*q,(pr+po)/2+(pr-po)*.5*v]
+brow=np.array([visiera(*q) for q in (
+    (2.999,1.672,2.137,-2.975,5.32),
+    (3.040,1.721,2.260,-3.026,5.30),
+    (3.073,1.756,2.310,-3.088,5.25),
+    (3.124,1.745,2.297,-3.111,5.25),
+    (3.156,1.688,2.246,-3.072,5.20),
+    (3.189,1.601,2.020,-3.002,5.13))])
+ar_(B,loft(brow[:3],None,(0,0)),'grigio',ang=48)
+ar_(B,loft(brow[2:],None,(0,0)),'bianco',ang=53)
+tubi('det',np.r_[brow[2],brow[2,:1]],.009,'gomma',6)
+
+def frV(x,y):
+    # Intersezione della sezione orizzontale con la verticale del tergicristallo.
+    f=float(np.interp(y,RG[:,0],RG[:,2]))
+    p=float(np.interp(y,RG[:,0],RG[:,3]))
+    lo,hi=(f+p)/2,f
+    for _ in range(32):
+        z=(lo+hi)*.5
+        if laV(z,y)>abs(x):lo=z
+        else:hi=z
+    return lo
+
+def fin(f,sel,nome,g=1):
+    d=cs.taglia(f,sel&(cs.gr==0),nome);cs.gr[d]=g
+FINV=[
+    ('f0',lambda c:dpoli(c.x,c.y,[(-1.34,2.255),(-.527,2.17),(-.473,2.918),(-1.205,2.944)],.062), lambda n_:n_[:,2]>.37),
+    ('f1',lambda c:dpoli(c.x,c.y,[(-.463,2.167),(.463,2.167),(.409,2.924),(-.409,2.924)],.058), lambda n_:n_[:,2]>.37),
+    ('f2',lambda c:dpoli(c.x,c.y,[(.527,2.17),(1.34,2.255),(1.205,2.944),(.473,2.918)],.062), lambda n_:n_[:,2]>.37)
+]
+for s in (1,-1):
+    profili=[
+        [(2.305,2.292),(1.722,2.935),(.827,2.935),(.919,2.202)],
+        [(.695,2.2),(.611,2.922),(-.593,2.922),(-.495,2.202)],
+        [(-.686,2.204),(-.785,2.899),(-1.658,2.818),(-1.332,2.235)]]
+    for i,C in enumerate(profili):
+        FINV.append((f'l{i}{s}',lambda c,C=C:dpoli(c.z,c.y,C,.074),
+                     lambda n_,s=s:n_[:,0]*s>.57))
+FINV+=[('r0',lambda c:drett(c.x,c.y,.92,2.52,.40,.33,.08),lambda n_:n_[:,2]<-.5),
+       ('r1',lambda c:drett(c.x,c.y,-.55,2.52,.24,.28,.08),lambda n_:n_[:,2]<-.5)]
 PO=lambda:drett(cs.x,cs.y,-.55,2.10,.36,.82,.10);cs.riga(PO(),.010,'gomma',sel=nzm()[:,2]<-.5)
 for nome,f,sel in FINV:fin(f(cs),sel(nzm()),nome)
 for zc in(1.2,-1.2):cs.riga(cs.z-zc,.003,sel=(cs.gr==0)&(np.abs(nzm()[:,0])>.5))
@@ -121,17 +189,109 @@ for s in(1,-1):
 ca.esce(B,ca.gr==0);ca.esce(B,ca.gr==1,mat='vetro')
 for b in ca.loops:ca.cornice(g_,b,.035,.012,'acciaio',passo=.05)
 torn(B,[(.30,-.02),(.30,.035),(.285,.05),(.0,.062)],'allu',(0,1.93,3.75),SU_,30);tubi(B,[(-.09,2.0,3.75),(-.06,2.03,3.75),(.06,2.03,3.75),(.09,2.0,3.75)],.010,'acciaio',6,10)
+# Murata rialzata e slanciata sopra il ponte, raccordata al bottazzo.
+t_prua=np.linspace(.825,.9997,48)
+prua_base=fianco(t_prua,orlo(t_prua),1,-.018)
+prua_alza=.105+.465*sst(.84,1.,t_prua)
+prua_sporge=.207*sst(.867,1.,t_prua)
+lato_prua=np.c_[prua_base[:,0],prua_base[:,1],prua_base[:,2]]
+lato_prua[-1,0]=0
+prua_alza[:7]*=sst(.825,.853,t_prua[:7])
+def falchetta_prua(dx,dy,sp):
+    # Il bordo si avvolge in un pezzo solo al dritto di prua.
+    p=lato_prua.copy()
+    p[:,0]+=dx*sst(.9997,.992,t_prua)
+    p[:,1]+=prua_alza*dy
+    p[:,2]+=prua_sporge*sp
+    if sp<.10:p[:,1]-=.028
+    return np.r_[p,p[-2::-1]*(-1,1,1)]
+profilo_prua=[(-.104,.13,.04),(-.106,.84,.83),(-.078,1.,1.),(-.014,1.,1.),
+              (.021,.88,.90),(.010,.09,.04)]
+murata=np.stack([falchetta_prua(*q) for q in profilo_prua],axis=1)
+ar_(B,loft(murata,None,(1,1)),'bianco',ang=50)
+cima_prua=falchetta_prua(-.042,1.,1.)
+tubi(B,cima_prua,.038,'gomma',10)
+tubi('det',falchetta_prua(.012,.65,.66),.012,'allu',7)
+# Canale per la catena fra due guance strutturali del gavone d'ancora.
+for s in (-1,1):
+    sezioni=[]
+    for z,alza,esterno in [(5.57,.026,.64),(5.82,.12,.87),(6.16,.22,.93),
+                          (6.70,.24,.85),(7.13,.205,.70),(7.62,.185,.52),
+                          (8.02,.155,.325),(8.183,.10,.202)]:
+        out=min(esterno,max(.17,wb(z)-.20))
+        interno=min(.18,out*.71)
+        y=yc(z,s*(out+interno)*.5)
+        sezioni.append([(s*x,y+h,z) for x,h in
+                         [(interno,-.026),(out,-.026),(out,.035),(out-.037,alza*.86),
+                          (out-.102,alza),(interno+.055,alza),(interno+.012,alza*.85),
+                          (interno,.060)]])
+    ar_(B,loft(sezioni,None,(1,1)),'bianco',ang=42)
+    tubi('det',[(r[-2][0],r[-2][1]+.006,r[-2][2]) for r in sezioni],
+         .013,'gomma',7)
+    for z in (6.26,6.69,7.13):
+        x=s*(max(.24,min(.72,wb(z)-.31)))
+        y=yc(z,x)+.179
+        tubi('det',[(x,y-.025,z-.13),(x,y+.045,z-.10),
+                    (x,y+.045,z+.10),(x,y-.025,z+.13)],.012,'inox',7,14)
+
+# Due spalle chiuse in lamiera attorno al varco. Il corridoio centrale
+# resta a filo del ponte e senza traverse sul passaggio della culla.
+def struttura_varco(s,z,verso_z):
+    x=wb(z)-.140
+    y=ybordo(z)
+    # Il bordo vicino al varco è verticale, l'altro si allarga a piede.
+    sezioni=[]
+    for h,wi,wo,b1,b2 in [(0,.305,.137,.231,.065),(.032,.326,.153,.245,.065),
+                          (.112,.278,.131,.207,.057),(.45,.208,.094,.155,.045),
+                          (.80,.181,.085,.118,.043),(.95,.160,.074,.102,.040),
+                          (.986,.125,.061,.084,.027)]:
+        sagoma=arro([(-wi,-b1),(wo,-b1),(wo,b2),(-wi,b2)],3,.20)
+        sezioni.append([(s*(x+a),y+h,z+verso_z*b) for a,b in sagoma])
+    ar_(B,loft(sezioni,None,(1,1)),'giallo',ang=52)
+    o=(s*(x+.035),y,z+verso_z*.040)
+    tubi('det',[(o[0],o[1]+.165,o[2]),(o[0],o[1]+.794,o[2]),
+                (s*(x-.013),y+.932,z+verso_z*.012)],.033,'gomma',10,16)
+    q=Piano((s*(x-.169),y+.695,z+verso_z*.058),(-s,0,0),(0,1,0))
+    if q.Z[2]*verso_z<0:q=Piano(q.o,(s,0,0),(0,1,0))
+    prisma('det',q,rett(.051,.178,.025,4),.012,'grigio',sm=.005)
+    for h in (-.127,0,.127):
+        prisma('det',q,rett(.030,.035,.012,3),.007,'strisce',0,h,.011,.002)
+
+for s in (-1,1):
+    struttura_varco(s,ZR0,1)
+    struttura_varco(s,ZR1,-1)
+    z_varco=np.linspace(ZR0+.09,ZR1-.09,32)
+    # Soglia arrotondata e striscia di scarico lungo il raccordo con la fiancata.
+    soglia=[]
+    for z in z_varco:
+        x=wb(z);y=ybordo(z);w=.08*sst(.0,.24,min(z-ZR0,ZR1-z))
+        soglia.append([(s*(x+dx),y+dy,z) for dx,dy in
+                       [(-.24,.006),(-.197,.029),(-.076,.023),(w,-.007),
+                        (w+.016,-.087),(-.008,-.144),(-.094,-.116),(-.225,-.021)]])
+    ar_(B,loft(soglia,None,(1,1)),'allu',ang=45)
+    tubi(B,[(s*(wb(z)+.017),ybordo(z)-.12,z) for z in z_varco],
+         .035,'gomma',10)
+    for z in np.linspace(ZR0+.20,ZR1-.20,24):
+        x=wb(z)
+        q=Piano((s*(x-.163),ybordo(z)+.025,z),(-1,0,0),(0,0,1))
+        box('det',q.o,(.049,.0025,.013),'giunto',.002,1,q.A)
+
 # ---------- battagliola: candelieri, due cavi tesi, pulpito di prua. Il varco di recupero resta aperto
 def cand(z,s,h=.98):y=ybordo(z);x=s*(wb(z)-.10);tubi(B,[(x,y,z),(x-s*.02,y+h,z)],.015,'acciaio',8);torn(B,[(.035,0),(.035,.012),(.018,.03)],'acciaio',(x,y,z),SU_,12);return np.array((x-s*.02,y+h,z))
 for s in(1,-1):
     for zs in(np.linspace(-8.1,ZR0-.02,6),np.linspace(ZR1+.02,5.2,6)):
         C=[cand(z,s) for z in zs];tubi(B,C,.014,'acciaio',8,40)
         for k in(.34,.66):tubi(B,[np.array((c_[0]+s*.02*(1-k),ybordo(c_[2])+k*.98,c_[2])) for c_ in C],.005,'acciaio',6,30)
-    C=[(s*(wb(z)-.12),ybordo(z)+.98,z) for z in(5.2,6.0,6.8,7.5)]+[(s*.14,ybordo(8.1)+.98,8.05)];tubi(B,C+([(0,ybordo(8.1)+.98,8.10)]),.016,'acciaio',8,40)
-    for z in(6.3,7.35):cand(z,s)
-    C=[(s*(wb(z)-.11),ybordo(z)+.50,z) for z in(5.2,6.0,6.8,7.5)]+[(s*.14,ybordo(8.1)+.50,8.10),(0,ybordo(8.1)+.50,8.13)];tubi(B,C,.010,'acciaio',6,34)
-    # montanti gialli del varco e catenella
-    for z in(ZR0,ZR1):y=ybordo(z);x=s*(wb(z)-.10);tubi(B,[(x,y,z),(x,y+1.0,z),(x-s*.10,y+1.10,z),(x-s*.42,y+1.10,z),(x-s*.50,y+1.0,z),(x-s*.50,y,z)],.021,'giallo',10,34)
+    # Il pulpito segue il nuovo profilo rialzato, con aperture di scolo alla base.
+    variprua=[(s*(wb(z)-.12),ybordo(z)+.98,z) for z in (5.2,5.85,6.30,6.85)]
+    variprua.extend((s*x,y+.71,z) for x,y,z in cima_prua[::7][:7] if z>6.91)
+    variprua.append((0,cima_prua[47,1]+.71,cima_prua[47,2]-.10))
+    tubi(B,variprua,.023,'inox',10,46)
+    for z in (6.30,7.00,7.53,7.92):
+        base_x=s*(wb(z)-.14);base_y=yc(z,base_x)
+        a=np.array(variprua);top=np.array([np.interp(z,a[:,2],a[:,0]),np.interp(z,a[:,2],a[:,1]),z])
+        tubi(B,[(base_x,base_y,z),top],.018,'acciaio',8)
+        torn(B,[(.042,0),(.042,.015),(.023,.026)],'acciaio',(base_x,base_y,z),SU_,14)
     # salvagenti ad anello sulla battagliola di poppa
     z=-5.0;y=ybordo(z)+.55;x=s*(wb(z)-.16);anello(B,.29,.062,'arancio',(x,y,z),((0,0,1),(0,1,0),(-1,0,0)),34,12)
     for a in(.785,2.356,3.927,5.498):anello(B,.29,.0645,'bianco',(x,y,z),((0,0,1),(0,1,0),(-1,0,0)),5,12,1,1,a-.13,a+.13)
@@ -154,8 +314,6 @@ for s in(1,-1):tubi(B,[(s*.34,y,z),(s*.30,y+.92,z)],.075,'giallo',14)
 tubi(B,[(-.42,y+.72,z),(.42,y+.72,z)],.055,'giallo',12);torn(B,[(.10,0),(.10,.05),(.06,.07)],'acciaio',(0,y+.72,z-.07),((1,0,0),(0,1,0),(0,0,-1)),16);tubi(B,[(0,y+.72,z-.12),(0,y+.80,z-.24),(0,y+.72,z-.34),(0,y+.62,z-.28)],[.03,.032,.028,.015],'acciaio',10,14)
 torn(B,[(.24,-.62),(.26,-.60),(.26,-.56),(.13,-.54),(.13,.54),(.26,.56),(.26,.60),(.24,.62)],'allu',(.0,y+.34,-4.55),VX,24,40);
 for k in range(9):anello(B,.165+.012*(k%2),.028,'cima',(-.44+.11*k,y+.34,-4.55),((0,1,0),(0,0,1),(1,0,0)),22,8)
-# ancora, verricello salpancora, musone
-z=6.55;y=ybordo(z)+.04;torn(B,[(.12,-.16),(.12,-.12),(.075,-.10),(.075,.10),(.12,.12),(.12,.16)],'acciaio',(0,y+.17,z),VX,20);box(B,(0,y+.10,z-.12),(.13,.10,.12),'allu',.02);box(B,(0,ybordo(8.0)+.06,8.05),(.09,.05,.30),'acciaio',.02);tubi(B,[(0,ybordo(7.6)+.14,7.35),(0,ybordo(8)+.14,8.1)],.03,'acciaio',8);
 # ---------- pontile di comando sul tetto
 yt=3.22
 r=[]
@@ -188,13 +346,14 @@ for s in(1,-1):tubi(n,[(s*.195,0,0),(s*.195,-.14,0),(0,-.23,0)],.014,'nero',8,12
 torn(B,[(.09,0),(.10,.02),(.10,.08),(.06,.10)],'grigio',(0,yt+1.40,-2.40),SU_,18);torn(B,[(0,-.12),(.08,-.09),(.115,0),(.08,.09),(0,.12)],'grigio',(0,yt+1.33,-2.36),SU_,22)
 # tergicristalli delle tre finestre di prua: perno in alto
 for i in range(3):tubi('tg%d'%(i+1),[(0,0,0),(0,-.20,.18),(0,-.36,.36)],.007,'nero',6,6);box('tg%d'%(i+1),(0,-.27,.268),(.006,.17,.012),'gomma',.003,2,rx(-.80))
-# ---------- attrezzatura di coperta, pontile, albero, scritte; poi la plancia
+TG=[[x,2.939,round(frV(x,2.939)+.021,4)] for x in (-.92,0,.92)]
+# ---------- attrezzatura di coperta, pontile, albero e plancia
 exec(open(QUI+'/motovedetta_esterni.py').read())
 exec(open(QUI+'/motovedetta_interni.py').read())
 # ---------- culla di recupero: una stecca di tubo imbottito (il gioco ne mette dieci in fila, legate da cinghie)
 n='sta';tubi(n,[(0,0,-.86),(0,0,.86)],.030,'arancio',10,20)
 for z in(-.80,-.27,.27,.80):torn(n,[(.036,-.035),(.036,.035)],'nero',(0,0,z),None,12)
 for s in(1,-1):torn(n,[(.031,0),(.031,.02),(0,.03)],'nero',(0,0,s*.86),((1,0,0),(0,s,0),(0,0,s)),12)
-Q={'bar':(.55,.10),'det':(.88,.05),'ane':(1.,.3),'inp':(.60,.10),'int':(.90,.07),'vtr':(.7,.2),'dec':(.5,.2),'far':(.9,.25),'rad':(1.,.4),'elS':(.8,.2),'elD':(.8,.2),'vol':(1.,.2),'maS':(1.,.3),'maD':(1.,.3),'sta':(.9,.3),'tg1':(1.,.4),'tg2':(1.,.4),'tg3':(1.,.4),**{f'ap{i}':(1.,.2) for i in range(1,6)}}
+Q={'bar':(.54,.10),'det':(.84,.05),'ane':(1.,.3),'inp':(.60,.10),'int':(.90,.07),'vtr':(.7,.2),'dec':(.5,.2),'far':(.9,.25),'rad':(1.,.4),'elS':(.8,.2),'elD':(.8,.2),'vol':(1.,.2),'maS':(1.,.3),'maD':(1.,.3),'sta':(.9,.3),'tg1':(1.,.4),'tg2':(1.,.4),'tg3':(1.,.4),**{f'ap{i}':(1.,.2) for i in range(1,6)}}
 FO=fogli();FE=fogli(FOGE,QUAE,2048)
-scrivi('motovedetta.json',Q,dict(k=[KX,KY,KZ,OY],hu=[HU[k] for k in('b0','b1','be','wd','ps','e0','e1','pf','s1','se')],pav=PV,sch=[[rd(a) for a in q[:3]]+list(q[3:]) for q in SCH],fo=FO,fe=FE,ap=APP,ane=ANE,asta=[rd(AST+ab*.985),rd(AST+ab*.45)],vol=VOL,avol=[list(v) for v in AV],man=[[-.39,1.67,1.62],[-.45,1.67,1.62]],rad=RA,eli=[[1.0,-1.02,-7.02],[-1.0,-1.02,-7.02]],far=[[1.12,3.60,1.25],[-1.12,3.60,1.25]],tg=[[-.93,2.93,1.98],[0,2.93,2.02],[.93,2.93,1.98]],varco=[ZR0,ZR1,round(wb(-1.8),4),round(ybordo(-1.8),4)],ponte=[round(ybordo(z),4) for z in np.linspace(ZP,8,33)],largo=[round(wb(z),4) for z in np.linspace(ZP,8,33)],panca=[.62,round(yp+.485,4),-3.42],sed=SED,albero=[0,yt+2.62,-2.70],lamp=[.27,yt+1.86,-2.60]),dist=.5,insieme=[(['bar','det'],['bar','det']),(['inp','int'],['inp','int'],2.4)],luci=dict(A=LAMPA,B=LAMPB,su=('inp','int')),mobili=('vol','maS','maD','ap1','ap2','ap3','ap4','ap5'))
+scrivi('motovedetta.json',Q,dict(k=[KX,KY,KZ,OY],hu=[HU[k] for k in('b0','b1','be','wd','ps','e0','e1','pf','s1','se')],pav=PV,sch=[[rd(a) for a in q[:3]]+list(q[3:]) for q in SCH],fo=FO,fe=FE,ap=APP,ane=ANE,asta=[rd(AST+ab*.985),rd(AST+ab*.45)],vol=VOL,avol=[list(v) for v in AV],man=[[-.39,1.67,1.62],[-.45,1.67,1.62]],rad=RA,eli=[[1.0,-1.02,-7.02],[-1.0,-1.02,-7.02]],far=[[1.12,3.60,1.25],[-1.12,3.60,1.25]],tg=TG,varco=[ZR0,ZR1,round(wb(-1.8),4),round(ybordo(-1.8),4)],ponte=[round(ybordo(z),4) for z in np.linspace(ZP,8,33)],largo=[round(wb(z),4) for z in np.linspace(ZP,8,33)],panca=[.62,round(yp+.485,4),-3.42],sed=SED,albero=[0,yt+2.62,-2.70],lamp=[.27,yt+1.86,-2.60]),dist=.5,insieme=[(['bar','det'],['bar','det']),(['inp','int'],['inp','int'],2.4)],luci=dict(A=LAMPA,B=LAMPB,su=('inp','int')),mobili=('vol','maS','maD','ap1','ap2','ap3','ap4','ap5'))

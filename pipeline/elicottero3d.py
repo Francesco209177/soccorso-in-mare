@@ -27,6 +27,11 @@ alto=lambda:p.N[p.T][:,:,1].mean(1)>.05
 # ---------- livrea: sopra bianco, sotto e coda arancio, onda petrolio in mezzo
 onda=lambda z:1.235+.10*sst(3.4,4.6,z)+1.55*sst(-.9,-4.0,z)-.10*np.exp(-((z-.8)/1.3)**2)
 f=p.y-onda(p.z);p.dipingi(f,'arancio');p.riga(p.y-onda(p.z)-.085,.048,'petrolio')
+# Maschera continua attorno ai vetri della cabina e doppio filetto sotto la cintura
+p.dipingi(drett(p.z,p.y,.145,1.86,1.345,.351,.155),'petrolio')
+p.riga(p.y-onda(p.z)+.058,.014,'bianco',sel=p.z[p.T].mean(1)>-3.1)
+for z0,w in ((-5.97,.048),(-6.19,.084)):
+    p.riga(p.z-z0+.48*(p.y-2.16),w,'bianco')
 # pannello antiriflesso nero davanti al parabrezza
 p.dipingi(smax(.05,np.abs(p.x)-.50*np.clip((4.75-p.z)/.8,.3,1),3.6-p.z,p.z-4.40),'nero',alto())
 # ---------- finestrini
@@ -71,10 +76,13 @@ zc=np.linspace(2.02,-4.85,60 if VEL else 120);n=30 if VEL else 46;r=[]
 for z in zc:
     w,t=float(interp(z,CS[:,0],CS[:,1])),float(interp(z,CS[:,0],CS[:,2]));q=np.linspace(-PI/2,PI/2,n+1);e=2.9;b=2.38;y=b+(t-b)*np.abs(np.cos(q))**(2/e);x=w*np.sign(np.sin(q))*np.abs(np.sin(q))**(2/e);r.append(np.c_[x,y,np.full(n+1,z)])
 c=Pelle(np.array(r),sp=.16,mat='bianco');f=c.y-(onda(c.z)+.62*sst(0,-3,c.z));o2=lambda:c.y-2.60-1.05*(-2.62-c.z);c.dipingi(o2(),'arancio');c.riga(o2()-.11,.060,'petrolio')
+# Carenatura ad alta visibilità con zona scura intorno alle prese
+c.dipingi(smax(.06,2.77-c.y,.22*c.y+c.z-1.10,-2.61-c.z),'arancio')
+c.dipingi(((c.z-1.02)/.405)**2+((c.y-2.90)/.197)**2-1,'petrolio')
 pr=c.taglia(((c.z-1.02)/.30)**2+((c.y-2.90)/.125)**2-1,None,'pr');c.gr[pr]=1
 for zz in(1.55,.42,-.62,-1.62,-2.45):c.riga(c.z-zz,.0028,sel=c.gr==0,riv=1)
 c.riga(np.abs(c.x)-.40,.0024,sel=(c.gr==0)&(c.y[c.T].mean(1)>2.9)&(c.z[c.T].mean(1)<1.55)&(c.z[c.T].mean(1)>-2.45),riv=1);c.riga(c.y-2.625,.0024,sel=(c.gr==0)&(c.z[c.T].mean(1)<1.55)&(c.z[c.T].mean(1)>-2.45),riv=2);c.rivetta(sel=c.gr==0)
-c.esce(F_,c.gr==0);c.spalletta(F_,'pr','nero');c.cornice(F_+'#g','pr',.05,.022,'bianco');c.esce(F_,c.gr==1,mat='rete');
+c.esce(F_,c.gr==0);c.spalletta(F_,'pr','nero');c.cornice(F_+'#g','pr',.05,.022,'grigio');c.esce(F_,c.gr==1,mat='rete');
 # le prese d'aria si vedono fonde: la griglia sta all'interno
 q=PZ[-1];q['P']=q['P']-q['N']*.09
 # scarichi: tubi schiacciati, bruniti, con la bocca aperta
@@ -101,7 +109,7 @@ r_=[];
 for x,cor,sp,tk,sw in NP_:
     a=ala(cor,tk);tw=math.radians(9-1.75*x);r_.append(np.c_[np.full(len(a),x),a[:,1]*math.cos(tw)+a[:,0]*math.sin(tw),a[:,0]*math.cos(tw)-a[:,1]*math.sin(tw)+sw])
 def pezzoPala(i,j,m):ar_('pal',loft(np.array(r_[i:j+1]),None,(1 if i==0 else 0,1 if j==len(r_)-1 else 0)),m,ang=45)
-pezzoPala(0,6,'pala');pezzoPala(6,7,'palag');pezzoPala(7,10,'pala')
+pezzoPala(0,6,'pala');pezzoPala(6,7,'palag');pezzoPala(7,8,'pala');pezzoPala(8,10,'arancio')
 for x in(.06,.14):torn('pal',[(.022,-.055),(.022,.055)],'acciaio',(x,0,0),SU_,10)
 for x in(.62,.66):box('pal',(x,.035,0),(.008,.004,.10),'acciaio',.002,1)
 # rotore di coda: quattro pale, sta a sinistra della deriva; asse x
@@ -130,6 +138,8 @@ for s in(1,-1):
     for z in np.linspace(.55,-3.26,46):
         w,h=float(interp(z,SP_[:,0],SP_[:,1])),float(interp(z,SP_[:,0],SP_[:,2]));q=np.linspace(0,2*PI,37);e=2.6;r.append(np.c_[s*1.16+w*np.sign(np.cos(q))*np.abs(np.cos(q))**(2/e),.94+.05*sst(-1.5,-3.2,z)+h*np.sign(np.sin(q))*np.abs(np.sin(q))**(2/e),np.full(37,z)])
     g=Pelle(np.array(r),mat='arancio',chiusa=True);
+    for zz in (-2.03,-2.22):
+        g.riga(g.z-zz+.45*(g.y-.90),.049,'bianco')
     for zz in(.12,-.55,-2.35):g.riga(g.z-zz,.003,riv=1)
     g.riga(drett(g.z,g.y,-1.45,.66,.42,.10,.04),.003,sel=g.y[g.T].mean(1)<.8,riv=2);g.dipingi(smax(.02,np.abs(g.z+.22)-.26,.98-g.y),'antis',g.N[g.T][:,:,1].mean(1)>.5);g.rivetta();d=g.taglia(np.abs(g.x)-(larg(g.z,g.y)-.03));g.esce(F_,~d)   # la parte dentro la fusoliera si taglia via, se no spunta in cabina
     # galleggiante ripiegato e tappo del carburante

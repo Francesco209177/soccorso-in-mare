@@ -97,7 +97,7 @@ for s in(1,-1):
     # presa NACA disegnata, prese statiche, punto di sollevamento
     stampa(sk(-1.70,2.36,s),.075,.034,'naca|',2,1,700);stampa(sk(1.62,.86,s),.060,.020,'st|MARTINETTO/QUI|#f2f1ea|b',2,1,900);lente_(DT,fuo(-2.05,2.05,s),0,0,.018)
     stampa(sk(-6.62,2.17,s),.36,.050,'st|PERICOLO: ROTORE DI CODA|#f2f1ea',6,2,520);stampa(sk(-7.12,2.21,s),.085,.045,'freccia|#f2f1ea|'+('d' if s>0 else 's'),2,2,520)
-    stampa(sk(-4.85,2.10,s),1.40,.20,'gr|SOCCORSO|#f3f2ec',26,5,330)
+    stampa(sk(-4.615,2.10,s),1.18,.182,'gr|SOCCORSO|#f3f2ec',26,5,330)
     stampa(sk(2.42,1.16,s),.30,.30,'stE',10,10,640);stampa(sk(.57,1.435,s),.62,.046,'st|SOCCORSO DEL CORVO|#0b3c48',12,2,640,'dep' if s<0 else 'dec');stampa(sk(3.83,1.575,s),.215,.050,'st|ALBATRO|#0b3c48',6,2,700)
 # albero di trasmissione del rotore di coda: gobba lungo il trave con fasce e chiusure
 r_=[];zz=np.linspace(-4.50,-6.72,24)
@@ -201,6 +201,18 @@ for x in(-.26,-.09,.09,.26):
     for y in(-.055,.055):bullone(DT,q.p(x,y,.014),q.A,.011,.009)
 for a,b in(((-1.05,2.98,.72),(-1.10,2.86,.46)),((-1.24,2.965,.665),(-1.26,2.885,.53))):tubi(DT,[a,b],.018,'allu',8)
 stampa(piana_(_terna(c0+np.array((-.1275,0,-.02)),(-1,0,0)),0,0,.018),.080,.026,'st|ATTENZIONE/CAVO IN MOVIMENTO|#c81a0e',ris=900)
+# Collari di protezione, anelli di ritegno e raccordi del verricello
+for z,r in ((-.238,.125),(.081,.125),(.135,.145),(.222,.145)):
+    torn(DT,[(r,z-.009),(r+.004,z-.007),(r+.004,z+.007),(r,z+.009)],'grigio',c0,None,32,45,(0,0))
+for a in np.arange(12)*PI/6:
+    an=np.array((math.cos(a),math.sin(a),0))
+    bullone(DT,c0+an*.148+(0,0,.135),verso(an),.005,.005)
+for z in (.165,.194):
+    anello(DT,.145,.0035,'giallo',c0+(0,0,z),rx(0),36,5)
+# Piastrina per il cartello, altrimenti sospeso davanti al tamburo
+box(DT,c0+(-.131,0,-.02),(.013,.035,.086),'bianco',.009,2)
+for z in (-.115,.10):
+    anello(DT,.128,.004,'inox',c0+(0,0,z),rx(0),30,5)
 # testa di guida: due rulli, tampone, faretto rivolto in basso
 for t in(-.030,.030):torn(DT,[(.014,-.032),(.010,-.024),(.010,.024),(.014,.032)],'inox',(HX+t,HY+.022,HZ),None,10)
 torn(DT,[(.026,-.012),(.044,-.008),(.046,.006),(.040,.012)],'gomma',(HX,HY-.018,HZ),SU_,18,40,(0,0));o=np.array((-1.30,2.695,.86));tubi(DT,[o+np.array((.03,.13,-.03)),o+np.array((.01,.05,0))],.010,'acciaio',7);torn(DT,[(0,-.055),(.030,-.052),(.046,-.020),(.050,.020),(.046,.024),(.044,.014)],'nero',o,verso((-.25,-1,.0)),18,40,(1,0));torn(DT,[(.044,.014),(0,.011)],'lente',o,verso((-.25,-1,0)),18,40,(0,1))

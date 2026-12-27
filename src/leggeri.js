@@ -38,7 +38,7 @@ function fai(k,D){const M=MEZ,J=D.J,g=new T.Group(),c=s.k[k]={k,D,J,g,cf:CF[k],b
   c.orlo=[];for(let z=J.poppa+.05;z<J.prua-.25;z+=.42){const[x,y]=tubo(J,z);c.orlo.push([x,y,z])}
   c.lam=[M.bagliore(0x3a74ff,2.2,g,J.lamp)];c.fan=[[J.fan,0xfff0d8,.22],[[.34,1.2,.3],0xff2412,.16],[[-.34,1.2,.3],0x16ff5a,.16]].map(([p,co,r])=>{const q=M.bagliore(co,r,g,p);q.userData.r=r;return q});c.occ=M.bagliore(0xe9f1ff,1,g,[J.far[0],J.far[1],J.far[2]+.08])}
  else{c.man=M.gr(J.man,g);{const[X,Y,Z]=J.aman.map(a=>V3(...a));c.maq=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(X,Y,Z));c.vx=X;c.vy=Y;c.vz=Z}M.pz(D,'man',c.mm,c.man);c.sli=M.gr(J.sli,g);M.pz(D,'sli',c.mm,c.sli);c.sa=0;
-  c.lam=[M.bagliore(0x3a74ff,1.8,g,[J.lamp[0],J.lamp[1]+.05,J.lamp[2]])];c.fan=[[[.235,.72,.93],0xff2412,.14],[[-.235,.72,.93],0x16ff5a,.14]].map(([p,co,r])=>{const q=M.bagliore(co,r,g,p);q.userData.r=r;return q});c.occ=M.bagliore(0xe9f1ff,1,g,[J.far[0],J.far[1]+.02,J.far[2]+.06])}
+  c.lam=[M.bagliore(0x3a74ff,1.8,g,[J.lamp[0],J.lamp[1]+.05,J.lamp[2]])];c.fan=[[J.fan?.[0]||[.235,.72,.93],0xff2412,.14],[J.fan?.[1]||[-.235,.72,.93],0x16ff5a,.14]].map(([p,co,r])=>{const q=M.bagliore(co,r,g,p);q.userData.r=r;return q});c.occ=M.bagliore(0xe9f1ff,1,g,[J.far[0],J.far[1]+.02,J.far[2]+.06])}
  c.sch=M.schermi(J.sch,(gx,i,w,h)=>VED.schermo(gx,k==='gom'?[1,4,9][i]:8,w,h),g);return c}
 /* due di equipaggio per tutti e due i mezzi: 0 governa, 1 recupera. Giubbotto giallo e casco come sulla motovedetta */
 function gente(){if(!GENTE)return;const COP={maglia:'#d9480f',calzoni:'#123c48',pelle:'#b98767',stivali:'#17191b',berretto:'#1d2b34',giubbotto:'#c6cf1c',strisce:'#dfe5e2',cinghie:'#1a1d20',mano:'#23282c'};
@@ -57,7 +57,11 @@ function assetto(pic=''){if(!s.pronta||!PIAZ.pronta||!VED.pronta){s.pic='';retur
  for(const n of s.eq){const P=n.P;P.g.visible=false;n.st='s';n.sl=1;n.px=0;(pic?s.k[pic].g:G_.g).add(P.g);P.g.position.set(0,0,0);P.g.quaternion.identity();n.T.fill(0);n.nuovo=1}
  SNB.giri=pic==='moto'?1.75:pic==='gom'?1.4:1;SNB.scoppi=pic?.8:1;
  G_.ti=pic==='gom'?0:1;
- if(pic){const c=s.k[pic];vesti(c);VED.fari(c.cf.LU,boat);s.mira=null}}
+ if(pic){
+  const c=s.k[pic];vesti(c);
+  const luci=pic==='moto'?c.cf.LU.map((l,i)=>i===1?l:{...l,p:c.J.far}):c.cf.LU;
+  VED.fari(luci,boat);s.mira=null
+ }}
 function zero(){s.f=0;s.t=0;s.d=null;s.pan.length=0;s.avv=0;for(const n of s.eq){n.st='s';n.sl=1;n.px=0;n.nuovo=1;if(s.pic&&n.P.g.parent!==s.k[s.pic].g){s.k[s.pic].g.add(n.P.g);n.P.g.position.set(0,0,0);n.P.g.quaternion.identity()}}}
 /* rientro (anche della motovedetta): abbastanza vicino al proprio posto e con gli ultimi metri liberi da pontile e mezzi fermi, cosi' l'ormeggio non passa attraverso niente. Coordinate del porto */
 function arrivo(X,Z){const k=MZ.pic||'',o=k?orm(k):PIAZ.orm,r=k==='gom'?2.2:k?1.2:3.2,rp=k?CF[k].ur[1]+.2:2.6,dx=o.x-X,dz=o.z-Z,l=Math.hypot(dx,dz);if(l>(k?CF[k].ra:26))return false;for(let t=0,n=Math.min(l,8);t<=n;t+=.5){const x=X+dx/(l||1)*t,z=Z+dz/(l||1)*t;if(fermo(x,z)<r||PIAZ.riva(x,z)+2.72<rp)return false}return true}
@@ -173,7 +177,7 @@ function passo(dt){if(!s.pronta)return;const k=q=>1-Math.exp(-dt*q),cm=modo==='u
  if(usc&&d&&d.st==='acqua'&&s.f<2&&Math.abs(d.lx)<c.cf.hw+.1&&d.lz>c.cf.zl[0]&&d.lz<c.cf.zl[1]&&v>2.2){const e=boat.matrixWorld.elements,sg=Math.sign(d.lx||1);d.v.x+=e[0]*sg*40*dt;d.v.z+=e[2]*sg*40*dt;if((s.avv=(s.avv||0)-dt)<0){s.avv=3;d.T-=.4;danno(1);say('Attento: ci sei sopra! Togli motore','male',2.5)}}}
 G.ogni.push(dt=>{try{passo(dt)}catch(e){if(!s.guai){s.guai=1;console.error(e)}}});
 /* ── faro cercatore ── */
-function punta(p,dt){const c=mio_();if(!c)return;const l=spots[0],o=c.cf.LU[0].p;a1.copy(p);boat.worldToLocal(a1);l.position.set(o[0],o[1],o[2]);a2.copy(a1).sub(l.position);a2.y=Math.min(a2.y,.5);{const m=c.k==='moto'?.9:1.75,an=clamp(Math.atan2(a2.x,a2.z),-m,m),r=Math.hypot(a2.x,a2.z);a2.x=Math.sin(an)*r;a2.z=Math.cos(an)*r}s.mira??=a2.clone();s.mira.lerp(a2,1-Math.exp(-dt*4));l.userData.i+=(clamp((ELI.terreno(p.x,p.z)>-50?3:12)*a2.lengthSq(),120,c.k==='gom'?12000:7000)*clamp(.165/nkS,.2,1)-l.userData.i)*(1-Math.exp(-dt*3));l.target.position.copy(l.position).add(s.mira);
+function punta(p,dt){const c=mio_();if(!c)return;const l=spots[0],o=c.k==='moto'?c.J.far:c.cf.LU[0].p;a1.copy(p);boat.worldToLocal(a1);l.position.set(o[0],o[1],o[2]);a2.copy(a1).sub(l.position);a2.y=Math.min(a2.y,.5);{const m=c.k==='moto'?.9:1.75,an=clamp(Math.atan2(a2.x,a2.z),-m,m),r=Math.hypot(a2.x,a2.z);a2.x=Math.sin(an)*r;a2.z=Math.cos(an)*r}s.mira??=a2.clone();s.mira.lerp(a2,1-Math.exp(-dt*4));l.userData.i+=(clamp((ELI.terreno(p.x,p.z)>-50?3:12)*a2.lengthSq(),120,c.k==='gom'?12000:7000)*clamp(.165/nkS,.2,1)-l.userData.i)*(1-Math.exp(-dt*3));l.target.position.copy(l.position).add(s.mira);
  if(c.far){c.far.rotation.order='YXZ';c.far.rotation.y=Math.atan2(s.mira.x,s.mira.z);c.far.rotation.x=-Math.atan2(s.mira.y,Math.hypot(s.mira.x,s.mira.z))}const q=c.occ,of=c.far?c.J.far:o;a3.copy(s.mira).normalize();q.position.set(of[0],of[1],of[2]).addScaledVector(a3,.12);a4.copy(camera.position);boat.worldToLocal(a4).sub(q.position).normalize();const cq=a4.dot(a3),cc=Math.max(0,cq);q.material.opacity=lightK*Math.min(1,.12*sstep(-.2,.2,cq)+cc*cc*.9)*Math.min(1,nkS*8);q.scale.setScalar(.5+3.4*cc*cc*cc)}
 /* ── riprese: 1 dagli occhi di chi governa, 2 di fianco, sul recupero ── */
 const cE=V3(),cL=V3(),cT={q:new T.Quaternion(),k:0};

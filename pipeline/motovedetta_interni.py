@@ -3,13 +3,6 @@ Prepara SCH (schermi e strumenti vivi), LAMPA LAMPB (lampade per la luce cotta),
 Restano fermi: ruota (0,1.66,1.60) raggio .19, perni delle manette, sedili SED, occhio di chi guida (0,2.44,1.02)."""
 PV=1.02;IP='inp';IQ='int#g';n='int';SCH=[];LAMPA=[];LAMPB=[];APP=[]
 # ---------- pianta della tuga alle varie quote (fuori), e terne appoggiate alle pareti viste da dentro
-def frV(x,y):
-    w,f,p_,e=[float(np.interp(y,RG[:,0],RG[:,j])) for j in range(1,5)];a,b=(f+p_)/2,f
-    for _ in range(40):
-        c=(a+b)/2
-        if laV(c,y)>abs(x):a=c
-        else:b=c
-    return a
 def telV(z,y,s,off=.052):  # fiancata: Z verso il centro
     e=.02;gy=(laV(z,y+e)-laV(z,y-e))/(2*e);gz=(laV(z+e,y)-laV(z-e,y))/(2*e);N_=nor((s,-gy,-gz));return _terna(np.array((s*laV(z,y),y,z))-N_*off,-N_)
 def telF(x,y,off=.052):e=.02;gx=(frV(x+e,y)-frV(x-e,y))/(2*e);gy=(frV(x,y+e)-frV(x,y-e))/(2*e);N_=nor((-gx,-gy,1));return _terna(np.array((x,y,frV(x,y)))-N_*off,-N_)
@@ -37,7 +30,7 @@ for s in(1,-1):
     pan(re_(-.05,1.44,3.005,.050,.02),la(s),.066,'forato')
     for z in(-.38,.86,-1.545):ci.taglia(ci.z-z,la(s));pan(lambda z=z:smax(.004,np.abs(ci.z-z)-.030,1.06-ci.y,ci.y-2.140),la(s),.094,'chiaro',.012)
 # montanti di prua imbottiti, parete di poppa
-for x in(-.47,.47):pan(lambda x=x:drett(ci.x,ci.y,x,2.57,.012,.30,.01),nci()[:,2]>.3,.070,'nero',.006)
+for x in(-.464,.464):pan(lambda x=x:drett(ci.x,ci.y,x,2.57,.012,.30,.01),nci()[:,2]>.3,.070,'nero',.006)
 pan(lambda:drett(ci.x,ci.y,.17,2.24,.26,.62,.03),nci()[:,2]<-.5,.064,'forato');pan(lambda:drett(ci.x,ci.y,-1.17,2.02,.20,.84,.03),nci()[:,2]<-.5,.064,'forato')
 # ---------- cielo: pannelli forati, listelli, plafoniere a led, corrimano
 r=np.array([[(x*(laV(z,3.08)-.045),3.080,z) for x in np.linspace(-1,1,13)] for z in np.linspace(-2.93,1.80,22)]);q=maglia(r,r[...,[0,2]]);t_=tri(q[1]);g=np.cross(q[0][t_[:,1]]-q[0][t_[:,0]],q[0][t_[:,2]]-q[0][t_[:,0]]).sum(0);ar_(IP,q if g[1]<0 else (q[0],[f[::-1] for f in q[1]],q[2]),'interno',ang=30)
