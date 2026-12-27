@@ -220,6 +220,8 @@ Il gioco sta nel deposito GitHub `Francesco209177/soccorso-in-mare`. Il deposito
 
 Due rami. `main` tiene i sorgenti. `gh-pages` tiene il sito pronto, ed è quello che GitHub Pages mostra all'indirizzo `https://francesco209177.github.io/soccorso-in-mare/`.
 
-Per una versione nuova: `bash strumenti/controlla.sh`, le prove del capitolo 10, `python3 strumenti/sito.py` (prepara `sito/` con il solo necessario), `node strumenti/vero.cjs eli`. Poi `git push origin main` per i sorgenti e `bash strumenti/pubblica.sh` per il sito: l'indirizzo per giocare resta lo stesso.
+Per una versione nuova: `bash strumenti/controlla.sh`, le prove del capitolo 10, `python3 strumenti/sito.py` (prepara `sito/` con il solo necessario), `node strumenti/vero.cjs eli`. Poi `git push origin main` per i sorgenti e `bash strumenti/pubblica.sh` per il sito: l'indirizzo per giocare resta lo stesso. GitHub ci mette un minuto o due a mostrare la versione nuova.
 
-GitHub Pages si accende una volta sola, dalla pagina del deposito: Settings, Pages, Branch `gh-pages`, cartella `/ (root)`, Save.
+Dopo il caricamento si prova il sito vero: `INDIRIZZO=https://francesco209177.github.io/soccorso-in-mare/ node strumenti/vero.cjs eli` (anche con `MAPPA=1` e `MAPPA=2` davanti, e con `ved`).
+
+GitHub Pages si è acceso da solo al primo caricamento del ramo `gh-pages`. Se un giorno risultasse spento, dalla pagina del deposito: Settings, Pages, Branch `gh-pages`, cartella `/ (root)`, Save.
