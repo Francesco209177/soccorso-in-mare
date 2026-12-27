@@ -9,3 +9,4 @@ Gioco 3D di soccorso in mare nel browser. Leggi `PROMPT.md` per cosa costruire e
 - Solo materiale libero (CC0, pubblico dominio, licenze commerciali libere), segnato in `LICENZE.md`. Niente servizi a pagamento senza chiedere prima. Nessuna chiamata a servizi esterni dalla pagina.
 - Nomi, stemmi e livree dei corpi di soccorso sono inventati.
 - Testi del gioco in italiano corretto, senza trattini lunghi e senza emoji al posto delle icone.
+- `AGENTS.md` ripete queste regole per Codex e per gli altri agenti: se ne cambi una, cambiala in tutti e due i file.

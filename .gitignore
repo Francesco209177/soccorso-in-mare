@@ -21,3 +21,6 @@ gente/
 suoni/*.mp3
 !suoni/mezzi.mp3
 /prova/index.html
+/env/
+/meshopt/
+/lavoro/
