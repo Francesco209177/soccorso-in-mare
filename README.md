@@ -1,5 +1,7 @@
 # Soccorso in mare
 
+**Gioca qui:** https://francesco209177.github.io/soccorso-in-mare/
+
 Gioco 3D nel browser: qualcuno è in acqua in mezzo alla burrasca. Si esce con l'elicottero, con la motovedetta, con il gommone o con la moto d'acqua, si ragiona su dove il mare lo ha portato, lo si trova fra le onde e lo si riporta a casa.
 
 Tre mappe, ognuna con la sua base operativa: Costa del Corvo sulla Riviera, Skarvøy in Norvegia, Baia Coralina ai Caraibi.

@@ -216,4 +216,10 @@ Livelli di qualità in `LV` (0 il massimo, 7 il minimo sul computer) con un rego
 
 ## 12. Pubblicare
 
-`python3 strumenti/sito.py` prepara `sito/` con il solo necessario. Va caricato in un deposito GitHub **nuovo**, con GitHub Pages acceso sul ramo principale. Il deposito `peschereccio` è di un altro gioco: si legge soltanto.
+Il gioco sta nel deposito GitHub `Francesco209177/soccorso-in-mare`. Il deposito `peschereccio` è di un altro gioco: si legge soltanto.
+
+Due rami. `main` tiene i sorgenti. `gh-pages` tiene il sito pronto, ed è quello che GitHub Pages mostra all'indirizzo `https://francesco209177.github.io/soccorso-in-mare/`.
+
+Per una versione nuova: `bash strumenti/controlla.sh`, le prove del capitolo 10, `python3 strumenti/sito.py` (prepara `sito/` con il solo necessario), `node strumenti/vero.cjs eli`. Poi `git push origin main` per i sorgenti e `bash strumenti/pubblica.sh` per il sito: l'indirizzo per giocare resta lo stesso.
+
+GitHub Pages si accende una volta sola, dalla pagina del deposito: Settings, Pages, Branch `gh-pages`, cartella `/ (root)`, Save.
