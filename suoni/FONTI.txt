@@ -1,0 +1,217 @@
+Suoni: da dove vengono
+
+Tutte le registrazioni sono libere: CC0 1.0 (dedicate al pubblico dominio dai loro autori) oppure opere del National Park Service degli Stati Uniti (pubblico dominio).
+Le registrazioni CC0 sono state prese dalla raccolta FSD50K (https://zenodo.org/records/4060432), dove ogni clip porta la propria licenza: qui ci sono solo clip dichiarate CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/).
+Tagliate, filtrate, livellate e unite in strisce con src/suoni.py. La musica e tutti gli altri suoni sono generati dal gioco.
+
+
+mare.mp3
+  canalloop.wav, di kim.headlee. https://freesound.org/s/184622/  CC0 1.0
+  Furious sea-waves hit coast's rocks, di theodoros_mix. https://freesound.org/s/222468/  CC0 1.0
+  rain against window, di bastipictures. https://freesound.org/s/243774/  CC0 1.0
+  Wild Water 2.wav, di worthahep88. https://freesound.org/s/319220/  CC0 1.0
+  January rain on a roof.aif, di mmorgaine. https://freesound.org/s/333509/  CC0 1.0
+  floatingpier.wav, di aerror. https://freesound.org/s/350755/  CC0 1.0
+  Rain from Inside a Car, di blewis20. https://freesound.org/s/369492/  CC0 1.0
+  WindWhistleReverb.wav, di ciaranm758. https://freesound.org/s/422864/  CC0 1.0
+  WindWhistle2.wav, di ciaranm758. https://freesound.org/s/422865/  CC0 1.0
+  WindWhistle1.wav, di ciaranm758. https://freesound.org/s/422866/  CC0 1.0
+  Wind-sea 03-091007.wav, di ra_gun. https://freesound.org/s/82270/  CC0 1.0
+
+acqua.mp3
+  Water splash 6.wav, di Adam_N. https://freesound.org/s/164595/  CC0 1.0
+  Multiple_Drips_005.wav, di jamesabels. https://freesound.org/s/166958/  CC0 1.0
+  Small_Slap_001.wav, di jamesabels. https://freesound.org/s/166963/  CC0 1.0
+  Slap_003.wav, di jamesabels. https://freesound.org/s/166971/  CC0 1.0
+  Water_Paddle_med_017.wav, di EpicWizard. https://freesound.org/s/316579/  CC0 1.0
+  Water_Paddle_soft_020.wav, di EpicWizard. https://freesound.org/s/316584/  CC0 1.0
+  Water_Paddle_med_019.wav, di EpicWizard. https://freesound.org/s/316585/  CC0 1.0
+  Various Slaps.wav, di BuddyGuyTrask. https://freesound.org/s/326954/  CC0 1.0
+  Water Splashes, di alegemaate. https://freesound.org/s/364701/  CC0 1.0
+  Crashing Waves into Rocks 1, di amholma. https://freesound.org/s/376799/  CC0 1.0
+  Water splash & drops 2, di giddster. https://freesound.org/s/386440/  CC0 1.0
+  Waves bouncing on port....mp3, di Ittaisha. https://freesound.org/s/399652/  CC0 1.0
+  Water splash, emptying a bucket 2, di wormer2. https://freesound.org/s/415670/  CC0 1.0
+  Water splash, emptying a bucket 6, di wormer2. https://freesound.org/s/417752/  CC0 1.0
+  Water splash, emptying a bucket 7, di wormer2. https://freesound.org/s/417786/  CC0 1.0
+  3 waterdrops.wav, di jaava73. https://freesound.org/s/42978/  CC0 1.0
+  water_splash_10shots.wav, di vibe_crc. https://freesound.org/s/50623/  CC0 1.0
+
+barca.mp3
+  7.wav, di adcbicycle. https://freesound.org/s/14060/  CC0 1.0
+  Rollercoaster ratchet.wav, di esperar. https://freesound.org/s/171510/  CC0 1.0
+  Moaning Chair.aif, di Housed1J. https://freesound.org/s/175410/  CC0 1.0
+  engine_idle_loop.wav, di ReadeOnly. https://freesound.org/s/186935/  CC0 1.0
+  engine2_idle_loop.wav, di ReadeOnly. https://freesound.org/s/186939/  CC0 1.0
+  ship engine.wav, di monotraum. https://freesound.org/s/253606/  CC0 1.0
+  metal on concrete, di zaneclampett. https://freesound.org/s/263619/  CC0 1.0
+  Big door creak.wav, di jemburyturner. https://freesound.org/s/273466/  CC0 1.0
+  footsteps wooden dock low boomy.wav, di lwdickens. https://freesound.org/s/275252/  CC0 1.0
+  Clatter wood_07.wav, di Adam_N. https://freesound.org/s/349268/  CC0 1.0
+  VSH-49-plastic-crack-bright-slam-med.wav, di newagesoup. https://freesound.org/s/369106/  CC0 1.0
+  13FMokroluskyT_podpalubi.WAV, di 13FPanska_Mokrolusky_Tomas. https://freesound.org/s/377491/  CC0 1.0
+  vrceni_motoru.wav, di 13GPanska_Hronikova_Katerina. https://freesound.org/s/379125/  CC0 1.0
+  Chain pulley 750kg - Pulled up 1 short, di ldezem. https://freesound.org/s/386172/  CC0 1.0
+  Chain pulley 750kg - Pulled down 1 short, di ldezem. https://freesound.org/s/386173/  CC0 1.0
+  Leg vise - Clang, di ldezem. https://freesound.org/s/386196/  CC0 1.0
+  Steel - Chain drop, di ldezem. https://freesound.org/s/386213/  CC0 1.0
+  Steel - Angle iron drop small, di ldezem. https://freesound.org/s/386214/  CC0 1.0
+  Steel - Angle iron drop big, di ldezem. https://freesound.org/s/386215/  CC0 1.0
+  Steel - Combination drop short, di ldezem. https://freesound.org/s/386218/  CC0 1.0
+  Scary old rusty gate squeaking, di ihitokage. https://freesound.org/s/394673/  CC0 1.0
+  Turn crank_Old_Metal_Machine_Loop.wav, di AslakHostaker. https://freesound.org/s/395042/  CC0 1.0
+  Ferry Horn, di bone666138. https://freesound.org/s/398415/  CC0 1.0
+  Lobster Boat Starting and Stopping, di bone666138. https://freesound.org/s/398416/  CC0 1.0
+  Footstep_Metal_1.wav, di GiocoSound. https://freesound.org/s/421134/  CC0 1.0
+  Rattling drawer box, di draftcraft. https://freesound.org/s/434333/  CC0 1.0
+  car windshield wipers seamless loop 2 slow squeaky.wav, di RutgerMuller. https://freesound.org/s/50903/  CC0 1.0
+  car windshield wipers seamless loop 3 slowest squeakier.wav, di RutgerMuller. https://freesound.org/s/50904/  CC0 1.0
+  Ship groans in harbour.wav, di jakobhandersen. https://freesound.org/s/73257/  CC0 1.0
+
+porto.mp3
+  sea gulls.wav, di Snapper4298. https://freesound.org/s/166703/  CC0 1.0
+  restaurant.wav, di cognito perceptu. https://freesound.org/s/174229/  CC0 1.0
+  shipyard5, di timsc. https://freesound.org/s/179905/  CC0 1.0
+  barking across street.wav, di Yuval. https://freesound.org/s/196127/  CC0 1.0
+  Seagulls_Circling.wav, di ahill86. https://freesound.org/s/207131/  CC0 1.0
+  GullsChatter.wav, di LouisDirector. https://freesound.org/s/331685/  CC0 1.0
+  mourezebellsHPF1.wav, di AGC66. https://freesound.org/s/394657/  CC0 1.0
+  boat_on_the_dock.wav, di suonidigenova. https://freesound.org/s/55041/  CC0 1.0
+  motorcycle_vicoli.wav, di suonidigenova. https://freesound.org/s/55057/  CC0 1.0
+  tourist_laughing.wav, di suonidigenova. https://freesound.org/s/55061/  CC0 1.0
+  sorana bells_uno_casa.wav, di dADDoiT. https://freesound.org/s/57070/  CC0 1.0
+  Gull.wav, di nigelcoop. https://freesound.org/s/73497/  CC0 1.0
+  Western gull (gabbiano), National Park Service. https://www.nps.gov/subjects/sound/sounds-western-gull.htm  https://www.nps.gov/nps-audiovideo/audiovideo/588a7add-3839-4eb9-86f1-66cfd867224a.mp3  pubblico dominio
+
+tuoni.mp3
+  Thunder.at.Azaruja.1st.Aug2003.wav, di obhas. https://freesound.org/s/178632/  CC0 1.0
+  thunder rumble 1.wav, di FenrirFangs. https://freesound.org/s/234736/  CC0 1.0
+  peal of thunder close, di bastipictures. https://freesound.org/s/243778/  CC0 1.0
+  Thunder 1, di Yoyodaman234. https://freesound.org/s/253953/  CC0 1.0
+  Big rolling thunder and rain, di borralbi. https://freesound.org/s/325503/  CC0 1.0
+  2016-10-06 Thunder Crack.wav, di kingsrow. https://freesound.org/s/361772/  CC0 1.0
+  Distant Thunder isolated.wav, di dr19. https://freesound.org/s/414064/  CC0 1.0
+
+note.mp3
+  c3.wav, di hammondman. https://freesound.org/s/333711/  CC0 1.0
+  c4.wav, di hammondman. https://freesound.org/s/333718/  CC0 1.0
+  e4.wav, di hammondman. https://freesound.org/s/333719/  CC0 1.0
+  e3.wav, di hammondman. https://freesound.org/s/333720/  CC0 1.0
+  gdz3.wav, di hammondman. https://freesound.org/s/333724/  CC0 1.0
+  g4.wav, di hammondman. https://freesound.org/s/333725/  CC0 1.0
+  c3.wav, di hammondman. https://freesound.org/s/333849/  CC0 1.0
+  g3.wav, di hammondman. https://freesound.org/s/333852/  CC0 1.0
+  e3.wav, di hammondman. https://freesound.org/s/333854/  CC0 1.0
+  D5.wav, di Skamos66. https://freesound.org/s/399480/  CC0 1.0
+  D3.wav, di Skamos66. https://freesound.org/s/399482/  CC0 1.0
+  C2.wav, di Skamos66. https://freesound.org/s/399488/  CC0 1.0
+  C4.wav, di Skamos66. https://freesound.org/s/399494/  CC0 1.0
+  G4.wav, di Skamos66. https://freesound.org/s/399498/  CC0 1.0
+  G2.wav, di Skamos66. https://freesound.org/s/399506/  CC0 1.0
+
+Aggiornamento: sott'acqua, bestie, guai, orchestra
+Strisce preparate con src/suoni2.py. CC0 1.0 da FSD50K come sopra; le registrazioni subacquee sono opere del governo degli Stati Uniti (NOAA e National Park Service), pubblico dominio.
+Gli strumenti di orchestra.mp3 vengono dalla raccolta CC0 di Samulis (Versilian Community Sample Library).
+
+sotto.mp3
+  thump (on carpet), di animationIsaac. https://freesound.org/s/133282/  CC0 1.0
+  Creaking Metal - With Metallic Reverb, di EagleStealthTeam. https://freesound.org/s/172407/  CC0 1.0
+  more bubbles.flac, di arseniiv. https://freesound.org/s/239044/  CC0 1.0
+  Crunching Bones.wav, di spookymodem. https://freesound.org/s/249811/  CC0 1.0
+  distant creak.wav, di Reitanna. https://freesound.org/s/264159/  CC0 1.0
+  Various Slaps.wav, di BuddyGuyTrask. https://freesound.org/s/326954/  CC0 1.0
+  coins - in cloth 09.wav, di Anthousai. https://freesound.org/s/336580/  CC0 1.0
+  Ratchet - Vlc - Tighten 1, di ldezem. https://freesound.org/s/386203/  CC0 1.0
+  Ratchet - Stahlwille - Tighten 1 short, di ldezem. https://freesound.org/s/386207/  CC0 1.0
+  Thump; close.wav, di TylerAM. https://freesound.org/s/389665/  CC0 1.0
+  dropping coins, di ssierra1202. https://freesound.org/s/391942/  CC0 1.0
+  Longbow Release 1.wav, di saturdaysoundguy. https://freesound.org/s/394178/  CC0 1.0
+  Arrow  Loose.wav, di saturdaysoundguy. https://freesound.org/s/394185/  CC0 1.0
+  inhale, di inseedee. https://freesound.org/s/394732/  CC0 1.0
+  Hit 1, di ihitokage. https://freesound.org/s/395361/  CC0 1.0
+  spilled coins, di Loremonger. https://freesound.org/s/395824/  CC0 1.0
+  Door Open Close Heavy Wooden Medium Creak Seal Theatre, di LampEight. https://freesound.org/s/402464/  CC0 1.0
+  RAPHEL_Gabriel_2017_2018_bulleLacGrotte.wav, di univ_lyon3. https://freesound.org/s/410792/  CC0 1.0
+  Water Bubbles and Gurgles, di Jamsponge. https://freesound.org/s/411761/  CC0 1.0
+  Spring loaded release, di KieranKeegan. https://freesound.org/s/418229/  CC0 1.0
+  bubbles in glass cup 2.wav, di swordofkings128. https://freesound.org/s/420869/  CC0 1.0
+  Bubbling, di Infernus2. https://freesound.org/s/423959/  CC0 1.0
+  creaky hinge on the USS North Carolina, di ChrisReierson. https://freesound.org/s/433749/  CC0 1.0
+  Damselfish, American Samoa hydrophone, NOAA Pacific Marine Environmental Laboratory. https://www.pmel.noaa.gov/acoustics/multimedia/Damselfish%20Clip_American%20Samoa%20Hydrophone.wav  pubblico dominio
+
+bestie.mp3
+  Slowmo Voice Growl.wav, di Stereo Surgeon. https://freesound.org/s/261336/  CC0 1.0
+  lion_growls.wav, di stratcat322. https://freesound.org/s/270383/  CC0 1.0
+  Dino Hiss Dragon Roar, di syrvive. https://freesound.org/s/320345/  CC0 1.0
+  Beast Roar from raw to finish.wav, di cylon8472. https://freesound.org/s/326743/  CC0 1.0
+  clean wet gulps.wav, di Wizage. https://freesound.org/s/418853/  CC0 1.0
+  Humpback whale song, NOAA Fisheries, Passive Acoustics Group. https://www.fisheries.noaa.gov/s3/2023-04/Meno-song-NOAA-PAGroup-13-humpback-clip.mp3  pubblico dominio
+  Sperm whale clicks, NOAA Fisheries, Passive Acoustics Group. https://www.fisheries.noaa.gov/s3/2023-04/Phma-clicks-NOAA-PAGroup-01-sperm-clip.mp3  pubblico dominio
+  Fin whale song, 5x, NOAA Fisheries, Passive Acoustics Group. https://www.fisheries.noaa.gov/s3/2023-04/Baph-song-NOAA-PAGroup-05-x5speed-fin-clip.mp3  pubblico dominio
+  Harbor seal roar, NOAA Fisheries, Passive Acoustics Group. https://www.fisheries.noaa.gov/s3/2023-06/Phvi-roar-NOAA-PAGroup-01-harbor-seal-clip.wav  pubblico dominio
+  Harbor seal roaring in quiet conditions, idrofono, National Park Service, Glacier Bay. https://www.nps.gov/glba/learn/nature/upload/HASE_in_quiet_2020Aug07_1631-2.mp3  pubblico dominio
+  Humpback whale vocalizations, idrofono, National Park Service, Glacier Bay. https://www.nps.gov/nps-audiovideo/audiovideo/b8fc6195-c16f-4508-ba6a-9cb527a85cb2.mp3  pubblico dominio
+  Humpback whale wheezeblow, idrofono, National Park Service, Glacier Bay. https://www.nps.gov/glba/learn/nature/upload/Humpback_whale_wheezeblow_etc_20Sep01-1029.mp3  pubblico dominio
+
+guai.mp3
+  Drain glug.wav, di majorasflask. https://freesound.org/s/137028/  CC0 1.0
+  Crack_of_branch.wav, di Adam_N. https://freesound.org/s/144890/  CC0 1.0
+  Crack of branch 3.wav, di Adam_N. https://freesound.org/s/164472/  CC0 1.0
+  cannon_boom7.wav, di ReadeOnly. https://freesound.org/s/186951/  CC0 1.0
+  WaterDownTheDrain.flac, di qubodup. https://freesound.org/s/188728/  CC0 1.0
+  Stove electric ignition, di leosalom. https://freesound.org/s/234882/  CC0 1.0
+  Howling Wind, di Kodack. https://freesound.org/s/256862/  CC0 1.0
+  Deep Explosion, di Kodack. https://freesound.org/s/258195/  CC0 1.0
+  creaky_Stairs.wav, di vacuumfan7072. https://freesound.org/s/265754/  CC0 1.0
+  gear-spinning-loop, di newagesoup. https://freesound.org/s/336328/  CC0 1.0
+  guitar-twang-muted-a.wav, di JoostDev. https://freesound.org/s/340293/  CC0 1.0
+  Electricity 4, di PureAudioNinja. https://freesound.org/s/341612/  CC0 1.0
+  rip of a rotten bough, close up, H6.wav, di Bini_trns. https://freesound.org/s/354097/  CC0 1.0
+  F4_clothes in the wind.mp3, di Iamgiorgio. https://freesound.org/s/371717/  CC0 1.0
+  Ratchet - Stahlwille - Tighten 1 short, di ldezem. https://freesound.org/s/386207/  CC0 1.0
+  Power hammer - Billeter Klunz 50kg - Suction vent run, di ldezem. https://freesound.org/s/386359/  CC0 1.0
+  Torch - Ignite flame on, di ldezem. https://freesound.org/s/386379/  CC0 1.0
+  Whip Crack Swish, di deleted_user_6479820. https://freesound.org/s/394099/  CC0 1.0
+  Fireplace.wav, di jovanovich. https://freesound.org/s/394754/  CC0 1.0
+  Woosh 7, di ihitokage. https://freesound.org/s/395342/  CC0 1.0
+  Welding_Electric Sparks.wav, di weaveofkev. https://freesound.org/s/396240/  CC0 1.0
+  Meaty Gunshot (Underwater).wav, di morganpurkis. https://freesound.org/s/397986/  CC0 1.0
+  oheň_v_lese_v_noci-flame_in_night_in_woods.wav, di speedyrce. https://freesound.org/s/400407/  CC0 1.0
+  Simple Swoosh_04.wav, di s-cheremisinov. https://freesound.org/s/402238/  CC0 1.0
+  25. Fuego 3.wav, di las98. https://freesound.org/s/409740/  CC0 1.0
+  Hydrophone drain sink metal kitchen suck.wav, di JavierZumer. https://freesound.org/s/422655/  CC0 1.0
+  Woosh_High_Short_01.wav, di moogy73. https://freesound.org/s/425694/  CC0 1.0
+  Big impact.wav, di AudioPapkin. https://freesound.org/s/430977/  CC0 1.0
+
+orchestra.mp3
+  Cello Section - spiccato - D3 (spic_D2_v1_RR1.wav), di Samulis. https://freesound.org/s/372767/  CC0 1.0
+  Cello Section - spiccato - C2 (spic_C1_v2_RR1.wav), di Samulis. https://freesound.org/s/372778/  CC0 1.0
+  Cello Section - vibrato sustain - B2 (susvib_B1_v1_1.wav), di Samulis. https://freesound.org/s/372815/  CC0 1.0
+  Cello Section - vibrato sustain - C2 (susvib_C1_v1_1.wav), di Samulis. https://freesound.org/s/372817/  CC0 1.0
+  Cello Section - vibrato sustain - D3 (susvib_D2_v1_1.wav), di Samulis. https://freesound.org/s/372819/  CC0 1.0
+  Cello Section - vibrato sustain - D5 (susvib_D4_v1_1.wav), di Samulis. https://freesound.org/s/372820/  CC0 1.0
+  Cello Section - vibrato sustain - E#3 (susvib_F2_v1_1.wav), di Samulis. https://freesound.org/s/372824/  CC0 1.0
+  Cello Section - tremolo - C4 (trem_C3_v2_1.wav), di Samulis. https://freesound.org/s/372857/  CC0 1.0
+  Cello Section - tremolo - E2 (trem_E1_v2_1.wav), di Samulis. https://freesound.org/s/372860/  CC0 1.0
+  F Horn - sustain - A3 (MOHorn_sus_A2_v3_1.wav), di Samulis. https://freesound.org/s/373261/  CC0 1.0
+  F Horn - sustain - D3 (MOHorn_sus_D2_v4_1.wav), di Samulis. https://freesound.org/s/373269/  CC0 1.0
+  Glockenspiel - C6 (glock_medium_C6.wav), di Samulis. https://freesound.org/s/373365/  CC0 1.0
+  Harp - A2 (KSHarp_A2_mf.wav), di Samulis. https://freesound.org/s/373555/  CC0 1.0
+  Harp - A4 (KSHarp_A4_mf.wav), di Samulis. https://freesound.org/s/373556/  CC0 1.0
+  Harp - D2 (KSHarp_D2_mf.wav), di Samulis. https://freesound.org/s/373564/  CC0 1.0
+  Harp - D4 (KSHarp_D4_mf.wav), di Samulis. https://freesound.org/s/373565/  CC0 1.0
+  Harp - D6 (KSHarp_D6_mf.wav), di Samulis. https://freesound.org/s/373566/  CC0 1.0
+  Harp - E5 (KSHarp_E5_mf.wav), di Samulis. https://freesound.org/s/373568/  CC0 1.0
+  Timpani - A#2 (Timpani2_Hit_v4_rr1_Sum.wav), di Samulis. https://freesound.org/s/373919/  CC0 1.0
+  Timpani - rolls - F2 (Timpani1_Roll_v5_rr1_Sum.wav), di Samulis. https://freesound.org/s/373943/  CC0 1.0
+  Tuba - sustain - A#1 (Tuba3_sus_A#0_v3_rr1_Mid.wav), di Samulis. https://freesound.org/s/374265/  CC0 1.0
+  Tuba - sustain - D3 (Tuba3_sus_D2_v3_rr1_Mid.wav), di Samulis. https://freesound.org/s/374269/  CC0 1.0
+  Viola Section - vibrato sustain - E#4 (ViolaEns_susvib_F3_v2_1.wav), di Samulis. https://freesound.org/s/374462/  CC0 1.0
+  Cymbals (susp_hit_softmall_roll2_cresc.wav), di Samulis. https://freesound.org/s/375519/  CC0 1.0
+  Gong (gong_hit_mf.wav), di Samulis. https://freesound.org/s/375533/  CC0 1.0
+  Bell Tree (bell_tree_metalscrape1.wav), di Samulis. https://freesound.org/s/375595/  CC0 1.0
+
+mezzi.mp3 (elicottero; tagliato da pipeline/suoni_mezzi.py)
+  Helicopter Loop.flac, di qubodup. https://freesound.org/s/187678/  CC0 1.0
+  Inside of a Helicopter.mp3, di waxsocks. https://freesound.org/s/500373/  CC0 1.0
+  Turbine, acqua sotto le pale e argano: generati dal gioco o presi dalle strisce qui sopra
