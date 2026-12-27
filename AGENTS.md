@@ -74,6 +74,7 @@ Da non rompere:
 - Ogni file porta anche punti e misure che il gioco legge (per esempio `ver` verricello, `far` faro, `moz` mozzo, `vol` volante, `man` manette, `sch` schermi, `fo` e `fe` fogli delle scritte) e pezzi con un nome: prima di spostare, rinominare o togliere, cerca il nome in `src/`.
 - I pezzi hanno due livelli di dettaglio: i particolari minuti vanno nel livello vicino. Il gioco deve restare a 60 fotogrammi al secondo sul computer del proprietario.
 - L'elicottero di riserva nell'hangar e la seconda moto d'acqua alla base usano gli stessi modelli.
+- I fari stanno nel codice (`LUCI` in `src/vedetta.js`, `LU` in `src/leggeri.js`), la forma nei file `.json`: se alzi o allunghi un pezzo, una luce può restare dietro una parete e accenderla da vicinissimo. Dopo ogni modifica alla forma di un mezzo fai una fotografia di notte dal posto di guida e una da fuori: chi guida non deve restare abbagliato.
 
 ## Dopo ogni modifica
 `bash strumenti/controlla.sh` e `node strumenti/partita.cjs` (con `MONDO=1` e `MONDO=2` davanti le altre due mappe).
