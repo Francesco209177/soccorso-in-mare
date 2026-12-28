@@ -16,17 +16,22 @@
 <div class="hud gio" id="radio" aria-live="polite"><b></b><span></span></div>
 <div id="carta" hidden><canvas id="carC" width="1040" height="680" aria-label="Carta nautica della zona"></canvas></div>
 <div id="rosso"></div>
-<section class="pnl" id="porto" aria-label="Base" hidden>
-<header><div class="tit"><h2 id="baN">Base del Corvo</h2><div class="grado" id="grN"></div><div class="enc" id="encL"></div></div><div class="conti"><div><b id="cS">0</b>persone salvate</div><div><b id="cN">0</b>uscite</div></div></header>
-<div class="corpo"><div class="colo">
-<h3>La mappa</h3><div class="tabs" id="mapL"></div><p class="nota" id="mapD"></p>
-<h3>La chiamata</h3><div id="misL"></div>
-</div><div class="colo">
-<h3>Con cosa esci</h3><div id="mezL"></div>
-<h3>Il mare</h3><div class="tabs" id="marL"></div><p class="nota" id="marD"></p>
-<ul class="dati" id="dati"></ul>
-</div></div>
-<footer><button class="go" id="salpa">Decolla</button><button id="aTur" title="Aspetta la chiamata in sala pronti: quando suona l'allarme corri al mezzo">Turno di guardia</button><button id="aPie">A piedi nella base</button><button id="aLib">Mare libero</button></footer>
+<div id="lobV" aria-hidden="true"></div>
+<section class="lob" id="porto" aria-label="Lobby" data-t="gioca" hidden>
+<div class="lobA" aria-hidden="true"></div>
+<header class="lobT"><div class="lobL"><svg viewBox="-100 -100 200 200" aria-hidden="true"><circle r="100" fill="#f3f2ec"/><g fill="none" stroke="#ff6b2c" stroke-width="25"><path d="M-32.500-77.500A84 84 0 0 1 32.500-77.500"/><path d="M77.500-32.500A84 84 0 0 1 77.500 32.500"/><path d="M32.500 77.500A84 84 0 0 1-32.500 77.500"/><path d="M-77.500 32.500A84 84 0 0 1-77.500-32.500"/></g><circle r="68" fill="#0b3c48"/><path d="M-66 18C-46 4-30 10-12 22 8 34 32 32 64 10 60 44 34 68 0 68S-62 46-66 18z" fill="#2f8c98"/><path d="M54-16Q40-25 29-20 14-16 2-13-12-46-50-50-34-40-31-32-44-36-52-35-34-24-27-14-42-8-56 2-36 2-18-1 4 8 22-3 34-8 41-12z" fill="#f3f2ec"/></svg><div><b>Soccorso in mare</b><span id="baN">Base del Corvo</span></div></div>
+<nav id="lobN" role="tablist" aria-label="Schede"><kbd>Q</kbd><button role="tab" data-t="gioca" aria-selected="true">Gioca</button><button role="tab" data-t="mezzi">Mezzi</button><button role="tab" data-t="squadra">Squadra</button><button role="tab" data-t="carriera">Carriera</button><button role="tab" data-t="opzioni">Opzioni</button><kbd>E</kbd></nav>
+<button id="lobG" title="La tua carriera"><span id="lobGa"></span><span class="chi"><b id="lobNo"></b><i id="lobGr"></i><u><s id="lobBa"></s></u><em id="lobFa"></em></span></button></header>
+<div class="lobS on" data-in="gioca"><h3>La mappa</h3><div class="mappe" id="mapL"></div><p class="nota" id="mapD"></p><h3>La chiamata</h3><div id="misL"></div></div>
+<div class="lobS" data-in="mezzi" id="lobM"><p class="occ" id="lobM1"></p><h2 id="lobM2"></h2><p id="lobMd"></p><div id="lobMs"></div><ul class="cose" id="lobMc"></ul><button class="go" id="lobMe">Esci con questo</button></div>
+<div class="lobS" data-in="squadra"><h2>Il tuo soccorritore</h2><p class="nota">Lo ritrovi al varco della motovedetta, al timone del gommone e della moto, e appeso al verricello.</p><div class="nome"><input id="lobNm" aria-label="Il tuo nome" maxlength="18" placeholder="Come ti chiami?" autocomplete="off" spellcheck="false"><button id="lobCa">Prova a caso</button></div><div id="lobVo"></div></div>
+<div class="lobS" data-in="carriera"><h2>Carriera</h2><div class="conti" id="lobNu"></div><h3>Gradi</h3><ol id="lobSc"></ol></div>
+<div class="lobS dx" data-in="carriera"><h3>Encomi <span id="lobEc"></span></h3><ul id="lobEn"></ul><h3>Ultime uscite</h3><ul id="lobDi"></ul></div>
+<div class="lobS largo" data-in="opzioni"><h2>Opzioni</h2><div id="lobOp"></div></div>
+<p class="aiu" data-in="mezzi squadra">Trascina per girare, rotella per avvicinare</p>
+<footer class="lobB"><div id="mezL" class="on" data-in="gioca mezzi"></div>
+<div class="via on" data-in="gioca"><h3>Il mare</h3><div id="marL"></div><p class="nota" id="marD"></p><ul class="dati" id="dati"></ul><button class="go" id="salpa">Decolla</button><div class="altri"><button id="aTur" title="Aspetta la chiamata in sala pronti: quando suona l'allarme corri al mezzo">Turno di guardia</button><button id="aPie">A piedi nella base</button><button id="aLib">Mare libero</button></div></div></footer>
+<div hidden><div id="grN"></div><div id="encL"></div><b id="cS"></b><b id="cN"></b></div>
 </section>
 <div id="pie" hidden><i id="pieX"></i><div id="pieP" hidden><kbd>E</kbd><b id="pieN"></b></div><div id="pieD" aria-live="polite"><b id="pieC"></b><span id="pieT"></span></div><div id="pieA"><span><kbd>W A S D</kbd> cammina</span><span><kbd>Mouse</kbd> <i id="pieM">guarda (un clic, oppure tieni premuto)</i></span><span><kbd>Maiusc</kbd> corri</span><span><kbd>E</kbd> usa</span><span class="noTur"><kbd>T</kbd> cambia ora</span><span><kbd>Esc</kbd> menu</span></div><i id="turL" aria-hidden="true"></i><div id="tur" hidden aria-live="polite"><b id="turA"></b><span id="turN"></span><span id="turM"></span><i id="turT"></i></div><div id="turG" hidden><svg id="turF" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0-9.5 7.5 8 0 3.6-7.5 8Z"/></svg><span id="turD"></span></div><button id="pieE">Torna al menu <kbd>Esc</kbd></button></div>
 <section class="pnl" id="esito" aria-label="Fine uscita" hidden>

@@ -42,7 +42,7 @@ function fai(k,D){const M=MEZ,J=D.J,g=new T.Group(),c=s.k[k]={k,D,J,g,cf:CF[k],b
  c.sch=M.schermi(J.sch,(gx,i,w,h)=>VED.schermo(gx,k==='gom'?[1,4,9][i]:8,w,h),g);return c}
 /* due di equipaggio per tutti e due i mezzi: 0 governa, 1 recupera. Giubbotto giallo e casco come sulla motovedetta */
 function gente(){if(!GENTE)return;
- s.eq=[0,1].map(i=>{const P=FIG.crea('mozzo',i+1),n=new Naufrago('mozzo',P);P.g.visible=false;n.i=i;n.st='s';n.sl=1;n.px=0;n.wk=0;return n})}
+ s.eq=[0,1].map(i=>{const P=i?FIG.crea('mozzo',2):FIG.tuo('mozzo'),n=new Naufrago('mozzo',P);if(!i)FIG.mio(n,'mozzo');P.g.visible=false;n.i=i;n.st='s';n.sl=1;n.px=0;n.wk=0;return n})}
 /* ── chi non si guida sta fermo al suo posto ── */
 const orm=(k=MZ.pic)=>{const[X,Z]=PIAZ.porto(...POSTI[k]),m=k==='moto';return{x:X,z:Z,a:PIAZ.orm.a+(m?Math.PI:0),s:m?1:0}};   // s: un verso solo (la moto entra di prua)
 const posto=k=>{const o=k==='ved'?PIAZ.orm:orm(k),w=HB(o.x,o.z);return[w.x,w.z,o.a]};

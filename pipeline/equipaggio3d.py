@@ -4,7 +4,7 @@ uso: python equipaggio3d.py USCITA LAVORO PYTHON_CON_BPY CARTELLA_MESHOPTIMIZER 
 import sys,os
 QUI=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,QUI)
 OUT,TMP,BPY,MESHOPT=sys.argv[1:5];VEL='veloce' in sys.argv;os.makedirs(TMP,exist_ok=True)
-MAT='giubba giubba2 cordnera fettnera strisce guscio guscio2 bordo visiera imbott plastica nero gomma suola suola2 acciaio lente luce schermo tasto cima arancio giallo rosso dec qua qual quas'.split()
+MAT='giubba giubba2 cordnera fettnera strisce guscio guscio2 bordo visiera imbott plastica nero gomma suola suola2 acciaio lente luce schermo tasto cima arancio giallo rosso dec qua qual quas chioma fascia'.split()
 exec(open(QUI+'/mezzi_kit.py').read());exec(open(QUI+'/interni_kit.py').read())
 from scipy.interpolate import RectBivariateSpline
 OSSO=dict(torace=(0,1.181,.0212),testa=(0,1.4999,.0365),bacino=(0,.9315,.0209),gam=(.1311,.4676,-.0111),pie=(.1748,.0848,-.0298),cos=(.1343,.8631,0.))
@@ -209,6 +209,26 @@ q=tc(-1.75,.950,.004);prisma(n,q,rett(.016,.070,.006,4),.014,'nero',0,0,0,.004);
 O=np.array(OSSO['cos'])
 def pcos(a,y,e=0.):t=(y-.70)/.10;return np.stack([.104+.004*t+(.100+.004*t+e)*np.sin(a),np.full(np.shape(a),y)+.030*np.sin(np.asarray(a)-.3)*1.,.017+(.111+e)*np.cos(a)],-1)-O
 n='cosc';a=np.linspace(-PI,PI,57);C=pcos(a,.735,.002);ar_(n,nastro(C,nor((C+O-np.array((.104,0,.017)))*np.array((1,0,1))),np.full(57,.046),np.full(57,.0034)),'fettnera',ang=50);p0=pcos(np.float64(.55),.735,.005);X=pcos(np.float64(.60),.735,.005)-pcos(np.float64(.50),.735,.005);fibbia(n,Piano(p0,X,(0,1,0)),.95)
-Q=dict(giub=(.80,.13),gile=(.85,.2),casco=(.85,.16),cascop=(.85,.16),stiv=(1.,.3),gamb=(1.,.3),gino=(.9,.3),cint=(1.,.25),cosc=(1.,.4),dec_giub=(1.,.5),dec_gile=(1.,.5),dec_casco=(1.,.5),dec_cascop=(1.,.5))
+# ========== CAPELLI DELLA DONNA: fascia sull'attaccatura e coda col suo elastico. Misurati sul corpo di donna, origine sul SUO osso della testa: non vanno stretti
+TD=np.array((0,1.4653,.0446))
+DF=[-.018,-.012,-.006,0,.006,.012,.018];RF=[[.0936,.0934,.0908,.0862,.0874,.0885,.0885,.0905,.0981,.1009,.1044,.1059,.1063],[.0920,.0919,.0891,.0853,.0878,.0882,.0884,.0908,.0979,.1013,.1050,.1064,.1075],[.0898,.0895,.0876,.0851,.0881,.0882,.0884,.0910,.0981,.1020,.1049,.1071,.1076],
+ [.0893,.0889,.0873,.0852,.0878,.0878,.0888,.0918,.0978,.1017,.1048,.1066,.1077],[.0890,.0886,.0872,.0852,.0865,.0867,.0888,.0926,.0976,.1018,.1040,.1059,.1069],[.0877,.0870,.0861,.0845,.0851,.0847,.0878,.0929,.0973,.1017,.1038,.1050,.1056],[.0860,.0854,.0839,.0835,.0832,.0830,.0867,.0915,.0958,.1012,.1032,.1041,.1049]]
+rf=RectBivariateSpline(DF,np.arange(0,181,15),RF,kx=2,ky=3,s=.000022);n='fascia';m=65 if VEL else 97;a=np.linspace(-PI,PI,m);g=np.degrees(np.abs(a))
+def yfa(z):return 1.560+(z+.06)/.19*.040
+def pfa(dy,e):r=rf.ev(np.full(m,dy),g)+.0010+e;z=.045+r*np.cos(a);return np.stack([r*np.sin(a),yfa(z)+dy,z],-1)-TD
+hf=np.linspace(-.0160,.0160,9);sp=.0030*(1-np.abs(hf/.0160)**5)+.0003;S=np.stack([pfa(d,-.0012) for d in hf[::-1]]+[pfa(d,e) for d,e in zip(hf,sp)],1);ar_(n,loft(S,None,(1,1)),'fascia',ang=60)
+for k in(1,-1):ar_(n,loft(np.stack([pfa(k*.0110+d,.0028*(1-abs((k*.0110+d)/.0160)**5)+.0003+e) for d,e in((-.0010,.0),(-.0008,.0007),(.0008,.0007),(.0010,.0))],1),None,(1,1)),'strisce',ang=60)
+n='coda';M=26 if VEL else 44;K=36 if VEL else 72;C=curva(np.array([(0,1.572,-.046),(0,1.578,-.070),(0,1.574,-.092),(0,1.548,-.112),(0,1.502,-.121),(0,1.452,-.116),(.004,1.400,-.103),(.006,1.372,-.096)]),M)-TD
+l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(C,axis=0),axis=1))];q=l/l[-1];rr=interp(q,[0,.08,.15,.27,.45,.66,.85,1.],[.0150,.0128,.0110,.0195,.0232,.0212,.0140,.0028]);X_,Y_,_t=assi(C,(1,0,0));ph=np.linspace(0,2*PI,K,False)
+rng=np.random.default_rng(5);fa=rng.uniform(0,2*PI,4);S=np.zeros((M,K,3))
+for i in range(M):
+    tw=ph+1.1*q[i];e=1+(.085*np.sin(6*tw+fa[0])+.055*np.sin(11*tw+fa[1]+q[i]*2)+.040*np.sin(19*tw+fa[2]-q[i]*3))*sst(.10,.24,q[i])+.05*math.sin(q[i]*9)*np.sin(2*tw);R_i=rr[i]*e;S[i]=C[i]+X_[i]*(R_i*np.cos(ph)*1.12)[:,None]+Y_[i]*(R_i*np.sin(ph)*.88)[:,None]
+ar_(n,loft(S,None,(1,1)),'chioma',ang=75)
+for j,(a0,b0,rc) in enumerate(((.7,.0,.0030),(2.3,.10,.0026),(3.9,-.06,.0028),(5.4,.04,.0024))):   # quattro ciocche che sfuggono alla coda
+    s0=np.linspace(.20,.99-.05*j,16);i0=s0*(M-1);w=np.stack([np.interp(i0,np.arange(M),C[:,d]) for d in range(3)],1);xx=np.stack([np.interp(i0,np.arange(M),X_[:,d]) for d in range(3)],1);yy=np.stack([np.interp(i0,np.arange(M),Y_[:,d]) for d in range(3)],1);rk=np.interp(i0,np.arange(M),rr);b_=a0+1.3*s0+b0
+    tubi(n,w+xx*((rk*1.10+.0012)*np.cos(b_))[:,None]+yy*((rk*.92+.0012)*np.sin(b_))[:,None],np.linspace(rc,.0007,16),'chioma',7)
+i=int(round(.115*(M-1)));_a=(X_[i],Y_[i],nor(C[i+1]-C[i-1]))
+for k in(-1,0,1):anello(n,.0132,.0030,'fascia',C[i]+_a[2]*k*.0044,_a,28,7)
+Q=dict(fascia=(1.,.35),coda=(1.,.3),giub=(.80,.13),gile=(.85,.2),casco=(.85,.16),cascop=(.85,.16),stiv=(1.,.3),gamb=(1.,.3),gino=(.9,.3),cint=(1.,.25),cosc=(1.,.4),dec_giub=(1.,.5),dec_gile=(1.,.5),dec_casco=(1.,.5),dec_cascop=(1.,.5))
 FE=fogli(FOGE,QUAE,2048)
 scrivi('equipaggio.json',Q,dict(fe=FE,osso={k:list(v) for k,v in OSSO.items()}),dist=.10)

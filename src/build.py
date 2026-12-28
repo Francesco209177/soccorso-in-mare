@@ -1,8 +1,8 @@
 """Costruisce index.html: motore (index.src.html) + stili, pannelli e moduli. Uso: python3 src/build.py
 Tutti i moduli finiscono nello stesso <script type="module">: niente import/export fra loro, niente nomi doppi a livello alto."""
 import json,pathlib
-MODULI=('barca.js','porto.js','tropici.js','flotta.js','corpi.js','vita.js','pescatori.js','persone.js','andatura.js','naufraghi.js','plancia.js','suono.js','braccia.js','pezzi.js','umano.js','quadri.js','mezzi.js','figure.js','vedetta.js','base.js','soccorso.js','elicottero.js','scaletta.js','recupero.js','suono_mezzi.js','leggeri.js','sbarco.js','gioco.js','indizi.js','storie.js','scuola.js','piedi.js','turno.js','gradi.js','prova.js')
-STILI=('gioco.css',)
+MODULI=('barca.js','porto.js','tropici.js','flotta.js','corpi.js','vita.js','pescatori.js','persone.js','andatura.js','naufraghi.js','plancia.js','suono.js','braccia.js','pezzi.js','umano.js','quadri.js','mezzi.js','figure.js','vedetta.js','base.js','soccorso.js','elicottero.js','scaletta.js','recupero.js','suono_mezzi.js','leggeri.js','sbarco.js','gioco.js','indizi.js','storie.js','scuola.js','piedi.js','turno.js','gradi.js','lobby.js','prova.js')
+STILI=('gioco.css','lobby.css')
 PANNELLI=('gioco.html',)
 d=pathlib.Path(__file__).resolve().parent
 leggi=lambda l:''.join((d/n).read_text(encoding='utf-8') for n in l)

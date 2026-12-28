@@ -1,0 +1,102 @@
+/* ───────── La lobby ───────── */
+.lob{position:fixed;inset:0;z-index:4;pointer-events:none;--or:#ff6b2c;--gh:#8fd8ca;--ve:rgba(7,17,21,.74);--ri:rgba(143,216,202,.20);--mar:clamp(18px,2.2vw,46px);--sx:clamp(318px,24.5vw,440px);color:#eef3f2;font-size:clamp(14px,.86vw,16.5px)}
+.lob[hidden]{display:none}
+.lob>*{pointer-events:auto}
+.lobA{position:absolute;inset:0;cursor:grab;background:linear-gradient(90deg,rgba(5,13,17,.86) 0,rgba(5,13,17,.62) 21%,rgba(5,13,17,.16) 38%,transparent 50%),linear-gradient(0deg,rgba(5,13,17,.80) 0,rgba(5,13,17,.34) 20%,transparent 38%),linear-gradient(180deg,rgba(5,13,17,.78) 0,transparent 17%)}
+.tira .lobA{cursor:grabbing}
+.lob[data-t=opzioni] .lobA{background:linear-gradient(90deg,rgba(5,13,17,.94) 0,rgba(5,13,17,.86) 46%,rgba(5,13,17,.24) 64%,transparent 78%),linear-gradient(180deg,rgba(5,13,17,.78) 0,transparent 17%)}
+.lob[data-t=squadra] .lobA{background:linear-gradient(90deg,rgba(5,13,17,.95) 0,rgba(5,13,17,.86) 23%,rgba(5,13,17,.20) 38%,transparent 50%),linear-gradient(180deg,rgba(5,13,17,.78) 0,transparent 17%)}
+.lob[data-t=carriera] .lobA{background:linear-gradient(90deg,rgba(5,13,17,.88) 0,rgba(5,13,17,.62) 22%,transparent 42%,transparent 58%,rgba(5,13,17,.62) 78%,rgba(5,13,17,.88) 100%),linear-gradient(180deg,rgba(5,13,17,.78) 0,transparent 17%)}
+#lobV{position:fixed;inset:0;z-index:3;background:#071115;opacity:0;pointer-events:none;transition:opacity .16s ease-out}#lobV.on{opacity:1}
+.lob button{min-height:0;border-radius:0;transition:background .16s,color .16s,border-color .16s,transform .16s,box-shadow .16s}
+.lob h2,.lob h3,.lob b{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:600}
+.lob h2{font-size:clamp(30px,2.5vw,46px);line-height:1;margin:0 0 10px;letter-spacing:.005em}
+.lob h3{font-size:1.06em;line-height:1.2;margin:0 0 9px;letter-spacing:.09em;text-transform:uppercase;color:var(--gh)}
+.lob .nota{margin:9px 0 0;color:#c2d0d1;font-size:.97em;line-height:1.36}
+/* in alto: chi siamo, le schede, chi gioca */
+.lobT{position:absolute;left:0;right:0;top:0;height:clamp(62px,8.6vh,88px);padding:0 var(--mar);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;pointer-events:none!important}
+.lobT>*{pointer-events:auto}
+.lobL{display:flex;align-items:center;gap:13px;pointer-events:none!important}.lobL svg{width:clamp(38px,3vw,52px);height:auto;flex:none;filter:drop-shadow(0 2px 8px rgba(0,0,0,.5))}
+.lobL b{display:block;font-size:clamp(21px,1.6vw,29px);line-height:1;letter-spacing:.01em;white-space:nowrap}.lobL span{display:block;color:#c2d0d1;font-size:.95em;margin-top:4px;white-space:nowrap}
+#lobN{display:flex;align-items:center;gap:2px}#lobN kbd{font:600 13px/20px "Barlow Condensed",sans-serif;border:1px solid rgba(255,255,255,.35);border-radius:4px;padding:0 6px;color:#c2d0d1;margin:0 8px}
+#lobN button{position:relative;background:none;font:600 clamp(17px,1.28vw,23px)/1 "Barlow Condensed",sans-serif;letter-spacing:.045em;text-transform:uppercase;color:#b4c4c6;padding:0 clamp(10px,1.1vw,21px);height:44px}
+#lobN button::after{content:"";position:absolute;left:18%;right:18%;bottom:2px;height:3px;background:var(--or);transform:scaleX(0);transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+#lobN button:hover{color:#fff}#lobN button[aria-selected=true]{color:#fff}#lobN button[aria-selected=true]::after{transform:scaleX(1)}
+#lobG{justify-self:end;display:flex;align-items:center;gap:12px;background:none;text-align:left;padding:5px 10px 5px 14px;height:auto;line-height:1.2}#lobG:hover{background:rgba(143,216,202,.10)}
+#lobGa svg{fill:#f0b94e;display:block}#lobG .chi{display:grid;gap:0;min-width:148px}#lobG b{font-size:1.32em;line-height:1.05;white-space:nowrap}#lobG i,#lobG em{font-style:normal;color:#c2d0d1;font-size:.87em;line-height:1.3;white-space:nowrap}#lobG u{display:block;height:4px;background:rgba(255,255,255,.18);margin:3px 0 1px;text-decoration:none}#lobG s{display:block;height:100%;background:#f0b94e;text-decoration:none;transition:width .5s}
+/* colonne laterali: entrano ed escono con la loro scheda */
+.lobS{position:absolute;left:var(--mar);top:calc(clamp(62px,8.6vh,88px) + 1.6vh);bottom:max(20px,2.6vh);width:var(--sx);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#48626a transparent;padding-right:6px}
+.lobS.dx{left:auto;right:var(--mar)}
+.lob [data-in]{opacity:0;visibility:hidden;transform:translateX(-22px);transition:opacity .2s,transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .2s}.lob .dx[data-in],.lob .via[data-in]{transform:translateX(22px)}.lob #mezL[data-in]{transform:translateY(22px)}
+.lob [data-in].on{opacity:1;visibility:visible;transform:none;transition:opacity .26s .05s,transform .34s .03s cubic-bezier(.2,.8,.2,1)}
+/* mappe */
+.mappe{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.mappe button{position:relative;height:clamp(66px,8.6vh,92px);padding:0;overflow:hidden;background:#0d2026;border:2px solid transparent;text-align:left}
+.mappe button i{position:absolute;inset:0;background:var(--f) center/cover;opacity:.62;transition:opacity .2s,transform .5s}.mappe button::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(4,12,16,.88),transparent 62%)}
+.mappe button span{position:absolute;z-index:1;left:9px;right:6px;bottom:6px;font:600 1.1em/1.02 "Barlow Condensed",sans-serif;color:#fff}.mappe button:hover i{opacity:.95;transform:scale(1.06)}
+.lob .mappe button[aria-pressed=true]{background:#0d2026;color:#fff;border-color:var(--or)}.mappe button[aria-pressed=true] i{opacity:1}
+/* chiamate */
+.lob #misL{display:grid;gap:5px}.lobS>h3:not(:first-child){margin-top:2.1vh}
+.lob #misL .zona{display:grid;grid-template-columns:34px 1fr auto;gap:0 11px;align-items:center;margin:0;padding:8px 13px 8px 9px;background:rgba(9,24,30,.66);border:0;border-left:3px solid transparent;min-height:42px;text-align:left}
+.lob #misL .zona:hover{background:rgba(22,48,57,.82)}
+.mic{width:27px;height:27px;fill:none;stroke:var(--gh);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;justify-self:center}
+.lob #misL .zona b{font-size:1.26em;line-height:1.1}.lob #misL .zona i{font-style:normal;color:#b9c8c9;font-size:.9em;white-space:nowrap}
+.lob #misL .zona span{display:none;grid-column:2/-1;color:#d3dedd;font-size:.95em;line-height:1.36;padding:5px 0 3px}
+.lob #misL .zona[aria-pressed=true]{background:linear-gradient(90deg,rgba(255,107,44,.26),rgba(18,42,50,.88) 62%);border-left-color:var(--or);color:inherit}.lob #misL .zona[aria-pressed=true] span{display:block}.lob #misL .zona[aria-pressed=true] .mic{stroke:#fff;align-self:start;margin-top:1px}
+/* in basso: i mezzi e il via */
+.lobB{position:absolute;left:calc(var(--mar) + var(--sx) + clamp(16px,2vw,40px));right:var(--mar);bottom:max(20px,2.6vh);display:grid;grid-template-columns:minmax(0,1fr) clamp(286px,20.5vw,372px);gap:clamp(16px,2vw,40px);align-items:end;pointer-events:none!important}
+.lobB>*{pointer-events:auto}
+.lob #mezL{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:940px;justify-self:center;width:100%}
+.lob #mezL .zona{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:0;margin:0;height:clamp(104px,14.2vh,150px);padding:10px 13px 11px;background:var(--ve);border:0;border-bottom:3px solid rgba(143,216,202,.28);text-align:left;overflow:hidden}
+.lob #mezL .mez{position:absolute;left:12px;right:12px;top:9px;width:calc(100% - 24px);height:44%;fill:#a9c0c3;opacity:.86;transition:fill .18s,transform .25s cubic-bezier(.2,.8,.2,1)}
+.lob #mezL .zona:hover{background:rgba(20,46,55,.88)}.lob #mezL .zona:hover .mez{transform:translateX(5px);fill:#e6eeed}
+.lob #mezL .zona b{font-size:1.24em;line-height:1.04}.lob #mezL .zona i{font-style:normal;color:#b9c8c9;font-size:.88em;line-height:1.2;margin-top:3px;white-space:normal}.lob #mezL .zona span{display:none}
+.lob #mezL .zona[aria-pressed=true]{background:linear-gradient(0deg,rgba(255,107,44,.34),rgba(14,34,41,.88) 70%);border-bottom-color:var(--or);color:inherit}.lob #mezL .zona[aria-pressed=true] .mez{fill:#fff;opacity:1}
+.lob #mezL .zona:disabled{background:rgba(7,17,21,.6);border-bottom-color:rgba(255,255,255,.10)}.lob #mezL .zona:disabled .mez{fill:#5a6d71}.lob #mezL .zona:disabled b{color:#8d9ea1}.lob #mezL .zona:disabled i{color:#e0a58d}
+.via{display:grid;gap:0;background:linear-gradient(0deg,rgba(6,16,20,.90),rgba(6,16,20,.74));padding:15px 17px 13px;margin:0 -17px 0 0}.via h3{display:flex;justify-content:space-between}
+.lob #marL{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:0}.lob #marL[hidden]{display:none}.lob #marL button{height:36px;padding:0 4px;background:var(--ve);font:600 1.08em/1 "Barlow Condensed",sans-serif;color:#c2d0d1}.lob #marL button:hover{background:rgba(22,48,57,.9)}.lob #marL button[aria-pressed=true]{background:#eef3f2;color:#0d2026}
+.via .nota{margin:7px 0 0;min-height:2.7em}
+.lob .dati{list-style:none;padding:0;margin:9px 0 12px;display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:10px}.lob .dati span{display:block;color:#b4c4c6;font-size:.85em}.lob .dati b{font-size:1.24em;line-height:1.15;white-space:nowrap}
+.lob .go{position:relative;width:100%;height:clamp(58px,7.6vh,78px);background:linear-gradient(180deg,#ff7a35,#e8501a);color:#fff;font:600 clamp(25px,2vw,35px)/1 "Barlow Condensed",sans-serif;letter-spacing:.03em;text-transform:uppercase;clip-path:polygon(0 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%);overflow:hidden;padding:0 18px}
+.lob .go::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.34) 50%,transparent 60%);transform:translateX(-110%)}.lob .go:hover{background:linear-gradient(180deg,#ff8a48,#f25c24);transform:translateY(-1px)}.lob .go:hover::before{transform:translateX(110%);transition:transform .6s}.lob .go:active{transform:translateY(1px)}
+.altri{display:grid;grid-template-columns:repeat(3,auto);gap:6px;margin-top:7px}.altri button{height:38px;padding:0 6px;background:var(--ve);font-size:.93em;line-height:1.05;color:#d3dedd}.altri button:hover{background:rgba(22,48,57,.92);color:#fff}
+/* scheda Mezzi */
+.occ{margin:0 0 2px;font:600 1.14em/1.1 "Barlow Condensed",sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--gh)}
+#lobM h2{font-size:clamp(44px,4.4vw,80px)}#lobM p:not(.occ){margin:0 0 2.4vh;color:#d3dedd;font-size:1.06em;line-height:1.42;max-width:38ch}
+.stat{display:grid;grid-template-columns:1fr auto;gap:0 10px;margin:0 0 1.35vh;color:#c2d0d1}.stat b{color:#fff;font-size:1.16em;line-height:1.1}.stat i{grid-column:1/-1;height:6px;background:rgba(255,255,255,.14);margin-top:5px;overflow:hidden}.stat u{display:block;height:100%;background:linear-gradient(90deg,var(--gh),#e8fbf6);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.cose{list-style:none;margin:2.4vh 0 2.6vh;padding:0;display:grid;gap:6px;color:#e2eaea}.cose li{display:grid;grid-template-columns:15px 1fr;gap:9px;line-height:1.3}.cose li::before{content:"";width:9px;height:9px;margin-top:.36em;background:var(--or);transform:rotate(45deg) scale(.8)}
+#lobM .go{height:clamp(50px,6.4vh,64px);font-size:clamp(20px,1.5vw,26px);max-width:340px}
+/* scheda Squadra */
+.nome{display:grid;grid-template-columns:1fr auto;gap:0 8px;margin:1.6vh 0 2vh;color:#c2d0d1}.nome input{height:46px;background:rgba(9,24,30,.80);border:0;border-bottom:2px solid var(--gh);padding:0 13px;font:600 1.45em/1 "Barlow Condensed",sans-serif;color:#fff;outline:0;user-select:text;-webkit-user-select:text}.nome input:focus{border-bottom-color:var(--or);background:rgba(16,38,46,.92)}.nome input::placeholder{color:#7f979b}
+#lobVo{display:grid;gap:clamp(8px,1.25vh,14px)}.voce{display:grid;grid-template-columns:6.1em minmax(0,1fr);gap:0 10px;align-items:center}.voce>span{color:#eef3f2;font:600 1.16em/1.05 "Barlow Condensed",sans-serif}.voce em{display:block;font:400 .82em/1.25 Barlow,sans-serif;color:#b4c4c6}.pal{display:flex;flex-wrap:wrap;gap:7px}.lob .tinta{width:36px;height:36px;padding:0;border:2px solid rgba(255,255,255,.28);border-radius:50%}.lob .tinta:hover{transform:scale(1.09)}.lob .tinta[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px var(--or)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}.seg button{height:36px;background:rgba(9,24,30,.80);font:600 1.08em/1 "Barlow Condensed",sans-serif;color:#c2d0d1}.seg button:hover{background:rgba(22,48,57,.92)}.lob .seg button[aria-pressed=true]{background:#eef3f2;color:#0d2026}
+#lobCa{height:46px;padding:0 16px;background:rgba(143,216,202,.16);font:600 1.12em/1 "Barlow Condensed",sans-serif;letter-spacing:.02em;white-space:nowrap}#lobCa:hover{background:rgba(143,216,202,.30)}
+.aiu{position:absolute;right:var(--mar);bottom:max(20px,2.6vh);margin:0;color:#c2d0d1;pointer-events:none!important;text-shadow:0 1px 5px #000}
+/* scheda Carriera */
+.lob .conti{display:grid;grid-template-columns:auto auto 1fr;gap:clamp(16px,1.6vw,30px);margin:1.6vh 0 2.6vh}.lob .conti b{display:block;font-size:clamp(34px,2.9vw,52px);line-height:1;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}.lob .conti span{color:#c2d0d1;font-size:.93em}
+#lobSc{list-style:none;margin:0;padding:0;display:grid;gap:5px}#lobSc li{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;min-height:50px;padding:5px 14px 5px 9px;background:rgba(9,24,30,.62);color:#93a7aa}#lobSc svg{fill:#5f7579;justify-self:center}#lobSc b{font-size:1.28em;line-height:1.05}#lobSc span{font-size:.92em}
+#lobSc li.fatto{color:#d3dedd}#lobSc li.fatto svg{fill:#b98f3f}#lobSc li.ora{background:linear-gradient(90deg,rgba(240,185,78,.30),rgba(18,42,50,.88));color:#fff}#lobSc li.ora svg{fill:#f0b94e}
+.lob h3 span{color:#c2d0d1;letter-spacing:.02em;text-transform:none;font-weight:500}
+#lobEn{list-style:none;margin:0 0 2.6vh;padding:0;display:grid;gap:5px}#lobEn li{display:grid;grid-template-columns:42px 1fr;gap:0 12px;align-items:center;padding:6px 12px 7px 8px;background:rgba(9,24,30,.62);color:#93a7aa}#lobEn svg{grid-row:1/3;width:36px;height:36px;justify-self:center;fill:none;stroke:#5f7579;stroke-width:1.6;stroke-dasharray:4 3.4}#lobEn svg path{display:none}#lobEn b{font-size:1.2em;line-height:1.1}#lobEn span{font-size:.92em;line-height:1.25}
+#lobEn li.on{color:#e6eeed}#lobEn li.on svg{stroke:none;fill:#d9a13a}#lobEn li.on svg path{display:block;fill:#5c3d0a}#lobEn li.on b{color:#fff}
+#lobDi{list-style:none;margin:0;padding:0;display:grid;gap:4px}#lobDi li{display:flex;justify-content:space-between;gap:14px;align-items:baseline;padding:6px 12px;background:rgba(9,24,30,.62);border-left:3px solid #b4572a}#lobDi li.ok{border-left-color:#4fb78a}#lobDi li.vuoto{border-left-color:transparent;color:#b9c8c9}#lobDi b{font-size:1.14em;line-height:1.15}#lobDi span{color:#c2d0d1;font-size:.92em;white-space:nowrap}
+/* scheda Opzioni: il pannello della pausa, su due colonne: a sinistra le scelte, a destra i comandi del mezzo scelto */
+.lobS.largo{width:calc(var(--sx)*2 + clamp(28px,3vw,60px))}
+#lobOp .corpo{-webkit-mask-image:none;mask-image:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px clamp(28px,3vw,60px);overflow:visible;padding:0;margin:6px 0 0;align-content:start;grid-auto-rows:max-content}
+#lobOp .corpo>*{grid-column:1}#lobOp .corpo>.tasti{grid-column:2;grid-row:1/span 9;display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0;align-content:start;font-size:1em}#lobOp .corpo>.nota{grid-column:2;grid-row:10;margin:0}
+#lobOp .tasti::before{content:attr(data-n);grid-column:1/-1;font:600 1.06em/1.2 "Barlow Condensed",sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--gh);margin-bottom:3px}#lobOp .tasti li{display:contents}#lobOp .tasti kbd{justify-self:start;background:rgba(143,216,202,.18)}
+#lobOp label.col{display:grid;gap:4px}#lobOp label.col>span{display:flex;justify-content:space-between}#lobOp .chk{display:flex;align-items:center;gap:11px;min-height:28px}
+#lobOp button{height:42px;background:rgba(9,24,30,.80)}#lobOp button:hover{background:rgba(22,48,57,.92)}#lobOp button[aria-pressed=true]{background:#eef3f2;color:#0d2026}
+/* schermi bassi o stretti */
+@media(max-height:820px){.lob{font-size:clamp(13px,.82vw,15px)}.lob #misL .zona{min-height:36px;padding-top:5px;padding-bottom:5px}.via .nota{min-height:0}.altri button{height:34px}}
+@media(max-width:1240px){#lobN kbd,#lobG .chi em{display:none}.lobL span{display:none}#lobG .chi{min-width:104px}.lobT{gap:8px}#lobN button{padding:0 9px}}
+@media(max-width:940px),(orientation:portrait){.lob{overflow-y:auto;pointer-events:auto;background:linear-gradient(0deg,rgba(5,13,17,.92),rgba(5,13,17,.55) 60%,rgba(5,13,17,.3));padding:0 16px 20px;display:flex;flex-direction:column;gap:16px}.lob[hidden]{display:none}.lobA{display:none}.lobT,.lobS,.lobB,.aiu{position:static;width:auto;height:auto}.lobT{grid-template-columns:1fr;padding:14px 0 0;justify-items:start}#lobG{justify-self:start;padding-left:0}#lobN{flex-wrap:wrap}.lob [data-in]:not(.on){display:none}.lobS{overflow:visible;order:2}.lobB{grid-template-columns:1fr;order:1}.lob #mezL{grid-template-columns:repeat(2,1fr)}.lobS.dx{order:3}}
+@media(prefers-reduced-motion:reduce){.lob [data-in],.lob .go::before{transition:none!important}}
+/* la schermata iniziale, con lo stesso vestito: stemma e nome su due righe a sinistra, la barca resta libera a destra */
+#intro{background:linear-gradient(90deg,rgba(5,12,16,.90) 0,rgba(5,12,16,.60) 26%,rgba(5,12,16,.06) 50%,transparent 60%),linear-gradient(0deg,rgba(5,12,16,.62) 0,transparent 34%)}
+#intro .ins{display:flex;align-items:center;gap:clamp(16px,1.9vw,38px);margin-bottom:clamp(16px,2.6vh,30px)}#intro .ins svg{width:clamp(92px,10.6vw,206px);height:auto;flex:none;filter:drop-shadow(0 8px 30px rgba(0,0,0,.55))}
+#intro h1{font-size:clamp(50px,7.1vw,138px);line-height:.86;margin:0;letter-spacing:.004em;white-space:nowrap;text-shadow:0 4px 34px rgba(0,0,0,.55)}
+#intro p{font-size:clamp(16px,1.05vw,20px);max-width:52ch}
+#intro #go{background:linear-gradient(180deg,#ff7a35,#e8501a);font:600 clamp(24px,1.9vw,34px)/1 "Barlow Condensed",sans-serif;letter-spacing:.03em;text-transform:uppercase;min-height:clamp(58px,7.4vh,76px);padding:0 clamp(38px,3.6vw,64px);border-radius:0;clip-path:polygon(0 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%)}#intro #go:hover{background:linear-gradient(180deg,#ff8a48,#f25c24)}#intro #go:disabled{background:#33464c}
+#intro #free{border-radius:0;background:rgba(7,17,21,.72);min-height:clamp(58px,7.4vh,76px);font:600 clamp(19px,1.4vw,25px)/1 "Barlow Condensed",sans-serif;letter-spacing:.02em}#intro #free:hover{background:rgba(22,48,57,.9)}
+@media(max-height:560px){#intro .ins svg{width:76px}#intro h1{font-size:46px}}
