@@ -15,13 +15,17 @@ function zero(){for(const d of s.l){d.n.P.g.visible=false;d.n.cop.visible=false;
 function nuovo(k,x,z,o={}){const n=ZAT.p.find(p=>p.k===k);if(!n)return null;const gg=new T.Group(),c=CORPI.nuovo({g:gg,L:.6,B:.5,dr:.55,bordo:.35,punti:[[0,0,1]],segue:0,deriva:0,c1:3.2});if(!c)return null;c.metti(x,z,rnd(6.28));scene.add(n.P.g);n.P.g.visible=true;n.P.g.scale.setScalar(1);n.T.fill(0);n.st='h';n.om=7;n.omM=9;n.cop.visible=false;n.taz.visible=false;n.u.bagno.value=1;n.boc=0;n.soc=0;
  const i=s.l.length,d={k,n,c,T:o.T??35,vest:o.vest||1,st:'acqua',mente:1,nome:o.nome||NOMI[k],w:rnd(6.28),v:V3(),t:rnd(9),visto:0,luce:LU[i]??=(()=>{const q=MEZ.bagliore(0xf4f8ff,1,scene);return q})(),lp:rnd(1),ch:0,fi:rnd(9,3),rip:0};d.luce.visible=true;s.l.push(d);posaAcqua(d,0);n.subito();return d}
 /* in acqua: il giubbotto tiene il petto a galla. m quanto e' lucido, v quanto sono vicini i soccorsi, o onda addosso */
-function posaAcqua(d,dt){const n=d.n,t=time+d.t,m=d.mente,H=n.g.gi.bacino.y,h=H/.94,Q=nauP_.base(n,0,0,0,0),v=d.vic||0,o=d.ond||0,s1=Math.sin(t*2.1),s2=Math.sin(t*2.1+2.2),ba=.05*Math.sin(t*1.3);
+const posaT=new Float32Array(NQ.n);
+function posaAcqua(d,dt){d.ti=clamp((d.ti||0)+(d.tirato?dt/.9:-dt/.7),0,1);const n=d.n,t=time+d.t,m=d.mente,H=n.g.gi.bacino.y,h=H/.94,Q=nauP_.base(n,0,0,0,0),v=d.vic||0,o=d.ond||0,s1=Math.sin(t*2.1),s2=Math.sin(t*2.1+2.2),ba=.05*Math.sin(t*1.3);
  if(m>.12){const w=t*lerp(2.6,6.4,v*m),br=m*(.35+.65*v)*(1-.6*o)*(d.vento>.35?.2:1),sw=Math.sin(w),gi=d.vento>.3?1:0;   // si sbraccia; sotto le pale si copre il viso
-  Q.bacino(.02*s1,(-.60+.03*Math.sin(t*1.9)-.05*(1-m))*h,-.06,.10+.16*o-.18*(1-m),.10*Math.sin(t*.7),.06*sw*br).schiena(.02-.05*(1-m),0,.05*sw*br,.04,0,.05*sw*br);n.T[13]=-.10-.30*(1-m)-.12*o;
-  Q.piede('S',.15+.05*s1,(-1.34+.09*s1)*h,(-.02+.20*s1)*h,.3,.1,1,.2,.7).piede('D',-.15-.05*s2,(-1.34+.09*s2)*h,(-.02+.20*s2)*h,-.3,.1,1,-.2,.7);
-  if(gi){Q.mano('S',.10,.20*h,.30,-.6,.7,-.2,0,.1,-1,.9,-.3,.2,.5,.5,.3).mano('D',-.52,-.10*h,.14+.10*s1,-.4,-.1,1,0,-1,0,-.8,.3,-.4,.2,.2,.1)}
-  else{Q.mano('S',lerp(.50+.08*s1,.34+.24*sw,br),lerp(-.10+.05*s2,.72,br)*h,lerp(.24+.10*s1,.05,br),lerp(.4,.3*sw,br),lerp(-.1,1,br),lerp(1,.1,br),0,lerp(-1,0,br),lerp(0,1,br),.8,lerp(.3,-.4,br),-.4,.2,.18,.1);
-   const b2=br*sstep(.45,.8,v)*m;Q.mano('D',lerp(-.50-.08*s2,-.32-.20*Math.sin(w+.5),b2),lerp(-.10+.05*s1,.70,b2)*h,lerp(.24+.10*s2,.05,b2),lerp(-.4,.3*sw,b2),lerp(-.1,1,b2),lerp(1,.1,b2),0,lerp(-1,0,b2),lerp(0,1,b2),-.8,lerp(.3,-.4,b2),-.4,.2,.18,.1)}
+  Q.bacino(.02*s1,(-.43+.03*Math.sin(t*1.9)-.05*(1-m))*h,-.06,.10+.16*o-.18*(1-m),.10*Math.sin(t*.7),.06*sw*br).schiena(.02-.05*(1-m),0,.05*sw*br,.04,0,.05*sw*br);n.T[13]=-.10-.30*(1-m)-.12*o;
+  Q.piede('S',.15+.05*s1,(-1.17+.09*s1)*h,(-.02+.20*s1)*h,.3,.1,1,.2,.7).piede('D',-.15-.05*s2,(-1.17+.09*s2)*h,(-.02+.20*s2)*h,-.3,.1,1,-.2,.7);
+  if(gi){Q.mano('S',.10,.36*h,.30,-.6,.7,-.2,0,.1,-1,.9,-.3,.2,.5,.5,.3).mano('D',-.52,-.02*h,.14+.10*s1,-.4,-.1,1,0,-1,0,-.8,.3,-.4,.2,.2,.1)}
+  else{Q.mano('S',lerp(.50+.08*s1,.34+.24*sw,br),lerp(-.02+.05*s2,.86,br)*h,lerp(.24+.10*s1,.05,br),lerp(.4,.3*sw,br),lerp(-.1,1,br),lerp(1,.1,br),0,lerp(-1,0,br),lerp(0,1,br),.8,lerp(.3,-.4,br),-.4,.2,.18,.1);
+   const b2=br*sstep(.45,.8,v)*m;Q.mano('D',lerp(-.50-.08*s2,-.32-.20*Math.sin(w+.5),b2),lerp(-.02+.05*s1,.84,b2)*h,lerp(.24+.10*s2,.05,b2),lerp(-.4,.3*sw,b2),lerp(-.1,1,b2),lerp(1,.1,b2),0,lerp(-1,0,b2),lerp(0,1,b2),-.8,lerp(.3,-.4,b2),-.4,.2,.18,.1)}
+  if(d.ti>.01){/* tirato con la cima: si appoggia all'indietro, la tiene al petto con tutt'e due le mani, le gambe gli vanno dietro */
+   const T_=n.T,K=d.ti,o_=posaT;o_.set(T_);Q.bacino(.02*s1,(-.40+.02*s2)*h,-.16,-.42+.05*s1,0,.05*s1).schiena(.10,0,.03*s1,.16,0,.03*s1);n.T[13]=.10;Q.piede('S',.13,(-.98+.05*s1)*h,(.52+.07*s2)*h,.25,.5,1,.15,.2).piede('D',-.13,(-1.02-.05*s1)*h,(.44-.07*s2)*h,-.25,.5,1,-.15,.2);
+   Q.mano('D',-.02,(.15+.02*s1)*h,.40,.75,.25,.45,0,.4,-.9,-.8,-.7,-.1,1.4,1.4,.8).mano('S',.03,(.07+.02*s1)*h,.33,-.75,.25,.45,0,.4,-.9,.8,-.7,-.1,1.4,1.4,.8);for(let i=0;i<NQ.n;i++)if(i!==4&&i!==NQ.pS+6&&i!==NQ.pD+6)T_[i]=lerp(o_[i],T_[i],K)}
   n.soc=m<.5?.45:0;n.boc=m>.4?(d.ch>0?.75*Math.abs(Math.sin(t*7)):.12*o):.15}
  else{Q.bacino(0,(-.44+ba*.5)*h,-.10,-.62+.05*s1,0,.05*Math.sin(t*.8)).schiena(-.10,0,.03*s1,-.10,0,0);n.T[13]=-.45;Q.piede('S',.17,(-1.16+.03*s1)*h,.30*h,.3,.6,1,.3,1.0).piede('D',-.16,(-1.19-.03*s1)*h,.24*h,-.3,.6,1,-.3,1.0);Q.mano('S',.62,(-.06+ba)*h,-.02,.9,-.05,.2,0,1,0,.2,-.8,-.5,.35,.4,.2).mano('D',-.60,(-.08-ba)*h,.06,-.9,-.05,.3,0,1,0,-.2,-.8,-.5,.35,.4,.2);n.soc=1;n.boc=.2}}
 /* il razzo rosso a paracadute */
@@ -43,7 +47,7 @@ function passo(dt){razzoStep(dt);if(dt<=0||!s.l.length)return;const m=MZ.pos(),L
    // onda che passa sopra: chi e' basso sull'acqua per un attimo va sotto
    const vv=pV[c.pt[0].s];d.ond=clamp((d.ond||0)+(clamp(Math.abs(vv)/4.5-.15,0,1)-(d.ond||0))*dt*3,0,1);
    {const r=ROT.rot.value,e=r.w>.05?Math.hypot(c.p.x-r.x,c.p.z-r.y)/r.z:9;d.vento=(d.vento||0)+((e<1.9?r.w:0)-(d.vento||0))*dt*2.5}
-   P.g.position.set(c.p.x,c.p.y-.02-.06*(1-d.mente),c.p.z);
+   P.g.position.set(c.p.x,lerp(c.p.y,h,.55)-.02-.06*(1-d.mente),c.p.z);
    // si inclina con la pendenza dell'onda
    const am=d.am=(d.am||0)+(clamp(-vv*.05,-.22,.22)-(d.am||0))*(1-Math.exp(-dt*4));q1.setFromAxisAngle(SU_,d.w);P.g.quaternion.setFromEuler(pzE_.set(am*Math.cos(windA-d.w),d.w,am*Math.sin(windA-d.w)*.8,'YXZ'));
    const cd=camera.position.distanceTo(P.g.position),lo=cd>34?1:0;if(lo!==n.l)n.lod(lo);d.cd=cd;P.g.visible=cd<900;

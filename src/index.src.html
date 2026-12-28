@@ -1345,7 +1345,7 @@ let AC,A={},sound=true;
 /* ───────── Fisica della barca ───────── */
 const B={p:V3(0,0,0),v:V3(),q:new T.Quaternion(),w:V3(),spd:0,slam:0,wasIn:1};
 /* numeri della barca: yb fondo, dm e dr pescaggio massimo e di riposo, c1 c2 smorzamento, ip ir inerzie, sp spinta, re resistenza, pl planata, h1 h2 altezze della ripresa */
-const FB0={yb:1.3,dm:3.3,dr:1.95,dz:1.2,c1:1.5,c2:1.9,ip:34,ir:13,sp:1.75,re:.0175,rl:.05,pl:0,sb:.012,ti:.30,h1:2.6,h2:2.9,k1:.45,k2:.8,kd:1,pr:1.6,rm:1,tv:99,af:0,hc:0},   // af: quanto frena la prua che si infila nell'onda (mezzi leggeri); hc: quanto sale la ripresa col mare grosso
+const FB0={yb:1.3,dm:3.3,dr:1.95,dz:1.2,c1:1.5,c2:1.9,ip:34,ir:13,sp:1.75,re:.0175,rl:.05,pl:0,sb:.012,ti:.30,h1:2.6,h2:2.9,k1:.45,k2:.8,kd:1,pr:1.6,rm:1,tv:99,af:0,hc:0,ra:3.4},   // af: quanto frena la prua che si infila nell'onda (mezzi leggeri); hc: quanto sale la ripresa col mare grosso; ra: con che forza torna dritta da ribaltata
  /* i tre pescherecci in mare: Maestrale onesto, Tramontana lunga, pesante e potente che taglia l'onda, Levante lenta e tonda che ci sale sopra e rolla morbida */
  FBM=[{},{c1:1.62,c2:2.15,ip:46,ir:18,sp:2.08,re:.0166,rl:.052,sb:.010,ti:.27,h1:3.05,h2:3.3,kd:1.10,rm:.9},{c1:1.75,c2:2.25,ip:30,ir:14.5,sp:1.46,re:.0192,rl:.046,sb:.014,ti:.33,h1:2.4,h2:2.75,kd:.96}],FB={...FB0};
 /* sonde di galleggiamento: si rifanno sullo scafo montato */
@@ -1369,9 +1369,10 @@ function physics(dt){const n=Math.max(1,Math.ceil(dt/.008)),h=dt/n;let sl=0;
   B.v.x=fx*vf+rx*vr;B.v.z=fz*vf+rz*vr;B.spd=vf;
   const yaw=-B.rud*G.tim*(.35+Math.min(Math.abs(vf),FB.tv)*.16)*(vf<-.3?-1:1)*wetS*FB.ti;
   // coppie in assi barca
-  Tq.applyQuaternion(qi);const wl=t2.copy(B.w).applyQuaternion(qi);const up=t1.set(0,1,0).applyQuaternion(qi);
+  Tq.applyQuaternion(qi);const wl=t2.copy(B.w).applyQuaternion(qi);const up=t1.set(0,1,0).applyQuaternion(qi),rib=B.capo?0:1-sstep(.15,.64,up.y);if(rib>0){Tq.x*=1-.9*rib;Tq.z*=1-.93*rib}
   wl.x+=(Tq.x/FB.ip-wl.x*.35)*h;wl.z+=(Tq.z/(FB.ir*(1+.5*G.ld*(1-G.st)))-wl.z*(.42+(G.sm||0)-.16*G.ld*(1-G.st))+B.rud*vf*FB.sb)*h;if(FB.pl){/* planata: la prua si alza passando di velocita', poi la barca si distende e il peso lo regge l'acqua */const q=(vf-4.3)/2.3,w_=Math.min(1,wetS);wl.x-=w_*13.5*(.090*Math.exp(-q*q)+.050*sstep(3,9,vf)+.020*Math.max(0,S.thr))*h;B.v.y+=w_*9.81*.30*sstep(3,10,vf)*h}
-  if(!B.capo)wl.z+=(-5*Math.max(0,.60-up.y)*Math.sign(-up.x||1))*h;            // raddrizzamento di sicurezza
+  /* oltre i cinquanta gradi non galleggia piu' la carena ma tuga, tubolari e rollbar, con i motori in basso: la barca torna dritta da sola, da qualsiasi parte sia finita. Senza questo uno scafo piatto a testa in giu' e' stabile come da dritto, e ci resta per sempre. rib: 0 dritta, 1 coricata o peggio; B.rs il lato da cui torna su, che non cambia a meta' strada */
+  if(rib>0){if(Math.abs(up.x)>.2||!B.rs)B.rs=Math.sign(up.x)||1;wl.z+=(-B.rs*FB.ra*Math.max(.45,Math.abs(up.x))*rib-wl.z*2.3*rib)*h;wl.x+=(up.z*FB.ra*rib-wl.x*2.3*rib)*h}else B.rs=0;
   B.w.copy(wl).applyQuaternion(B.q);const ny=B.w.y+(yaw-B.w.y)*1.5*h;B.w.y=ny;
   const a=B.w.length();if(a>1e-6){dq.setFromAxisAngle(t1.copy(B.w).divideScalar(a),a*h);B.q.premultiply(dq).normalize()}
   B.p.addScaledVector(B.v,h)}
