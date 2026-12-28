@@ -72,7 +72,7 @@ function avviso(q=.45,d=1.1){if(!AC)return;const p=A.duc.gain,t=AC.currentTime;p
 /* ── Colpi singoli ── */
 const NV=mobile?12:28,vF=new Float64Array(NV);
 /* fam famiglia, g volume, pan; t ritardo, r velocita', lp/hp filtri, dst canale, o/d parte della fetta, fi/fo sfumature, su suona anche a voci finite */
-function via(fam,g,pan=0,{t=0,r=1,lp=0,hp=0,dst=A.eff,o=0,d=0,fi=0,fo=0,su=0}={}){if(!AC||g<.004)return null;const T=AC.currentTime+Math.max(0,t);let i=0;while(i<NV&&vF[i]>T)i++;if(i===NV&&!su)return null;
+function via(fam,g,pan=0,{t=0,r=1,lp=0,hp=0,dst=A.eff,o=0,d=0,fi=0,fo=0,su=0}={}){if(!FAM[fam]){console.warn('suono sconosciuto: '+fam);return}if(!AC||g<.004)return null;const T=AC.currentTime+Math.max(0,t);let i=0;while(i<NV&&vF[i]>T)i++;if(i===NV&&!su)return null;
  const f=scegliF(fam);if(!f)return riserva(fam,g,pan,T,r,dst);const s=AC.createBufferSource(),a=AC.createGain(),D=Math.min(d||9e9,f.d-o);let x=s;s.buffer=f.b;s.playbackRate.value=r;
  if(hp){const q=AC.createBiquadFilter();q.type='highpass';q.frequency.value=hp;x=x.connect(q)}if(lp){const q=AC.createBiquadFilter();q.frequency.value=lp;q.Q.value=.4;x=x.connect(q)}x=x.connect(a);if(pan)x=x.connect(panno(pan));x.connect(dst);
  const e=T+D/r;if(fi){a.gain.setValueAtTime(0,T);a.gain.linearRampToValueAtTime(g,T+fi)}else a.gain.setValueAtTime(g,T);if(fo||d){const k=Math.min(fo||.06,D/r*.6);a.gain.setValueAtTime(g,Math.max(T+fi,e-k));a.gain.linearRampToValueAtTime(0,e)}

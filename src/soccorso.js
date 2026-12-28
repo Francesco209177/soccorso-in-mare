@@ -47,7 +47,7 @@ function passo(dt){razzoStep(dt);if(dt<=0||!s.l.length)return;const m=MZ.pos(),L
    // onda che passa sopra: chi e' basso sull'acqua per un attimo va sotto
    const vv=pV[c.pt[0].s];d.ond=clamp((d.ond||0)+(clamp(Math.abs(vv)/4.5-.15,0,1)-(d.ond||0))*dt*3,0,1);
    {const r=ROT.rot.value,e=r.w>.05?Math.hypot(c.p.x-r.x,c.p.z-r.y)/r.z:9;d.vento=(d.vento||0)+((e<1.9?r.w:0)-(d.vento||0))*dt*2.5}
-   P.g.position.set(c.p.x,lerp(c.p.y,h,.55)-.02-.06*(1-d.mente),c.p.z);
+   d.dh=(d.dh||0)+(clamp(h-c.p.y,-.9,.9)-(d.dh||0))*(1-Math.exp(-dt*7));P.g.position.set(c.p.x,c.p.y+.55*d.dh-.02-.06*(1-d.mente),c.p.z);   // segue il pelo dell'acqua da vicino, ma passando per un filtro: sul fronte ripido di un'onda l'acqua cambia di un metro in un attimo
    // si inclina con la pendenza dell'onda
    const am=d.am=(d.am||0)+(clamp(-vv*.05,-.22,.22)-(d.am||0))*(1-Math.exp(-dt*4));q1.setFromAxisAngle(SU_,d.w);P.g.quaternion.setFromEuler(pzE_.set(am*Math.cos(windA-d.w),d.w,am*Math.sin(windA-d.w)*.8,'YXZ'));
    const cd=camera.position.distanceTo(P.g.position),lo=cd>34?1:0;if(lo!==n.l)n.lod(lo);d.cd=cd;P.g.visible=cd<900;

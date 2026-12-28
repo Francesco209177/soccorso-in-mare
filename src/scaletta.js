@@ -22,7 +22,7 @@ function impacca(g){s.g=g;s.st='pacco';s.t=s.su=s.um=0;s.peso.length=0;for(let k
 /* centro della stecca i (0 in alto) nel lato in uso; sopra la prima: -1 il bordo, -2 e oltre la coperta */
 function piolo(i,o){if(i<0)return o.set(i===-1?XV()-.10:i===-2?XV()-.34:XV()-.52,YV()-.012,0);i=Math.min(i,N-1);const a=i*6;return o.set((P[a]+P[a+3])/2,(P[a+1]+P[a+4])/2,(P[a+2]+P[a+5])/2-ZV())}
 /* fuori bordo: l'ultima stecca vola piu' lontano e si tira dietro le altre */
-function butta(g){if(s.st==='giu')return;if(g!==s.g||s.st!=='pacco'){const v=s.g;impacca(g);if(v!==g)disegna(v,true)}s.st='giu';s.t=0;s.tuf=0;for(let k=0;k<n2;k++){const i=k>>1,o=k*3;V[o]=1.5+.17*i+rnd(.12,-.12);V[o+1]=1.5+.10*i+rnd(.1,-.1);V[o+2]=rnd(.08,-.08)}if(AC)SNB.via('cima',.4)}
+function butta(g){if(s.st==='giu')return;if(g!==s.g||s.st!=='pacco'){const v=s.g;impacca(g);if(v!==g)disegna(v,true)}s.st='giu';s.t=0;s.tuf=0;for(let k=0;k<n2;k++){const i=k>>1,o=k*3;V[o]=1.5+.17*i+rnd(.12,-.12);V[o+1]=1.5+.10*i+rnd(.1,-.1);V[o+2]=rnd(.08,-.08)}if(AC)SNB.via('legno',.42)}
 const ritira=()=>{if(s.st==='pacco')return;s.st='su';s.t=0;s.su=0;for(const c of cim)c.g.visible=false};
 /* ── un passo della catena (h secondi) ── */
 function passo_(h){const xv=XV(),yv=YV(),sott=s.st==='su'?s.su*N:0,I=boat.matrixWorld.elements;
@@ -53,9 +53,10 @@ function disegna(g,fermo){const l=g>0?0:1;for(let i=0;i<N;i++){a1.set(pk(i,0,0,f
   for(let e=0;e<2;e++)for(let i=0;i<S;i++){const A=c[Math.max(0,i-1)],B_=c[Math.min(S-1,i+1)],tx=B_[0]-A[0],ty=B_[1]-A[1],L=Math.hypot(tx,ty)||1,k=e?-1:1,nx=-ty/L*k*g,ny=tx/L*k*g;for(let w=0;w<2;w++,v++){p[v*3]=c[i][0];p[v*3+1]=c[i][1];p[v*3+2]=c[i][2]+(w-.5)*.044;n[v*3]=nx;n[v*3+1]=ny;n[v*3+2]=0}}}
  nas.m.geometry.attributes.position.needsUpdate=nas.m.geometry.attributes.normal.needsUpdate=true}
 /* ── un fotogramma ── */
-let ac=0;function muovi(dt){if(!s.pronta||dt<=0||s.st==='pacco')return;s.t+=dt;
- // l'acqua accanto al varco: serve anche a chi sale e alla culla
+let ac=0;function muovi(dt){if(!s.pronta||dt<=0)return;
+ // l'acqua accanto al varco: serve a chi sale, alla culla e alla ripresa. La sonda segue la barca anche con la scaletta riposta: posata solo al lancio, per qualche fotogramma dava il livello di un altro punto del mare
  a1.set(s.g*(XV()+.6),0,ZV()).applyMatrix4(boat.matrixWorld);probeD[50*4]=a1.x;probeD[50*4+1]=a1.z;s.hw=waterAt(50);
+ if(s.st==='pacco')return;s.t+=dt;
  if(s.st!=='culla'){if(s.st==='su'){s.su=Math.min(1.02,s.su+dt/2.6)}
   // gravita' e acqua viste dalla barca
   q1.copy(boat.quaternion).invert();gL.set(0,-9.81,0).applyQuaternion(q1);acquaV(s.hw,wL);wL.x-=B.v.x;wL.z-=B.v.z;wL.y=clamp(pV[50],-3,3)-B.v.y;wL.applyQuaternion(q1);

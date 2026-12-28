@@ -41,7 +41,9 @@ function vista(){const c=s.c,tab=s.tab,b=piano(c);if(tab==='mezzi'){const g=c.gi
  const q=c.cam[tab==='opzioni'?'gioca':tab]||c.cam.gioca,k=tab==='squadra'?s.zo:1,E=q[0],M=q[1],l=(a,b)=>b+(a-b)*k;return[[l(E[0],M[0]),b+l(E[1],lerp(1.42,M[1],clamp(k,0,1))),l(E[2],M[2])],[M[0],b+lerp(1.42,M[1],clamp((k-.4)/.6,0,1)),M[2]],q[2]]}
 function cam(dt){if(!s.pronta){fai();if(!s.pronta)return false}if(s.mez!==PG.mez){const pri=!s.mez;s.mez=PG.mez;piazza();s.or=s.ob=0;if(!pri&&!s.salta){s.salta=.34;velo(1)}else s.k=0}
  if(s.salta){if((s.salta-=dt)<=.12&&s.salta>0){s.k=0}if(s.salta<=0){s.salta=0;velo(0)}else if(s.salta>.12)return tieni(dt)}
- const[E,M,f]=vista();e1.set(...E);e2.set(...M);const w=s.k?1-Math.exp(-dt*3.1):1;if(!s.k){s.oc=e1.clone();s.mr=e2.clone();s.fo=f;s.k=1}s.vv=(s.vv||0)+((s.tab===s.ptab?1:.55)-(s.vv||0))*dt;s.oc.lerp(e1,w);s.mr.lerp(e2,w);s.fo+=(f-s.fo)*w;return tieni(dt)}
+ const[E,M,f]=vista();e1.set(...E);e2.set(...M);if(!s.k){s.oc=e1.clone();s.mr=e2.clone();s.fo=f;s.k=1;MV.fill(0)}else if(dt>0){const w=s.tab==='mezzi'?7:s.tira||s.zoT>0?6:3.6;s.zoT=Math.max(0,(s.zoT||0)-dt);['x','y','z'].forEach((k,i)=>{s.oc[k]=molla(s.oc[k],e1[k],i,w,dt);s.mr[k]=molla(s.mr[k],e2[k],i+3,w,dt)});s.fo=molla(s.fo,f,6,w,dt)}return tieni(dt)}
+/* molla senza rimbalzo: parte piano, arriva piano. MV tiene le velocita' (occhio, mira, campo) */
+const MV=new Float64Array(7);function molla(x,t,i,w,dt){const y=x-t,a=MV[i]+w*y,e=Math.exp(-w*dt);MV[i]=(MV[i]-w*a*dt)*e;return t+(y+a*dt)*e}
 function tieni(dt){if(!s.oc)return false;s.mmx+=(s.mx-s.mmx)*(1-Math.exp(-dt*3));s.mmy+=(s.my-s.mmy)*(1-Math.exp(-dt*3));const t=time,am=s.tab==='mezzi'?.25:1;a1.copy(s.mr).sub(s.oc);const l=a1.length();a2.set(-a1.z,0,a1.x).normalize();// a2: destra di chi guarda, nelle misure della base
  a3.copy(s.oc).addScaledVector(a2,(-s.mmx*.20+.05*Math.sin(t*.31))*am*l*.16).setY(s.oc.y+(-s.mmy*.10+.03*Math.sin(t*.43))*am*l*.14);camP.copy(PIAZ.mondo(a3.x,a3.y,a3.z));camT.copy(PIAZ.mondo(s.mr.x,s.mr.y,s.mr.z));camera.up.set(0,1,0);
  /* il soggetto sta nello spazio libero fra le schede: con la scheda a sinistra si sposta un po' a destra */
@@ -83,7 +85,7 @@ function carriera(){const g=GRADI.grado(),b=$('lobSc');b.textContent='';GRADI.L.
 const suono=(f=640,v=.035)=>{if(AC)nota(f,.05,v)};
 function apri(t,muto){if(!TAB.includes(t))return;if(s.vis&&(t==='mezzi')!==(s.tab==='mezzi')){s.salta=.34;velo(1)}s.ptab=s.tab;s.tab=t;s.zo=1;s.or=s.ob=0;const p=$('porto');p.dataset.t=t;for(const b of $('lobN').querySelectorAll('button'))b.setAttribute('aria-selected',b.dataset.t===t);for(const e of p.querySelectorAll('[data-in]')){const on=e.dataset.in.split(' ').includes(t);e.classList.toggle('on',on);e.inert=!on}if(t==='squadra')vesti();if(t==='carriera')carriera();if(t==='mezzi')mezzo();if(t==='opzioni')opzioni();if(!muto)suono(t==='gioca'?700:600)}
 /* le opzioni sono le stesse della pausa: un pannello solo, che passa da una parte all'altra */
-const corpoP=$('pausa').querySelector('.corpo');function opzioni(){if(corpoP.parentElement!==$('lobOp'))$('lobOp').append(corpoP);guidaDis(PG.mez==='eli'||PG.mez==='ved'?PG.mez:'pic');$('tasL').dataset.n='Comandi: '+MEZZI[PG.mez].n}
+const corpoP=$('pausa').querySelector('.corpo');function opzioni(){if(corpoP.parentElement!==$('lobOp'))$('lobOp').append(corpoP);opzioniOra();guidaDis(PG.mez==='eli'||PG.mez==='ved'?PG.mez:'pic');$('tasL').dataset.n='Comandi: '+MEZZI[PG.mez].n}
 G.su('salpa',()=>{const p=$('pausa');if(corpoP.parentElement!==p)p.insertBefore(corpoP,p.querySelector('footer'))});G.su('libero',()=>{const p=$('pausa');if(corpoP.parentElement!==p)p.insertBefore(corpoP,p.querySelector('footer'))});
 for(const b of $('lobN').querySelectorAll('button'))b.onclick=()=>{b.blur();apri(b.dataset.t)};
 $('lobG').onclick=()=>{$('lobG').blur();apri('carriera')};$('lobMe').onclick=()=>{apri('gioca')};$('lobCa').onclick=caso;$('lobNm').oninput=e=>{FIG.av().n=e.target.value.replace(/[<>]/g,'').slice(0,18);salva();profilo()};
@@ -94,7 +96,7 @@ addEventListener('keydown',e=>{if(!attiva()||occupato||e.ctrlKey||e.metaKey||e.a
 /* trascinare: gira il soccorritore, o la vista attorno al mezzo */
 {let x0=0,y0=0;const cv_=R.domElement;addEventListener('pointermove',e=>{s.mx=e.clientX/innerWidth*2-1;s.my=e.clientY/innerHeight*2-1;if(!s.tira)return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=e.clientX;y0=e.clientY;if(s.tab==='mezzi'){const l=s.c.giro.l;s.or=clamp(s.or-dx*.0052,-l,l);s.ob=clamp(s.ob+dy*.0036,-.2,.7)}else{s.gi+=dx*.0085;s.gv=dx*.0085*42}});
  const giu=e=>{if(!attiva()||e.button)return;const p=$('porto');if(e.target!==cv_&&e.target!==p&&!e.target.classList?.contains('lobA'))return;s.tira=1;x0=e.clientX;y0=e.clientY;document.body.classList.add('tira')};addEventListener('pointerdown',giu);const su=()=>{s.tira=0;document.body.classList.remove('tira')};addEventListener('pointerup',su);addEventListener('pointercancel',su);
- addEventListener('wheel',e=>{if(!attiva())return;const t=e.target;if(t!==cv_&&t!==$('porto')&&!t.classList?.contains('lobA'))return;if(s.tab==='squadra'||s.tab==='mezzi')s.zo=clamp(s.zo*Math.exp(e.deltaY*.0011),s.tab==='squadra'?.36:.55,1.25)},{passive:true})}
+ addEventListener('wheel',e=>{if(!attiva())return;const t=e.target;if(t!==cv_&&t!==$('porto')&&!t.classList?.contains('lobA'))return;if(s.tab==='squadra'||s.tab==='mezzi')s.zoT=1.2,s.zo=clamp(s.zo*Math.exp(e.deltaY*.0011),s.tab==='squadra'?.36:.55,1.25)},{passive:true})}
 /* prima di partire: il pollice in su, un attimo */
 const parti=()=>{s.pol=1.4;s.via=1;suono(880,.05);return attesa(calm?60:620).then(()=>{s.via=0})};
 Object.assign(s,{SC,CB,TAB,fai,piazza,cam,apri,scheda:scheda_,parti,attiva,cambia,squadra,vesti,velo});return s})();
