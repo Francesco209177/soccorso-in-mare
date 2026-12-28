@@ -6,6 +6,8 @@ Gioco 3D nel browser: qualcuno è in acqua in mezzo alla burrasca. Si esce con l
 
 Tre mappe, ognuna con la sua base operativa: Costa del Corvo sulla Riviera, Skarvøy in Norvegia, Baia Coralina ai Caraibi.
 
+Si parte dalla lobby: la squadra in piedi davanti al mezzo scelto, la mappa, la chiamata, il mare, la carriera con gradi ed encomi. Il soccorritore si personalizza (corpo, capelli, tuta, giubbotto, casco) e lo si ritrova in mare.
+
 La base si gira anche a piedi: sala pronti, infermeria, hangar con l'elicottero in manutenzione, torre di controllo, pontile.
 
 Funziona su computer con un browser recente e la scheda grafica attiva. Tastiera e mouse, oppure gamepad.
