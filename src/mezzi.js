@@ -16,6 +16,8 @@ const carica=n=>A[n]??=(async()=>{const r=await fetch(n+'.json');if(!r.ok)throw 
 const mat=(D,t={},usu=.10,o={})=>{const m=SBQ.mate({D,aria:1,base:{...TMEZ,...t},...o});m.userData.u.usu.value=usu;return m};
 const pz=(D,n,m,g,o={})=>{const l=[0,1].map(k=>SBQ.geoI(D.p,Array.isArray(n)?n:[n],k)),q=new T.Mesh(l[0],m);q.userData.l=l;q.castShadow=o.ombra!==0;q.receiveShadow=o.ombra!==0;q.layers.enable(1);q.frustumCulled=false;DUE.push(q);g.add(q);return q};
 /* k livello nel quadro, o quello nelle ombre (di solito leggero gia' da quindici metri) */
+/* e' nel quadro? palla di centro p e raggio r. Un mezzo fuori campo si disegna leggero: quando ci rientra e' gia' tornato intero, perche' si chiede a ogni fotogramma */
+const vF_=V3();const vede=(p,r)=>{const e=camera.matrixWorld.elements;vF_.copy(p).sub(camera.position);const z=-(vF_.x*e[8]+vF_.y*e[9]+vF_.z*e[10]);if(z<-r)return false;const ty=Math.tan(camera.fov*.00873)*1.06,tx=ty*camera.aspect,x=Math.abs(vF_.x*e[0]+vF_.y*e[1]+vF_.z*e[2]),y=Math.abs(vF_.x*e[4]+vF_.y*e[5]+vF_.z*e[6]);return x<z*tx+r*1.5+1&&y<z*ty+r*1.5+1};
 const lod=(L,k,o=k)=>{for(const q of L)if(q.userData.l){q.userData.k=k;q.userData.o=o;q.geometry=q.userData.l[k]}};
 const gr=(p,g)=>{const q=new T.Group();if(p)q.position.set(...p);g.add(q);return q};
 /* vetro: riflesso del cielo, gocce ferme, rivoli che scendono o, con la velocita', scappano indietro. aria: velocita' lungo il vetro (0 fermo .. 1 veloce); den: quanto e' scuro da fuori; ter: tergicristallo che passa */
@@ -77,5 +79,5 @@ const sP=V3(),sQ=V3();
 /* la scatola asciutta attorno alla cabina del mezzo in uso */
 const cabM=new T.Matrix4();function cabina_(g,c,h){CAB_.cbM.value.copy(cabM.copy(g.matrixWorld).multiply(cabT.makeTranslation(...c))).invert();CAB_.cbH.value.set(h[0],h[1],h[2],1)}const cabT=new T.Matrix4();
 const bagliore=(c,r,g,p)=>{const q=new T.Sprite(new T.SpriteMaterial({map:glow,color:new T.Color(c),transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,fog:false}));if(p)q.position.set(...p);q.scale.setScalar(r);g.add(q);return q};
-return{schermi,matI,appesi,pende,bandiera,vessillo,led,attrezzi,indossa,seduto,cabina:cabina_,AT:()=>AT,carica,mat,pz,lod,gr,vetro,stemma,foglio,decM,bagliore,vetri:V,A}})();
+return{schermi,matI,appesi,pende,bandiera,vessillo,led,attrezzi,indossa,seduto,cabina:cabina_,AT:()=>AT,carica,mat,pz,lod,vede,gr,vetro,stemma,foglio,decM,bagliore,vetri:V,A}})();
 G.dev={...G.dev,MEZ,SBQ,TMEZ};

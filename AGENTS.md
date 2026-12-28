@@ -78,6 +78,6 @@ Da non rompere:
 
 ## Dopo ogni modifica
 `bash strumenti/controlla.sh` e `node strumenti/partita.cjs` (con `MONDO=1` e `MONDO=2` davanti le altre due mappe).
-Se hai toccato animazioni o telecamere anche `node strumenti/fluido.cjs`; i comandi a schermo `node strumenti/tremolii.cjs`; la base, il turno di guardia o il cammino a piedi `node strumenti/piedi.cjs` e `node strumenti/turno.cjs`.
+Se hai toccato personaggi o vestiti guarda i ritratti di `node strumenti/gente.cjs`. Se hai toccato animazioni o telecamere anche `node strumenti/fluido.cjs`; i comandi a schermo `node strumenti/tremolii.cjs`; la base, il turno di guardia o il cammino a piedi `node strumenti/piedi.cjs` e `node strumenti/turno.cjs`.
 Prima di pubblicare `python3 strumenti/sito.py` e `node strumenti/vero.cjs eli`.
 Pubblicare: `git push origin main` per i sorgenti, `bash strumenti/pubblica.sh` per il sito (ramo `gh-pages`, quello che GitHub Pages mostra). Deposito `Francesco209177/soccorso-in-mare`; mai `peschereccio`.
