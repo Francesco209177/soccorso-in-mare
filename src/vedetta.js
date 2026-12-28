@@ -26,8 +26,7 @@ function costruisci(){const g=s.g,M=MEZ;s.mat=M.mat(D,{},.12,{barca:{bgA:uBgA,bg
  s.sch=M.schermi(J.sch,schermo,g,{giro:[2,9,8,2,6,7,2,3,4,2,9,5,2,1,8,2,7,0,2,6,3,2,9,10,2,8,4,2,7,5,2,1,11,2,6,12]});
  s.fan=[[[1.60,3.30,1.05],0xff2412,.55],[[-1.60,3.30,1.05],0x16ff5a,.55],[[0,J.albero[1]+.24,-2.70],0xfff0d8,.8],[[0,3.4,-3.12],0xfff0d8,.5]].map(([p,c,r])=>M.bagliore(c,r,g,p));s.lam=[J.lamp,[-J.lamp[0],J.lamp[1],J.lamp[2]]].map(p=>M.bagliore(0x3a74ff,2.4,g,p));s.occ=J.far.map(p=>M.bagliore(0xe9f1ff,1,g,[p[0],p[1],p[2]+.12]));
  // la gente: comandante realistico al timone, due di coperta coi caschi
- const COP={maglia:'#d9480f',calzoni:'#123c48',pelle:'#b98767',stivali:'#17191b',berretto:'#1d2b34',giubbotto:'#c6cf1c',strisce:'#dfe5e2',cinghie:'#1a1d20',mano:'#23282c'};
- s.mozzi=[0,1].map(i=>{const P=new Persona({col:{...COP,barba:i?'#4a3424':'#8d877d'},gu:1,cerata:1,via:['berretto','capelli']}),n=new Naufrago('mozzo',P);MEZ.indossa(P,'testa','casco');P.g.visible=false;g.add(P.g);n.st='d';n.i=i;return n});
+ s.mozzi=[0,1].map(i=>{const P=FIG.crea('mozzo',i),n=new Naufrago('mozzo',P);P.g.visible=false;g.add(P.g);n.st='d';n.i=i;return n});
  scafo()}
 /* ── strumenti di plancia: radar, carta, termocamera e motori ── */
 const F=(g,z,t,x,y,c,al='left')=>{g.font=`600 ${z}px "Barlow Condensed",sans-serif`;g.textAlign=al;g.fillStyle=c;g.fillText(t,x,y)};

@@ -41,8 +41,8 @@ function fai(k,D){const M=MEZ,J=D.J,g=new T.Group(),c=s.k[k]={k,D,J,g,cf:CF[k],b
   c.lam=[M.bagliore(0x3a74ff,1.8,g,[J.lamp[0],J.lamp[1]+.05,J.lamp[2]])];c.fan=[[J.fan?.[0]||[.235,.72,.93],0xff2412,.14],[J.fan?.[1]||[-.235,.72,.93],0x16ff5a,.14]].map(([p,co,r])=>{const q=M.bagliore(co,r,g,p);q.userData.r=r;return q});c.occ=M.bagliore(0xe9f1ff,1,g,[J.far[0],J.far[1]+.02,J.far[2]+.06])}
  c.sch=M.schermi(J.sch,(gx,i,w,h)=>VED.schermo(gx,k==='gom'?[1,4,9][i]:8,w,h),g);return c}
 /* due di equipaggio per tutti e due i mezzi: 0 governa, 1 recupera. Giubbotto giallo e casco come sulla motovedetta */
-function gente(){if(!GENTE)return;const COP={maglia:'#d9480f',calzoni:'#123c48',pelle:'#b98767',stivali:'#17191b',berretto:'#1d2b34',giubbotto:'#c6cf1c',strisce:'#dfe5e2',cinghie:'#1a1d20',mano:'#23282c'};
- s.eq=[0,1].map(i=>{const P=new Persona({col:{...COP,pelle:i?'#c9a07e':'#a9795c',barba:i?'#2a2019':'#5d5046'},gu:1,cerata:1,via:['berretto','capelli']}),n=new Naufrago('mozzo',P);MEZ.indossa(P,'testa','casco');P.g.visible=false;n.i=i;n.st='s';n.sl=1;n.px=0;n.wk=0;return n})}
+function gente(){if(!GENTE)return;
+ s.eq=[0,1].map(i=>{const P=FIG.crea('mozzo',i+1),n=new Naufrago('mozzo',P);P.g.visible=false;n.i=i;n.st='s';n.sl=1;n.px=0;n.wk=0;return n})}
 /* ── chi non si guida sta fermo al suo posto ── */
 const orm=(k=MZ.pic)=>{const[X,Z]=PIAZ.porto(...POSTI[k]),m=k==='moto';return{x:X,z:Z,a:PIAZ.orm.a+(m?Math.PI:0),s:m?1:0}};   // s: un verso solo (la moto entra di prua)
 const posto=k=>{const o=k==='ved'?PIAZ.orm:orm(k),w=HB(o.x,o.z);return[w.x,w.z,o.a]};

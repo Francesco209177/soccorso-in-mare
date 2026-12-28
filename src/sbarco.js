@@ -4,8 +4,8 @@
    s.f: 0 niente, 1 in attesa del mezzo, 2 in cammino, 3 arrivati all'ambulanza ───────── */
 const SBARCO=(()=>{const s={f:0,t:0,a:0,v:0,L:0,sp:-1,m:'',gente:null,sal:0},a1=V3(),a2=V3(),a3=V3(),a4=V3(),q1=new T.Quaternion(),eu=new T.Euler(),ce=V3(),su=V3(),fV=V3(),kV=V3(),pV_=V3(),wV=V3(),LQ=[0,1,2].map(()=>new T.Quaternion());
 let J=null,B_=null,CU=null,chi=[],bar=null,att=null;
-function crea(){if(s.gente)return true;if(!PIAZ.pronta||!PIAZ.brl||typeof ANDA==='undefined')return false;J=PIAZ.J;B_=PIAZ.brl;const C={maglia:'#e8ece6',calzoni:'#2f7a6a',pelle:'#b98767',stivali:'#15181a',giubbotto:'#e2401a',strisce:'#e6ebe8',cinghie:'#1a1d20'};
- s.gente=[new Persona({col:{...C,capelli:'#2a2019'},via:['berretto','barba','cinghie']}),new Persona({d:1,col:{...C,capelli:'#7a4a22',pelle:'#c99a7a'},via:['berretto','cinghie']})];
+function crea(){if(s.gente)return true;if(!PIAZ.pronta||!PIAZ.brl||typeof ANDA==='undefined')return false;J=PIAZ.J;B_=PIAZ.brl;
+ s.gente=[FIG.crea('barelliere',0),FIG.crea('barelliere',0,{donna:1})];
  s.gente.forEach((P,i)=>{PIAZ.g.add(P.g);P.g.visible=false;P.fa=.1+i*.5;P.vv=0;P.po=V3();P.pk=0;P.hh=1});return true}
 /* ── la strada: dal mezzo all'ambulanza. Sul pontile la quota segue l'acqua (s.sp: dove comincia la passerella) ── */
 function strada(m,eu,ev){const Y=J.y,yp=J.pon[1],[pa,pb]=J.passo,[xr,yr]=J.rampa,P=[];let np=-1,nt=-1;

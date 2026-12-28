@@ -30,9 +30,8 @@ function costruisci(){const g=s.g,M=MEZ;s.mat=M.mat(D,{},.10,{cab:s.fuori=new T.
  // fascio del faro: si vede perche' illumina pioggia e foschia
  {const G_=new T.CylinderGeometry(.10,1,1,28,1,true);G_.translate(0,-.5,0);G_.rotateX(-Math.PI/2);s.fas=new T.Mesh(G_,new T.ShaderMaterial({glslVersion:T.GLSL3,transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{k:{value:0},time:uT,foamT:{value:foamT.texture},cam:uCam},vertexShader:'uniform vec3 cam;out float u,f;out vec3 W;void main(){u=position.z;vec4 w=modelMatrix*vec4(position,1.);W=w.xyz;vec3 n=normalize(mat3(modelMatrix)*normal),v=normalize(cam-W);f=abs(dot(n,v));gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:'in float u,f;in vec3 W;uniform float k,time;uniform sampler2D foamT;out vec4 o;void main(){float n=texture(foamT,W.xz*.03+vec2(W.y*.05-time*.4,time*.3)).g*.7+texture(foamT,W.zy*.09-time*.6).r*.5;float a=k*pow(f,3.)*pow(1.-u,1.8)*smoothstep(0.,.03,u)*(.35+1.1*n);o=vec4(vec3(.86,.93,1.)*a,1.);}'}));s.fas.frustumCulled=false;s.fas.renderOrder=4;scene.add(s.fas);s.fas.visible=false}
  // equipaggio: due piloti, l'operatore al verricello
- const TU={maglia:'#1d3a40',calzoni:'#1d3a40',pelle:'#b98767',stivali:'#15181a',giubbotto:'#d9480f',strisce:'#dfe5e2',cinghie:'#1a1d20'};
- s.pil=[1,-1].map((k,i)=>{const P=new Persona({col:{...TU,barba:i?'#5a4634':'#2a2019',pelle:i?'#b98767':'#a9775a'},gu:1,guC:'#20262a',cerata:0,via:i?['berretto','capelli','barba']:['berretto','capelli']});MEZ.indossa(P,'testa','cascop');P.g.position.set(k*.52,J.pav,2.13);g.add(P.g);P.k=k;return P});
- {const P=new Persona({d:1,col:{...TU,maglia:'#d9480f',calzoni:'#1d3a40',capelli:'#3a2618'},gu:1,guC:'#20262a',via:['berretto','capelli']});MEZ.indossa(P,'testa','cascop');g.add(P.g);s.ope=P;s.op={x:-.42,z:1.05,a:0}}
+ s.pil=[1,-1].map((k,i)=>{const P=FIG.crea('pilota',i);P.g.position.set(k*.52,J.pav,2.13);g.add(P.g);P.k=k;return P});
+ {const P=FIG.crea('operatrice');g.add(P.g);s.ope=P;s.op={x:-.42,z:1.05,a:0}}
  s.g.traverse(o=>{if(o.isLight)o.layers.enable(1)})}
 /* ── schermi vivi. 0 verricello, 1 motori, 2 carta attorno al mezzo, 3 orizzonte (davanti a chi pilota), 4-6 strumenti di riserva, 7 monitor medico, 8 bussola ── */
 const F=(...a)=>VED.F(...a),SF='#04090c',nf=(v,d=0)=>v.toFixed(d).replace('.',',');
