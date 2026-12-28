@@ -32,8 +32,9 @@ function posa(n,i,dt,t){const P=n.P,H=n.g.gi.bacino.y,h=H/.94,mio=i===0,nudo=mio
  Q.piede('S',(.125+.018*pe)*h,n.an,(-.02-.03*pe),.16,.05,1,.26).piede('D',(-.125+.018*pe)*h,n.an,(-.02+.03*pe),-.16,.05,1,-.24);AR[L[n.po%L.length]](Q,H,h);if(mio&&s.pol>0){s.pol-=dt;AR.pollice(Q,H,h)}
  // sguardo: quasi sempre verso chi gioca, ogni tanto un compagno, il mezzo o il largo
  if((n.tg=(n.tg||0)-dt)<0){n.tg=rnd(6,2.4);const q=Math.random();n.mi=q<(mio?.80:.55)||s.tab==='squadra'?0:q<.86?1:2}
- if(!n.mi||s.tab==='squadra'&&mio||s.via)a1.copy(camera.position);else if(n.mi===1){const o=squadra()[(i+1+(n.f0_>4.5?1:0))%3];o.P.g.getWorldPosition(a1);a1.y+=1.55*h}else{PIAZ.mondo(...[s.c.giro.c[0],PIAZ.y+1,s.c.giro.c[2]]).toArray(tmA);a1.fromArray(tmA);a1.y+=1}
- P.g.updateWorldMatrix(true,false);P.g.worldToLocal(a1);n.gu.lerp(a1,n.nuovo?1:1-Math.exp(-dt*2.6));n.om=mio&&s.pol>0?8:4;n.omM=mio&&s.pol>0?9:4.6;if(n.nuovo){n.nuovo=0;n.subito()}n.risolvi(dt);P.occhi?.()}
+ P.g.updateWorldMatrix(true,false);a2.copy(camera.position);P.g.worldToLocal(a2);const da=wrapA(Math.atan2(a2.x,a2.z)-n.w-(mio?s.gi:0)),gir=Math.abs(da)>(n.vo?1.25:1.45);n.vo=gir;/* di spalle non torce gli occhi: guarda avanti */
+ if(gir&&mio){const w=n.w+s.gi;a1.set(Math.sin(w)*7,1.5*h,Math.cos(w)*7);P.g.localToWorld(a1)}else if(!n.mi||s.tab==='squadra'&&mio||s.via)a1.copy(camera.position);else if(n.mi===1){const o=squadra()[(i+1+(n.f0_>4.5?1:0))%3];o.P.g.getWorldPosition(a1);a1.y+=1.55*h}else{PIAZ.mondo(...[s.c.giro.c[0],PIAZ.y+1,s.c.giro.c[2]]).toArray(tmA);a1.fromArray(tmA);a1.y+=1}
+ P.g.worldToLocal(a1);n.gu.lerp(a1,n.nuovo?1:1-Math.exp(-dt*2.6));n.om=mio&&s.pol>0?8:4;n.omM=mio&&s.pol>0?9:4.6;if(n.nuovo){n.nuovo=0;n.subito()}n.risolvi(dt);P.occhi?.()}
 const tmA=[0,0,0];
 /* ── telecamera: scivola da un'inquadratura all'altra, respira, e segue un poco il mouse ── */
 function vista(){const c=s.c,tab=s.tab,b=piano(c);if(tab==='mezzi'){const g=c.giro,a=g.a+s.or,h=clamp(g.h+s.ob,-.02,.9),d=g.d*s.zo*(camera.aspect<1.55?1.12:1);const y=(c.su==='g'?PIAZ.J.y:0)+g.c[1];return[[g.c[0]+Math.sin(a)*Math.cos(h)*d,y+Math.sin(h)*d,g.c[2]+Math.cos(a)*Math.cos(h)*d],[g.c[0],y,g.c[2]],g.f]}
@@ -55,7 +56,7 @@ G.ogni.push(dt=>{const on=attiva()&&s.pronta&&!!s.c;if(!on){if(s.vis){s.vis=0;ma
  if(!s.vis){s.vis=1;for(const n of squadra())n.nuovo=1}marinaio(s.c.su!=='p');if(dt<=0)return;const Q=squadra();
  // il giro del soccorritore: segue il trascinamento, poi torna piano di fronte
  if(!s.tira){s.gv*=Math.exp(-dt*2.2);s.gi+=s.gv*dt;if(s.tab!=='squadra')s.gi+=(-Math.sin(s.gi)*1.2-(Math.cos(s.gi)<0?Math.sign(Math.sin(s.gi)||1)*.6:0))*dt*1.4;s.gi=wrapA(s.gi)}
- Q.forEach((n,i)=>{const v=!(s.salta>.12?s.ptab==='mezzi':s.tab==='mezzi');n.P.g.visible=v&&!(s.tab==='squadra'&&i>0&&s.zo<.6);if(n.P.g.visible)posa(n,i,dt,time)});
+ Q.forEach((n,i)=>{const v=!(s.salta>.12?s.ptab==='mezzi':s.tab==='mezzi');n.P.g.visible=v&&!s.nasco&&!(s.tab==='squadra'&&i>0&&s.zo<.6);if(n.P.g.visible)posa(n,i,dt,time)});
  // luce chiave sulla squadra: il terzo faro del motore, che in porto sta spento
  {const l=spots[2],c=s.c;if(l.parent!==PIAZ.g){PIAZ.g.add(l,l.target)}const g=c.giro,mz=s.tab==='mezzi'&&!(s.salta>.12)||s.ptab==='mezzi'&&s.salta>.12;if(mz){const q=g.a+s.or+.75,d=g.d*1.05,y=(c.su==='g'?PIAZ.J.y:0)+g.c[1];l.position.set(g.c[0]+Math.sin(q)*d,y+d*.62,g.c[2]+Math.cos(q)*d);l.target.position.set(g.c[0],y,g.c[2])}else{l.position.set(c.lu[0],(c.su==='g'?PIAZ.J.y:PIAZ.J.pon[1])+c.lu[1],c.lu[2]);l.target.position.set(c.p[0][0],piano(c)+1.05,c.p[0][1])}l.color.setHex(0xfff1dc);l.angle=.34;l.penumbra=.85;l.distance=mz?g.d*3:30;const v=(s.lk??1)*clamp(1.25/Math.max(pal.exp,.35),.12,2.4)*(mz?g.d*g.d*(g.i||2.6):c.su==='g'?230:260)/Math.max(.05,lightK*nkS*G.lamp);l.userData.i+=(v-l.userData.i)*(1-Math.exp(-dt*3));l.userData.lk=[Math.cos(.40),Math.cos(.16)]}
 });

@@ -229,6 +229,6 @@ for j,(a0,b0,rc) in enumerate(((.7,.0,.0030),(2.3,.10,.0026),(3.9,-.06,.0028),(5
     tubi(n,w+xx*((rk*1.10+.0012)*np.cos(b_))[:,None]+yy*((rk*.92+.0012)*np.sin(b_))[:,None],np.linspace(rc,.0007,16),'chioma',7)
 i=int(round(.115*(M-1)));_a=(X_[i],Y_[i],nor(C[i+1]-C[i-1]))
 for k in(-1,0,1):anello(n,.0132,.0030,'fascia',C[i]+_a[2]*k*.0044,_a,28,7)
-Q=dict(fascia=(1.,.35),coda=(1.,.3),giub=(.80,.13),gile=(.85,.2),casco=(.85,.16),cascop=(.85,.16),stiv=(1.,.3),gamb=(1.,.3),gino=(.9,.3),cint=(1.,.25),cosc=(1.,.4),dec_giub=(1.,.5),dec_gile=(1.,.5),dec_casco=(1.,.5),dec_cascop=(1.,.5))
+Q=dict(fascia=(.6,.35),coda=(.8,.3),giub=(.54,.13),gile=(.60,.2),casco=(.58,.16),cascop=(.58,.16),stiv=(1.,.3),gamb=(1.,.3),gino=(.9,.3),cint=(1.,.25),cosc=(1.,.4),dec_giub=(1.,.5),dec_gile=(1.,.5),dec_casco=(1.,.5),dec_cascop=(1.,.5))
 FE=fogli(FOGE,QUAE,2048)
 scrivi('equipaggio.json',Q,dict(fe=FE,osso={k:list(v) for k,v in OSSO.items()}),dist=.10)

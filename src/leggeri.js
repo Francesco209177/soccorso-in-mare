@@ -82,6 +82,14 @@ function seduto(N,i,{k=1,ma=2,hs=0}={}){const Q=nauP_.base(N,0,0,0,0),t=time+i*3
  Q.piede('S',.14,lerp(-1.02,-.50-hs+N.an,k),lerp(.30,lerp(.50,.40,se),k),.2,1,.3,.12).piede('D',-.14,lerp(-1.05,-.50-hs+N.an,k),lerp(.28,lerp(.46,.36,se),k),-.2,1,.3,-.12);
  {const a=clamp(ma,0,1),b=clamp(ma-1,0,1),L3=(p,q,r)=>lerp(lerp(p,q,a),r,b);for(const[m,g]of[['S',1],['D',-1]]){const x=g*L3(.27,.31,.06),y=L3(.30,-.40,g>0?-.10:-.14),z=L3(-.06,.03,.265);
   if(ma>1.5)Q.mano(m,x,y,z,-g*.8,.2,.3,0,-.2,-1,g*.8,-.7,0,.9,.9,.5);else if(ma>.5)Q.mano(m,x,y,z,0,-.2,1,0,-1,0,g,-.2,-.4,.8,.8,.4);else Q.mano(m,x,y,z,g*.3,-1,.2,-g,0,0,g*.9,-.3,-.3,.5,.5,.3)}}N.gu.set(Math.sin(t*.3)*2,.2,4);N.soc=.15}
+/* dal mare al pozzetto del gommone passando SOPRA il tubolare: il bacino segue la curva del tubo con la schiena verso chi tira, le gambe penzolano fuori, poi si raccolgono e passano di la'.
+   Fermate nella sezione del gommone (X in fuori dal centro del tubo, Y in su, tubo di raggio .255): [u, bacino X Y, quanto si appoggia indietro, caviglie X Y, punte dei piedi in giu'] */
+const SCAV=[[.14,.47,-.76,0,.50,-1.58,.8],[.28,.44,-.36,.10,.47,-1.17,.8],[.40,.37,.06,.28,.44,-.76,.7],[.50,.17,.335,.32,.44,-.38,.55],[.58,.0,.372,.20,.45,-.09,.35],[.665,-.10,.355,.44,.46,.16,.15],[.74,-.23,.27,.60,.30,.45,.05],[.82,-.42,.08,.58,.02,.47,.0],[.90,-.66,-.13,.36,-.25,.24,.0],[1,-.92,-.235,0,-.36,-.23,0]];
+/* passa per tutte le fermate senza angoli (Hermite, tangenti dai vicini, ferma ai due capi) */
+function filo(K,u,o){let i=0;const n=K.length;u=clamp(u,K[0][0],K[n-1][0]);while(i<n-2&&u>K[i+1][0])i++;const A=K[i],B=K[i+1],Z=K[i-1],C=K[i+2],h=B[0]-A[0],t=(u-A[0])/h,t2=t*t,t3=t2*t;for(let j=1;j<A.length;j++){const a=Z?(B[j]-Z[j])/(B[0]-Z[0]):0,b=C?(C[j]-A[j])/(C[0]-A[0]):0;o[j-1]=(2*t3-3*t2+1)*A[j]+(t3-2*t2+t)*h*a+(3*t2-2*t3)*B[j]+(t3-t2)*h*b}return o}
+const F_=[];function scavalca(N,u,g,J,z){const[bx,by,th,fx,fy,pu]=filo(SCAV,u,F_),[xt,yc]=tubo(J,z),c=Math.cos(th),s_=Math.sin(th),h=N.g.gi.bacino.y/.94,X=bx-.42*s_+.06*c,Y=by+.42*c+.06*s_,dx=fx-X,dy=fy-Y,lz=dx*c+dy*s_,ly=-dx*s_+dy*c;
+ N.P.g.position.set(g*(xt+X),yc+Y,z);N.P.g.quaternion.setFromAxisAngle(SU_,g*Math.PI/2).multiply(q2.setFromAxisAngle(a4.set(1,0,0),-th));
+ seduto(N,0,{k:sstep(.62,1,u),ma:sstep(.30,.50,u)+sstep(.70,.97,u)});const Q=nauP_.base(N,0,0,0,0),e=sstep(.90,1,u),y=lerp(ly+N.an*.4,-.50+N.an,e),l=lerp(.11,.14,sstep(.3,.6,u));Q.piede('S',l,y,lz,.2,1,.35,.12,pu).piede('D',-l,y,lz,-.2,1,.35,-.12,pu)}
 /* chi governa il gommone: a cavalcioni del sedile, sinistra sul volante, destra sulla manetta */
 function timoneG(c,n,dt){const J=c.J,sd=J.sed[0],py=J.pav,h=sd[1]-py,bo=B.slam||0,sp=Math.abs(B.spd),Q=nauP_.base(n,sd[0],py,sd[2],0),rl=clamp(-B.rud*sp*.012,-.16,.16),al=.05*bo+.03*sstep(8,16,sp);
  Q.bacino(0,h+.095+al,.05,.24,0,rl).schiena(.13,0,-rl*.5,.16,0,-rl*.5);n.T[13]=-.16;Q.piede('S',.27,n.an,.16,.6,.3,1,.3).piede('D',-.27,n.an,.16,-.6,.3,1,-.3);
@@ -106,8 +114,8 @@ function accanto(c,n){const J=c.J,g=n.sl,[,yc]=tubo(J,n.pos.z),yt=yc+J.rt-J.pav,
 /* camminare nel gommone: segue i punti sul pagliolo */
 function va_(c,n,dt,v){const q=n.pas[n.ip];if(!q)return true;const o=n.pos,dx=q[0]-o.x,dz=q[1]-o.z,l=Math.hypot(dx,dz);if(l<.08){n.ip++;return n.ip>=n.pas.length}const st=Math.min(l,v*dt);o.x+=dx/l*st;o.z+=dz/l*st;o.y=c.J.pav;n.w+=wrapA(Math.atan2(dx,dz)-n.w)*(1-Math.exp(-dt*7));n.fa+=st/(.55*n.g.gi.bacino.y/.94)*Math.PI;andatura(n,.8,.5);n.om=7;n.omM=9;return false}
 const vaiA=(n,P,poi)=>{n.st='v';n.pas=P;n.ip=0;n.poi=poi};
-/* spalle di chi e' in acqua, nella cornice del mezzo */
-const SP=[V3(),V3()];function spalle(d,par){const P=d.n.P;P.g.updateWorldMatrix(true,false);par.updateWorldMatrix(true,false);for(const i of[0,1]){SP[i].set(i?-.15:.15,.15,.0).applyMatrix4(P.g.matrixWorld);par.worldToLocal(SP[i])}return SP}
+/* dove lo si afferra, nella cornice del mezzo: le due spalle; k 1 ascella e schiena dalla parte di chi tira, quando ormai si appoggia indietro (cosi' il braccio non gli passa davanti alla faccia) */
+const SP=[V3(),V3()];function spalle(d,par,k=0,g=1){const P=d.n.P;P.g.updateWorldMatrix(true,false);par.updateWorldMatrix(true,false);for(const i of[0,1]){SP[i].set(lerp(i?-.15:.15,g*(i?.12:.19),k),lerp(.15,i?-.10:.0,k),lerp(0,i?-.13:.07,k)).applyMatrix4(P.g.matrixWorld);par.worldToLocal(SP[i])}return SP}
 /* dove siedono i salvati nel gommone, tutti per terra nel pozzetto di prua: il primo in punta, il secondo contro il tubolare opposto a quello da cui e' salito, il terzo contro l'altro, sfalsato piu' a poppa (sul sedile davanti alla console avrebbe coperto la visuale di chi governa). Rende l'altezza del sedile */
 function postoG(c,x,i,o,q){const J=c.J;if(i===0){o.set(0,J.pav+.50,2.58);q.setFromAxisAngle(SU_,Math.PI);return 0}const g=i===1?-x.g_:(s.pan[1]?.g_||1),z=i===1?1.78:1.08,[xt]=tubo(J,z);o.set(g*(xt-.43),J.pav+.50,z);q.setFromAxisAngle(SU_,-g*Math.PI/2);return 0}
 /* ── un fotogramma ── */
@@ -136,8 +144,7 @@ function passo(dt){if(!s.pronta)return;const k=q=>1-Math.exp(-dt*q),cm=modo==='u
  if(s.f===2){W(a3,s.g*(Z.x+Z.o),0,gom?clamp(d.lz,Z.z-Z.l,Z.z+Z.l):Z.z);a4.copy(a3).sub(d.c.p).setY(0);const D=a4.length();if(d.st!=='acqua')perde('');else if(v>3.3||d.D_>7)perde('Ti è sfuggito: andavi troppo veloce');else{a4.divideScalar(D||1).multiplyScalar(lerp(.5,1.25,sstep(.2,2,D))*Math.min(1,D*2));a4.x+=B.v.x;a4.z+=B.v.z;(d.tirato??=V3()).copy(a4);if(D<.45)s.co+=dt;
    if(s.co>.3||s.t>9&&D<1.4){s.f=3;s.t=0;s.u=0;d.tirato=null;d.st='preso';d.c.fermo=1;const P=d.n.P,par=gom?c.g:c.sli;par.attach(P.g);s.p0=P.g.position.clone();s.q0=P.g.quaternion.clone();s.zr=gom?clamp(s.p0.z,Z.z-Z.l,Z.z+Z.l):-1.12;d.n.om=5;d.n.omM=6;d.g_=s.g;G.di('agganciato',d);vib(30);say('Preso: su, piano','sos',2.2)}}}
  if(s.f===3){s.u=Math.min(1,s.u+dt/c.cf.T3);const u=s.u,N=d.n,P=N.P,g=s.g;
-  if(gom){const[xt,yc]=tubo(J,s.zr),yt=yc+J.rt,k0=sstep(0,.22,u),k1=sstep(.18,.50,u),k2=sstep(.48,1,u);a1.set(g*(xt+.31),s.p0.y+.12,s.zr);a2.set(g*(xt+.02),yt+.40,s.zr);a3.set(g*(xt-.72),J.pav+.50,s.zr);
-   P.g.position.lerpVectors(s.p0,a1,k0).lerp(a2,k1).lerp(a3,k2);P.g.position.y+=.12*Math.sin(k2*Math.PI);q1.setFromAxisAngle(SU_,g*Math.PI/2);P.g.quaternion.slerpQuaternions(s.q0,q1,k0);if(k2>0)P.g.quaternion.multiply(q2.setFromAxisAngle(a4.set(1,0,0),-.5*Math.sin(k2*Math.PI)));seduto(N,0,{k:sstep(.55,.95,u),ma:sstep(.16,.36,u)+sstep(.66,.96,u)});N.gu.set(0,.6,3)}
+  if(gom){const k0=sstep(0,.24,u);scavalca(N,u,g,J,s.zr);a1.copy(P.g.position);q1.copy(P.g.quaternion);P.g.position.lerpVectors(s.p0,a1,k0);P.g.quaternion.slerpQuaternions(s.q0,q1,k0);N.gu.set(0,.6,3);N.om=lerp(5,12,sstep(.12,.34,u));N.omM=lerp(6,9,sstep(.12,.34,u))}
   else{const k0=sstep(0,.35,u),k1=sstep(.25,1,u);a1.set(g*.74,s.p0.y+.05,s.zr);a2.set(g*.25,J.slit[0]+.02,s.zr);P.g.position.lerpVectors(s.p0,a1,k0).lerp(a2,k1);P.g.position.y+=.10*Math.sin(k1*Math.PI);e1.set(0,Math.PI,-g*1.1*(1-k1),'YXZ');q1.setFromEuler(e1);P.g.quaternion.slerpQuaternions(s.q0,q1,sstep(.05,.6,u));disteso(N,d.mente,time)}
   N.lod(0);N.risolvi(dt);if(Math.random()<dt*30&&u<.6){P.g.getWorldPosition(a2);emit(a2.x+rnd(.3,-.3),a2.y-.3,a2.z+rnd(.3,-.3),B.v.x,-.4,B.v.z,.7,1)}
   if(u>=1){s.f=4;s.t=0;d.st='bordo';d.posto=undefined;d.i_=s.pan.length;s.pan.push(d);d.pA=P.g.position.clone();d.qA=P.g.quaternion.clone();d.tp=0;U.salvi=(U.salvi||0)+1;G.di('salvataggio',d);SU.ok();say(d.nome.charAt(0).toUpperCase()+d.nome.slice(1)+' a bordo','bene',3.4)}}
@@ -160,7 +167,7 @@ function passo(dt){if(!s.pronta)return;const k=q=>1-Math.exp(-dt*q),cm=modo==='u
   else{if(!serve&&s.f<1){if(nB)vaiA(R_,[[K(R_.sl,.50),.50]],'a');else{const P=R_.sl<0?[[-.3,1.0],[0,1.28],[.33,1.0]]:[];P.push(SEDE(c));vaiA(R_,P,'s')}}
    else if(R_.sl!==g&&s.f<2){vaiA(R_,strada(g,Z.z-SC),'p');R_.sl=g}
    else{const zt=s.f===3?s.zr-SC-.25*sstep(.40,.85,s.u):s.f===4?R_.pos.z:s.f===2&&d?clamp(d.lz,Z.z-Z.l,Z.z+Z.l)-SC:Z.z-SC;R_.pos.z+=clamp(zt-R_.pos.z,-dt*.8,dt*.8);R_.pos.x=K(g,R_.pos.z);R_.pos.y=J.pav;R_.w+=wrapA(g*(Math.PI/2-(s.f===2||s.f===3?.42:0))-R_.w)*k(5);let u=0,M=null;
-    if(s.f===2){u=sstep(0,.7,s.t)*lerp(.30,1,sstep(1.7,.6,d.D_));if(d.D_<1.3)M=spalle(d,c.g)}else if(s.f===3){u=1-sstep(.25,.80,s.u);M=s.u<.62?spalle(d,c.g):null}const[,yc]=tubo(J,R_.pos.z);ginocchio(R_,R_.pos.x,J.pav,R_.pos.z,R_.w,u,M,yc+J.rt-J.pav)}}
+    if(s.f===2){u=sstep(0,.7,s.t)*lerp(.30,1,sstep(1.7,.6,d.D_));if(d.D_<1.3)M=spalle(d,c.g)}else if(s.f===3){u=1-sstep(.22,.58,s.u)*.72-sstep(.62,.90,s.u)*.28;M=s.u<.82?spalle(d,c.g,sstep(.50,.64,s.u),g):null}const[,yc]=tubo(J,R_.pos.z);ginocchio(R_,R_.pos.x,J.pav,R_.pos.z,R_.w,u,M,yc+J.rt-J.pav)}}
   if(R_.st==='p'||R_.st==='v'){if(d&&d.n){d.n.P.g.getWorldPosition(a1);boat.worldToLocal(a1);a1.y+=.2;R_.gu.lerp(a1,k(5))}else R_.gu.lerp(a1.set(R_.pos.x*2,J.pav+1.2,R_.pos.z+5),k(3))}}
  else{// moto: in sella dietro, poi in ginocchio sulla barella
   const sl=c.sli,ys=J.slit[0],su=serve||nB>0;
