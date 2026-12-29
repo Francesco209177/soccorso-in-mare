@@ -1,6 +1,7 @@
 <div class="hud gio" id="gst">
 <div class="bar" id="bCar"><span>Carburante</span><b id="gCa"></b><i><u></u></i></div>
 <div class="bar" id="bSca"><span>Scafo</span><b id="gHu">100%</b><i><u></u></i></div>
+<div class="bar" id="bSco" hidden><span>Viaggio</span><b id="gSc"></b><i><u></u></i></div>
 <div id="pers"></div>
 </div>
 <div class="hud gio" id="gtop"><div id="goal"></div><div id="tmp"><span id="tS"></span><span id="tT" class="tn"></span></div></div>
@@ -22,8 +23,9 @@
 <header class="lobT"><div class="lobL"><svg viewBox="-100 -100 200 200" aria-hidden="true"><circle r="100" fill="#f3f2ec"/><g fill="none" stroke="#ff6b2c" stroke-width="25"><path d="M-32.500-77.500A84 84 0 0 1 32.500-77.500"/><path d="M77.500-32.500A84 84 0 0 1 77.500 32.500"/><path d="M32.500 77.500A84 84 0 0 1-32.500 77.500"/><path d="M-77.500 32.500A84 84 0 0 1-77.500-32.500"/></g><circle r="68" fill="#0b3c48"/><path d="M-66 18C-46 4-30 10-12 22 8 34 32 32 64 10 60 44 34 68 0 68S-62 46-66 18z" fill="#2f8c98"/><path d="M54-16Q40-25 29-20 14-16 2-13-12-46-50-50-34-40-31-32-44-36-52-35-34-24-27-14-42-8-56 2-36 2-18-1 4 8 22-3 34-8 41-12z" fill="#f3f2ec"/></svg><div><b>Soccorso in mare</b><span id="baN">Base del Corvo</span></div></div>
 <nav id="lobN" role="tablist" aria-label="Schede"><kbd>Q</kbd><button role="tab" data-t="gioca" aria-selected="true">Gioca</button><button role="tab" data-t="mezzi">Mezzi</button><button role="tab" data-t="squadra">Squadra</button><button role="tab" data-t="carriera">Carriera</button><button role="tab" data-t="opzioni">Opzioni</button><kbd>E</kbd></nav>
 <button id="lobG" title="La tua carriera"><span id="lobGa"></span><span class="chi"><b id="lobNo"></b><i id="lobGr"></i><u><s id="lobBa"></s></u><em id="lobFa"></em></span></button></header>
-<div class="lobS on" data-in="gioca"><h3>La mappa</h3><div class="mappe" id="mapL"></div><p class="nota" id="mapD"></p><h3>La chiamata</h3><div id="misL"></div></div>
+<div class="lobS on" data-in="gioca"><h3>La mappa</h3><div class="mappe" id="mapL"></div><p class="nota" id="mapD"></p><h3>La chiamata <button id="lobAl" title="Altre chiamate dalla centrale">Altre chiamate</button></h3><div id="misL"></div></div>
 <div class="lobS" data-in="mezzi" id="lobM"><p class="occ" id="lobM1"></p><h2 id="lobM2"></h2><p id="lobMd"></p><div id="lobMs"></div><ul class="cose" id="lobMc"></ul><button class="go" id="lobMe">Esci con questo</button></div>
+<div class="lobS dx" data-in="mezzi" id="lobOf"><h3>Officina <span id="lobPu"></span></h3><ul id="offL"></ul><p class="nota" id="offN"></p></div>
 <div class="lobS" data-in="squadra"><h2>Il tuo soccorritore</h2><p class="nota">Lo ritrovi al varco della motovedetta, al timone del gommone e della moto, e appeso al verricello.</p><div class="nome"><input id="lobNm" aria-label="Il tuo nome" maxlength="18" placeholder="Come ti chiami?" autocomplete="off" spellcheck="false"><button id="lobCa">Prova a caso</button></div><div id="lobVo"></div></div>
 <div class="lobS" data-in="carriera"><h2>Carriera</h2><div class="conti" id="lobNu"></div><h3>Gradi</h3><ol id="lobSc"></ol></div>
 <div class="lobS dx" data-in="carriera"><h3>Encomi <span id="lobEc"></span></h3><ul id="lobEn"></ul><h3>Ultime uscite</h3><ul id="lobDi"></ul></div>
@@ -41,8 +43,10 @@
 <section class="pnl" id="pausa" aria-label="Pausa" hidden>
 <header><h2>Pausa</h2></header>
 <div class="corpo"><ul class="tasti" id="tasL"></ul><p class="nota">Col mouse premuto si gira la vista, e il faro la segue. La rotella avvicina.</p>
+<p class="nota cred"><b>Grazie a</b> Elvaerwyn, punkduck, Mindfront, Freehunter, Toigo e Culturalibre per vestiti e capelli (CC BY e CC0, modificati), MakeHuman per i corpi, Poly Haven e ambientCG per le superfici, Freesound per i suoni, Kokoro per le voci, three.js per il motore. L’elenco completo è nel file LICENZE del gioco.</p>
 <button id="pAu" aria-pressed="true">Audio</button><button id="pFu">Schermo intero</button>
 <label class="col"><span>Volume <output id="opVo"></output></span><input id="pVo" type="range" min="0" max="100"></label>
+<label class="col"><span>Voci <output id="opVc"></output></span><input id="pVc" type="range" min="0" max="100"></label>
 <label class="col"><span>Musica <output id="opMu"></output></span><input id="pMu" type="range" min="0" max="100"></label>
 <label class="col">Grafica<select id="pRe"><option value="auto">Automatica, 60 fps</option><option value="fhd">Full HD fissa</option><option value="qhd">Oltre Full HD (1440p)</option><option value="low">Leggera</option></select></label>
 <label class="chk"><input type="checkbox" id="pVi" checked>Vibrazione</label>

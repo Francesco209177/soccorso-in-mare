@@ -7,6 +7,7 @@
 .lob[data-t=opzioni] .lobA{background:linear-gradient(90deg,rgba(5,13,17,.94) 0,rgba(5,13,17,.86) 46%,rgba(5,13,17,.24) 64%,transparent 78%),linear-gradient(180deg,rgba(5,13,17,.78) 0,transparent 17%)}
 .lob[data-t=squadra] .lobA{background:linear-gradient(90deg,rgba(5,13,17,.95) 0,rgba(5,13,17,.86) 23%,rgba(5,13,17,.20) 38%,transparent 50%),linear-gradient(180deg,rgba(5,13,17,.78) 0,transparent 17%)}
 .lob[data-t=carriera] .lobA{background:linear-gradient(90deg,rgba(5,13,17,.88) 0,rgba(5,13,17,.62) 22%,transparent 42%,transparent 58%,rgba(5,13,17,.62) 78%,rgba(5,13,17,.88) 100%),linear-gradient(180deg,rgba(5,13,17,.78) 0,transparent 17%)}
+.lob[data-t=mezzi] .lobA{background:linear-gradient(90deg,rgba(5,13,17,.86) 0,rgba(5,13,17,.62) 21%,rgba(5,13,17,.16) 38%,transparent 50%,transparent 62%,rgba(5,13,17,.55) 80%,rgba(5,13,17,.84) 100%),linear-gradient(0deg,rgba(5,13,17,.80) 0,rgba(5,13,17,.34) 20%,transparent 38%),linear-gradient(180deg,rgba(5,13,17,.78) 0,transparent 17%)}
 #lobV{position:fixed;inset:0;z-index:3;background:#071115;opacity:0;pointer-events:none;transition:opacity .16s ease-out}#lobV.on{opacity:1}
 .lob button{min-height:0;border-radius:0;transition:background .16s,color .16s,border-color .16s,transform .16s,box-shadow .16s}
 .lob h2,.lob h3,.lob b{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:600}
@@ -43,6 +44,12 @@
 .lob #misL .zona b{font-size:1.26em;line-height:1.1}.lob #misL .zona i{font-style:normal;color:#b9c8c9;font-size:.9em;white-space:nowrap}
 .lob #misL .zona span{display:none;grid-column:2/-1;color:#d3dedd;font-size:.95em;line-height:1.36;padding:5px 0 3px}
 .lob #misL .zona[aria-pressed=true]{background:linear-gradient(90deg,rgba(255,107,44,.26),rgba(18,42,50,.88) 62%);border-left-color:var(--or);color:inherit}.lob #misL .zona[aria-pressed=true] span{display:block}.lob #misL .zona[aria-pressed=true] .mic{stroke:#fff;align-self:start;margin-top:1px}
+.lob h3 #lobAl{float:right;height:26px;margin:-3px 0 0;padding:0 11px;background:rgba(143,216,202,.24);font:600 .86em/1 "Barlow Condensed",sans-serif;letter-spacing:.03em;text-transform:none;color:#eef3f2}.lob h3 #lobAl:hover{background:rgba(143,216,202,.30)}
+/* officina */
+.lob #lobOf{width:clamp(318px,23vw,420px)}.lob #lobOf h3{display:flex;justify-content:space-between;align-items:baseline}.lob #lobOf h3 span{color:#f0b94e;font-size:1.34em;letter-spacing:0;font-weight:600}
+#offL{list-style:none;margin:0;padding:0;display:grid;gap:5px}#offL li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:1px 12px;align-items:center;min-height:clamp(54px,7.1vh,70px);padding:7px 9px 8px 11px;background:rgba(9,24,30,.86)}#offL svg{grid-row:1/3;width:42px;height:auto;fill:rgba(255,255,255,.17)}#offL svg .on{fill:#f0b94e}
+#offL b{font-size:1.24em;line-height:1.05;color:#fff}#offL span{grid-column:2;color:#c2d0d1;font-size:.90em;line-height:1.24}#offL button,#offL em{grid-column:3;grid-row:1/3;min-width:64px;text-align:center}#offL button{height:38px;padding:0 12px;background:#f0b94e;color:#1b1405;font:600 1.24em/1 "Barlow Condensed",sans-serif}#offL button:hover{background:#ffd070}#offL button:disabled{background:rgba(255,255,255,.08);color:#93a7aa;cursor:default}#offL em{font-style:normal;color:#f0b94e;font-size:.90em}
+#offL li.max{background:linear-gradient(90deg,rgba(240,185,78,.24),rgba(9,24,30,.86) 60%)}#offL li.nuovo{animation:offN .7s ease-out}@keyframes offN{0%{background:rgba(240,185,78,.55)}}
 /* in basso: i mezzi e il via */
 .lobB{position:absolute;left:calc(var(--mar) + var(--sx) + clamp(16px,2vw,40px));right:var(--mar);bottom:max(20px,2.6vh);display:grid;grid-template-columns:minmax(0,1fr) clamp(286px,20.5vw,372px);gap:clamp(16px,2vw,40px);align-items:end;pointer-events:none!important}
 .lobB>*{pointer-events:auto}
@@ -69,7 +76,7 @@
 /* scheda Squadra */
 .nome{display:grid;grid-template-columns:1fr auto;gap:0 8px;margin:1.6vh 0 2vh;color:#c2d0d1}.nome input{height:46px;background:rgba(9,24,30,.80);border:0;border-bottom:2px solid var(--gh);padding:0 13px;font:600 1.45em/1 "Barlow Condensed",sans-serif;color:#fff;outline:0;user-select:text;-webkit-user-select:text}.nome input:focus{border-bottom-color:var(--or);background:rgba(16,38,46,.92)}.nome input::placeholder{color:#7f979b}
 #lobVo{display:grid;gap:clamp(8px,1.25vh,14px)}.voce{display:grid;grid-template-columns:6.1em minmax(0,1fr);gap:0 10px;align-items:center}.voce>span{color:#eef3f2;font:600 1.16em/1.05 "Barlow Condensed",sans-serif}.voce em{display:block;font:400 .82em/1.25 Barlow,sans-serif;color:#b4c4c6}.pal{display:flex;flex-wrap:wrap;gap:clamp(5px,.42vw,7px)}.lob .tinta{width:clamp(27px,2.15vw,36px);height:clamp(27px,2.15vw,36px);padding:0;border:2px solid rgba(255,255,255,.28);border-radius:50%}.lob .tinta:hover{transform:scale(1.09)}.lob .tinta[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px var(--or)}
-.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}.seg button{height:36px;background:rgba(9,24,30,.80);font:600 1.08em/1 "Barlow Condensed",sans-serif;color:#c2d0d1}.seg button:hover{background:rgba(22,48,57,.92)}.lob .seg button[aria-pressed=true]{background:#eef3f2;color:#0d2026}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}.seg.tre{grid-auto-flow:row;grid-template-columns:repeat(3,1fr)}.seg.tre button{height:31px}.seg button{height:36px;background:rgba(9,24,30,.80);font:600 1.08em/1 "Barlow Condensed",sans-serif;color:#c2d0d1}.seg button:hover{background:rgba(22,48,57,.92)}.lob .seg button[aria-pressed=true]{background:#eef3f2;color:#0d2026}
 #lobCa{height:46px;padding:0 16px;background:rgba(143,216,202,.16);font:600 1.12em/1 "Barlow Condensed",sans-serif;letter-spacing:.02em;white-space:nowrap}#lobCa:hover{background:rgba(143,216,202,.30)}
 .aiu{position:absolute;right:var(--mar);bottom:max(20px,2.6vh);margin:0;color:#c2d0d1;pointer-events:none!important;text-shadow:0 1px 5px #000}
 /* scheda Carriera */
@@ -83,7 +90,7 @@
 /* scheda Opzioni: il pannello della pausa, su due colonne: a sinistra le scelte, a destra i comandi del mezzo scelto */
 .lobS.largo{width:calc(var(--sx)*2 + clamp(28px,3vw,60px))}
 #lobOp .corpo{-webkit-mask-image:none;mask-image:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px clamp(28px,3vw,60px);overflow:visible;padding:0;margin:6px 0 0;align-content:start;grid-auto-rows:max-content}
-#lobOp .corpo>*{grid-column:1}#lobOp .corpo>.tasti{grid-column:2;grid-row:1/span 9;display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0;align-content:start;font-size:1em}#lobOp .corpo>.nota{grid-column:2;grid-row:10;margin:0}
+#lobOp .corpo>*{grid-column:1}#lobOp .corpo>.tasti{grid-column:2;grid-row:1/span 9;display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0;align-content:start;font-size:1em}#lobOp .corpo>.nota{grid-column:2;grid-row:10;margin:0}#lobOp .corpo>.cred{grid-row:11;font-size:.86em;color:#93a8aa;max-width:52em}.cred b{font-weight:600;color:inherit}
 #lobOp .tasti::before{content:attr(data-n);grid-column:1/-1;font:600 1.06em/1.2 "Barlow Condensed",sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--gh);margin-bottom:3px}#lobOp .tasti li{display:contents}#lobOp .tasti kbd{justify-self:start;background:rgba(143,216,202,.18)}
 #lobOp label.col{display:grid;gap:4px}#lobOp label.col>span{display:flex;justify-content:space-between}#lobOp .chk{display:flex;align-items:center;gap:11px;min-height:28px}
 #lobOp button{height:42px;background:rgba(9,24,30,.80)}#lobOp button:hover{background:rgba(22,48,57,.92)}#lobOp button[aria-pressed=true]{background:#eef3f2;color:#0d2026}
@@ -101,3 +108,10 @@
 #intro #go{background:linear-gradient(180deg,#ff7a35,#e8501a);font:600 clamp(24px,1.9vw,34px)/1 "Barlow Condensed",sans-serif;letter-spacing:.03em;text-transform:uppercase;min-height:clamp(58px,7.4vh,76px);padding:0 clamp(38px,3.6vw,64px);border-radius:0;clip-path:polygon(0 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%)}#intro #go:hover{background:linear-gradient(180deg,#ff8a48,#f25c24)}#intro #go:disabled{background:#33464c}
 #intro #free{border-radius:0;background:rgba(7,17,21,.72);min-height:clamp(58px,7.4vh,76px);font:600 clamp(19px,1.4vw,25px)/1 "Barlow Condensed",sans-serif;letter-spacing:.02em}#intro #free:hover{background:rgba(22,48,57,.9)}
 @media(max-height:560px){#intro .ins svg{width:76px}#intro h1{font-size:46px}}
+
+/* ── i volti fra cui scegliere ── */
+.vol{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.vol .faccia{position:relative;aspect-ratio:6/7;padding:0;border:2px solid transparent;border-radius:11px;background:#24363d url(volti.webp) 0 0/1100% 100%;cursor:pointer;transition:transform .16s,border-color .16s,filter .16s;filter:saturate(.8) brightness(.86)}
+.vol .faccia:hover{transform:translateY(-2px);filter:none}
+.vol .faccia[aria-pressed=true]{border-color:#ffb53a;filter:none}
+.vol .faccia:focus-visible{outline:3px solid #fff;outline-offset:2px}

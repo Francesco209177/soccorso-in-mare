@@ -10,7 +10,7 @@ const grado=(n=PG.salvati)=>{let i=0;L.forEach((g,k)=>{if(n>=g[1])i=k});return i
 const galloni=(i,h=22)=>{const n=Math.min(i,3),w=34;let p='';for(let k=0;k<n;k++)p+=`<rect x="2" y="${h-6-k*6}" width="${w-4}" height="3.6" rx="1"/>`;if(i>=4)p+=`<path d="M17 1.2 19 6.6 24.8 6.8 20.2 10.3 21.9 15.8 17 12.6 12.1 15.8 13.8 10.3 9.2 6.8 15 6.6Z" transform="translate(0 ${h-40})"/>`;if(!i)p=`<rect x="2" y="${h-6}" width="${w-4}" height="3.6" rx="1" opacity=".35"/>`;return `<svg viewBox="0 ${i>=4?h-40:0} ${w} ${i>=4?40:h}" width="${w}" height="${i>=4?40:h}" aria-hidden="true">${p}</svg>`};
 /* dopo un'uscita: encomi nuovi, promozione, che cosa cambia in base */
 function dopo(u,sa,tot,es,g0){const N=[],dai=k=>{PG.enc??={};if(!PG.enc[k]){PG.enc[k]=1;N.push(E[k][0])}};
- if(es){if(es.ok)dai('scuola')}else if(sa>0){dai('primo');if(tot>1&&sa===tot)dai('tutti');if(MIS[u.mis]?.tod==='night')dai('notte');if(u.m.t>=.8)dai('tempesta');if(u.all&&u.all.t<40)dai('lampo');(PG.mezOk??={})[u.mez]=1;if(['eli','ved','gom','moto'].every(k=>PG.mezOk[k]))dai('flotta')}
+ if(es){if(es.ok)dai('scuola')}else if(sa>0){dai('primo');if(tot>1&&sa===tot)dai('tutti');if(u.m_.tod==='night')dai('notte');if(u.m.t>=.8)dai('tempesta');if(u.all&&u.all.t<40)dai('lampo');(PG.mezOk??={})[u.mez]=1;if(['eli','ved','gom','moto'].every(k=>PG.mezOk[k]))dai('flotta')}
  const g1=grado(),R={promo:null,enc:N,cresce:[]};if(g1>g0){R.promo=L[g1][0];for(let k=g0+1;k<=g1;k++)if(CRESCE[k])R.cresce.push(CRESCE[k])}return R}
 /* nel pannello della base */
 function scheda(){const g=grado(),b=$('grN');if(!b)return;const pr=L[g+1],fa=pr?pr[1]-PG.salvati:0;b.innerHTML=galloni(g);b.append(mk('b','',L[g][0]),mk('i','',pr?`ancora ${fa} ${fa===1?'persona':'persone'} per ${pr[0]}`:'il grado più alto'));

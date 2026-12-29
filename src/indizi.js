@@ -7,7 +7,7 @@ const IND=(()=>{const s={l:[]},v=V3(),pool={};let mat=null;
 const cuscinoG=(w,h,d)=>{const g=new T.BoxGeometry(w,h,d,8,4,8),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i)/(w/2),y=p.getY(i)/(h/2),z=p.getZ(i)/(d/2),e=Math.max(Math.abs(x),Math.abs(z)),k=1-.62*e*e*e*e;p.setXYZ(i,p.getX(i)*(1-.05*y*y),p.getY(i)*k*(1+.25*(1-x*x)*(1-z*z)),p.getZ(i)*(1-.05*y*y))}g.computeVertexNormals();return g};
 const TIPI={
  salvagente:{n:'Salvagente vuoto',d:[70,125],dr:.030,luce:[.92,.34,0],
-  radio:'Il salvagente del peschereccio, vuoto. Un salvagente scarroccia più di un uomo: lui è rimasto sopravvento, fra qui e il punto di caduta.',
+  radio:'Il salvagente del peschereccio, vuoto. Un salvagente scarroccia più di una persona: chi cerchiamo è rimasto sopravvento, fra qui e il punto di caduta.',
   geo:()=>nauPz([[new T.TorusGeometry(.30,.085,14,32),{r:[1.5708,0,0],p:[0,.02,0],c:'#e2521a'}],...[0,1,2,3].map(i=>[new T.TorusGeometry(.30,.089,12,6,.40),{r:[1.5708,0,i*1.5708+.585],p:[0,.02,0],c:'#eef0ea'}]),
    ...[0,1,2,3].map(i=>[new T.TorusGeometry(.115,.008,5,10,3.1416),{p:[Math.cos(i*1.5708)*.405,.015,-Math.sin(i*1.5708)*.405],r:[1.5708,0,-i*1.5708+1.5708],c:'#f1ead2'}]),
    [cyg(.006,.006,.50,5),{p:[.64,.0,0],r:[0,0,1.5708],c:'#f1ead2'}],[cyg(.046,.052,.24,12),{p:[.92,.06,0],c:'#e7b20a'}],[cyg(.052,.03,.05,12),{p:[.92,-.085,0],c:'#3a3f42'}],[new T.SphereGeometry(.036,10,8),{p:[.92,.20,0],c:'#fff3c4'}],[cyg(.03,.046,.03,12),{p:[.92,.185,0],c:'#2a2d30'}]])},
@@ -18,11 +18,11 @@ const TIPI={
   radio:'Una sacca che galleggia: siamo sulla scia dei rottami. Risalite il vento, piano.',
   geo:()=>nauPz([[new T.CapsuleGeometry(.15,.42,6,14),{r:[0,0,1.5708],p:[0,.03,0],c:'#b3261e'}],[new T.TorusGeometry(.153,.012,5,18),{r:[0,1.5708,0],p:[.12,.03,0],c:'#2a2f33'}],[new T.TorusGeometry(.153,.012,5,18),{r:[0,1.5708,0],p:[-.12,.03,0],c:'#2a2f33'}],[new T.TorusGeometry(.09,.009,5,12,3.1416),{p:[0,.17,0],c:'#2a2f33'}],[bxg(.30,.006,.012),{p:[0,.182,0],c:'#c9ced1'}]])},
  pagaia:{n:'Pagaia',d:[9,20],dr:.021,
-  radio:'Una pagaia che galleggia. Va piano quasi come un uomo: lui è qui vicino, appena sopravvento.',
+  radio:'Una pagaia che galleggia. Va piano, quasi come una persona: chi cerchiamo è qui vicino, appena sopravvento.',
   geo:()=>nauPz([[cyg(.016,.016,1.86,8),{r:[0,0,1.5708],p:[0,.012,0],c:'#1d2023'}],[new T.SphereGeometry(1,14,8),{s:[.25,.012,.088],p:[1.10,.012,0],r:[.5,0,0],c:'#f2c21a'}],[new T.SphereGeometry(1,14,8),{s:[.25,.012,.088],p:[-1.10,.012,0],r:[-.55,0,0],c:'#f2c21a'}],
    [cyg(.022,.022,.05,8),{r:[0,0,1.5708],p:[.84,.012,0],c:'#c9ced1'}],[cyg(.022,.022,.05,8),{r:[0,0,1.5708],p:[-.84,.012,0],c:'#c9ced1'}],[new T.TorusGeometry(.05,.008,5,12),{r:[0,1.5708,0],p:[.62,.012,0],c:'#1d2023'}],[new T.TorusGeometry(.05,.008,5,12),{r:[0,1.5708,0],p:[-.62,.012,0],c:'#1d2023'}]])},
  stagna:{n:'Sacca stagna del kayak',d:[52,88],dr:.027,
-  radio:'La sacca stagna del kayak, arancione. È leggera e corre col vento: lui è più indietro, sopravvento.',
+  radio:'La sacca stagna del kayak, arancione. È leggera e corre col vento: chi cerchiamo è più indietro, sopravvento.',
   geo:()=>nauPz([[new T.CapsuleGeometry(.125,.30,6,14),{r:[0,0,1.5708],p:[0,.04,0],c:'#f07f10'}],[cyg(.045,.045,.23,10),{r:[1.5708,0,0],p:[.31,.06,0],c:'#1d2023'}],[bxg(.05,.03,.045),{p:[.31,.06,.13],c:'#c9ced1'}],[bxg(.05,.03,.045),{p:[.31,.06,-.13],c:'#c9ced1'}],
    [new T.TorusGeometry(.128,.010,5,18),{r:[0,1.5708,0],p:[-.02,.04,0],c:'#f3efe2'}],[new T.TorusGeometry(.07,.008,5,12,3.1416),{p:[.31,.10,0],r:[0,1.5708,0],c:'#1d2023'}]])},
  parabordo:{n:'Parabordo della barca',d:[22,46],dr:.027,
@@ -50,5 +50,5 @@ function passo(dt){const u=U;if(!u||!s.l.length||dt<=0)return;const m=MZ.pos(),c
   if(q.tr||u.fine)continue;const D=Math.hypot(m.x-c.p.x,m.z-c.p.z),eli=MZ.t==='eli';if(D>(eli?75:50)||eli&&ELI.h>95)continue;let ok=D<(eli?26:16);if(!ok){v.copy(c.p).project(camera);ok=v.z<1&&Math.abs(v.x)<.9&&Math.abs(v.y)<.9}
   if(ok){q.tr=1;const pr=!u.zona.ind.some(x=>x.tr&&x!==q);say(q.n+' in acqua','bene',3.4);nota(880,.09,.05);nota(1175,.12,.05,.11);radioDi(q.t.radio,eli?'Verricellista':'Vedetta');if(!u.visti)stringi(pr?.62:.5,pr?.55:.72);G.di('indizio',q)}}}
 G.su('entra',zero);G.su('prepara',u=>{try{metti(u)}catch(e){console.warn(e)}});G.ogni.push(passo);
-return Object.assign(s,{zero,metti,TIPI})})();
+return Object.assign(s,{zero,metti,TIPI,frasi:()=>Object.values(TIPI).filter(t=>t.radio).map(t=>[t.radio,'Vedetta'])})})();
 G.dev={...G.dev,IND};

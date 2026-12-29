@@ -6,7 +6,11 @@ Gioco 3D nel browser: qualcuno è in acqua in mezzo alla burrasca. Si esce con l
 
 Tre mappe, ognuna con la sua base operativa: Costa del Corvo sulla Riviera, Skarvøy in Norvegia, Baia Coralina ai Caraibi.
 
-Si parte dalla lobby: la squadra in piedi davanti al mezzo scelto, la mappa, la chiamata, il mare, la carriera con gradi ed encomi. Il soccorritore si personalizza (corpo, capelli, tuta, giubbotto, casco) e lo si ritrova in mare.
+Ogni chiamata è composta al momento: l'ora, la nebbia, chi e quante persone, il nome della barca, e in mare gli imprevisti (un motore che si ferma, una persona in più che nessuno aveva segnalato, la prima posizione sbagliata). La radio parla in italiano.
+
+Trovare chi è in acqua non basta: sulla via del ritorno va tenuto al caldo e portato senza scossoni. I soccorsi danno punti, e con i punti in officina si migliorano i mezzi: motori, faro, termocamera, verricello, infermeria, scafo.
+
+Si parte dalla lobby: la squadra in piedi davanti al mezzo scelto, la mappa, la chiamata, il mare, la carriera con gradi ed encomi. Il soccorritore si personalizza (corpo, volto, capelli, tuta, giubbotto, casco) e lo si ritrova in mare.
 
 La base si gira anche a piedi: sala pronti, infermeria, hangar con l'elicottero in manutenzione, torre di controllo, pontile.
 

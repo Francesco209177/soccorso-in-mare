@@ -47,14 +47,14 @@ function muovi(dt){barella();const L=s.L,a=s.a,sp=s.sp,e=sstep(L-4.4,L-.5,a),[A,
 function attendi(m){if(!crea())return;s.m=m;strada(m,0,0);s.a=m==='eli'?7.4:S0[m];s.v=0;s.f=1;s.t=0;for(const P of s.gente){P.g.visible=true;P.pk=0;P.gy=0;P.sa=P.sl=undefined;P.fa=Math.round(P.fa*2-.2)/2+.1}muovi(0)}
 /* lo stacco: chi era a bordo adesso e' a terra */
 function scambia(u,sa){if(!crea())return;const m=MZ.t==='eli'?'eli':MZ.pic||'ved';s.m=m;let eu=0,ev=0;if(m==='eli')[eu,ev]=PIAZ.loc(ELI.p.x,ELI.p.z);strada(m,eu,ev);sa=[...sa].sort((a,b)=>a.T-b.T);bar=sa[0];chi=sa.slice(1,3);
- for(const d of sa){d.giu=1;const N=d.n;N.P.g.visible=true;N.P.g.scale.setScalar(1);N.cop.visible=true;N.taz.visible=false;N.lod(0);N.P.m.castShadow=true;const c=N.cop.material.userData.u;c.apre.value=1;c.ven.value=d===bar?.10:.22}
+ for(const d of sa){d.giu=1;const N=d.n;N.P.g.visible=true;N.P.g.scale.setScalar(N.P.taglia||1);N.cop.visible=true;N.taz.visible=false;N.lod(0);N.P.ombra=true;const c=N.cop.material.userData.u;c.apre.value=1;c.ven.value=d===bar?.10:.22}
  {const N=bar.n;N.cornice(B_,a1.set(0,0,0),q1.identity());N.om=5;N.omM=6;disteso(N,time);N.subito();N.risolvi(0)}
  chi.forEach((d,i)=>{const P=d.n.P;PIAZ.g.add(P.g);P.g.position.set(0,0,0);P.g.quaternion.identity();P.fa=.35+i*.4;P.pk=0;P.vv=0;P.po??=V3();P.hh=d.n.g.gi.bacino.y/.94;d.of=-(1.47+1.3+i*1.12);d.la=i?-.2:.2});
  for(const P of s.gente){P.g.visible=true;P.pk=0;P.gy=0;P.sa=P.sl=undefined;P.fa=Math.round(P.fa*2-.2)/2+.1}s.a=S0[m];s.v=0;s.f=2;s.t=0;s.q=-1;muovi(0);B_.getWorldPosition(su);ce.copy(su);G.centro=ce}
 function passo(dt){const u=U;if(!s.f){if(modo==='uscita'&&u&&u.fine===1&&u.salvi&&!u.m_.eser&&PIAZ.pronta&&PIAZ.g.visible&&PIAZ.dist(camera.position.x,camera.position.z)<420)attendi(MZ.t==='eli'?'eli':MZ.pic||'ved');return}
  if(!PIAZ.g.visible)return;s.t+=dt;
  if(s.f===2){const r=s.L-s.a,pe=Math.abs(Math.sin(B_.rotation.x)),vt=s.t<.7?0:Math.min(lerp(1.12,.82,sstep(.06,.2,pe)),Math.sqrt(Math.max(0,r)*1.0)+.03);s.v+=(vt-s.v)*(1-Math.exp(-dt*1.8));s.a=Math.min(s.L,s.a+s.v*dt);if(r<.012){s.a=s.L;s.v=0;s.f=3}}
- if(dt>0&&PIAZ.dist(camera.position.x,camera.position.z)<300)muovi(dt);if(G.centro===ce){B_.getWorldPosition(a1);ce.lerp(a1,1-Math.exp(-dt*2))}}
+ if(dt>0&&PIAZ.dist(camera.position.x,camera.position.z)<300)muovi(dt);/* di notte i fari del piazzale illuminano anche loro */VERE.luce(s.gente,PIAZ.fuoriL);if(s.f>1){if(bar)VERE.luce([bar.n],PIAZ.fuoriL);for(const d of chi)VERE.luce([d.n],PIAZ.fuoriL)}if(G.centro===ce){B_.getWorldPosition(a1);ce.lerp(a1,1-Math.exp(-dt*2))}}
 G.ogni.push(dt=>{try{passo(dt)}catch(e){if(!s.err){s.err=1;console.warn('sbarco',e)}}});
 /* ── la ripresa: di fianco al pontile, poi indietro verso il molo mentre il gruppo viene avanti; lo segue fino all'ambulanza ── */
 const CAM={ved:[-28.8,5.0,-3.2],gom:[-28.6,4.8,9.5],moto:[-28.6,4.8,13.0]},CAM1=[-29.6,6.3,-11.4],CAM2=[-13.5,2.25,-4.4],CAME=[-8.6,2.3,-8.0],CAM3=[-10.2,2.6,-13.6],sl=V3();

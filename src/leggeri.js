@@ -125,7 +125,7 @@ function parti(c,dt,mio,d,k){const J=c.J,gom=c.k==='gom',sp=mio?B.spd:0;c.vr+=((
  else{c.man.quaternion.copy(c.maq).multiply(q1.setFromAxisAngle(SU_,-c.vr*.26));
   // la barella segue l'acqua: la punta lontana sta a galla
   let yl;if(c.g.parent===boat){W(a1,0,0,J.sli[2]-1.85);probeD[52*4]=a1.x;probeD[52*4+1]=a1.z;a1.y=waterAt(52);boat.worldToLocal(a1);yl=a1.y}else yl=-(c.g.position.y+(PIAZ.pon?.position.y||0));
-  const an=Math.asin(clamp((yl-.035*s.pan.length*(mio?1:0)-J.sli[1]+.17)/1.85,-.75,.5));c.sa+=(an-c.sa)*k(mio?9:3);c.sli.rotation.x=c.sa}
+  const an=Math.asin(clamp((yl-.035*s.pan.length*(mio?1:0)-J.sli[1]+.17)/1.85,-.60,.45));c.sa+=(an-c.sa)*k(mio?7:3);c.sli.rotation.x=c.sa}
  if(d<40)c.sch.passo(dt,d<14&&mio);
  const L=MEZ.led(),e=Math.pow(clamp(1.4/pal.exp,.05,1),.9);c.mm.userData.u.led.value=c.mat.userData.u.led.value=L;if(c.mi){c.mi.userData.u.led.value=L;c.cabL.setRGB(.74,.86,1).multiplyScalar(.07*e);const lu=c.mi.userData.lu;lu[0].setRGB(0,0,0);lu[1].setRGB(.42,.84,1).multiplyScalar(.5*e)}if(c.vet)c.vet.userData.u.cab.value.setRGB(1,.94,.84).multiplyScalar(.04*e);
  const o=Math.min(1,lightK*nkS*1.6),nn=S.tod==='day'?.25:1;if(mio)c.g.worldToLocal(a1.copy(camera.position));for(const f of c.fan){/* rosso e verde si vedono solo dal loro lato, da prua fino a poco dietro il traverso */const sx=Math.sign(Math.abs(f.position.x)>.05?f.position.x:0),an=sx?Math.atan2((a1.x-f.position.x)*sx,a1.z-f.position.z):0,se=sx?sstep(-.30,-.04,an)*sstep(2.15,1.90,an):1;f.material.opacity=mio?o*nn*.7*se:0;f.scale.setScalar(f.userData.r*(1+d*.012))}const la=mio&&modo==='uscita'&&S.lamp!==false,fa=(time*1.45)%1,v=la&&(fa<.07||fa>.14&&fa<.21)?1:0;for(const x of c.lam){x.material.opacity=v*Math.min(1,.35+nkS);x.scale.setScalar(1+d*.02)}if(!mio)c.occ.material.opacity=0}
@@ -134,10 +134,10 @@ function passo(dt){if(!s.pronta)return;const k=q=>1-Math.exp(-dt*q),cm=modo==='u
  for(const n in s.k){const c=s.k[n],mio=c===cm;c.g.getWorldPosition(a1);const d=camera.position.distanceTo(a1),l=d>(n==='gom'?22:15)||!MEZ.vede(a1,n==='gom'?4.5:3)?1:0;if(l!==c.lod){c.lod=l;MEZ.lod(c.pz,l,l);MEZ.lod([c.det],l,1)}c.det.visible=d<90;
   if(mio){uBgA.value.copy(c.bgA.value);uBgB.value.copy(c.bgB.value);G.scafoBagna?.(dt,n==='gom'?.30:.20);c.bgA.value.copy(uBgA.value);c.bgB.value.copy(uBgB.value)}else if(c.g.parent===boat||n==='gom'){const y=n==='gom'&&c.g.parent!==boat?.10:0;c.bgA.value.setScalar(.08+y);c.bgB.value.setScalar(.03+y)}else{c.bgA.value.setScalar(-1);c.bgB.value.setScalar(-1)}
   c.bagn.value+=(clamp(Math.max(SKU.rain.value,mio?.30+.55*cur+.5*(B.hit||0):.25),0,1)-c.bagn.value)*k(mio&&B.hit>.3?4:.25);
-  {const v=S.tod==='day'?0:townS*Math.min(1,nkS*6)*clamp(1.5/pal.exp,.05,1.1)*sstep(44,16,Math.hypot(a1.x-VED.MOW.x,a1.z-VED.MOW.z));c.fuori.setRGB(1,.92,.80).multiplyScalar(.34*v)}
+  {const v=S.tod==='day'?0:townS*Math.min(1,nkS*6)*clamp(1.5/pal.exp,.05,1.1)*sstep(44,16,Math.hypot(a1.x-VED.MOW.x,a1.z-VED.MOW.z));c.fuori.setRGB(1,.92,.80).multiplyScalar(Math.max(.34*v,mio?.17*VERE.coperta():0));if(mio){VERE.luce(s.eq||[],c.fuori,1.6);VERE.luce(DIS.l.filter(d=>d.st==='bordo'),c.fuori,1.6)}}
   parti(c,dt,mio,d,k)}
  if(s.pic&&VED.g.parent!==boat){uBgA.value.setScalar(.12);uBgB.value.setScalar(.07)}   // la motovedetta ferma all'ormeggio: bagnata solo alla linea d'acqua
- const c=cm;if(!c||dt<=0){if(!c)for(const n of s.eq)n.P.g.visible=false;return}s.t+=dt;const J=c.J,gom=c.k==='gom',cd=camera.position.distanceTo(boat.position),usc=modo==='uscita',Z=c.cf.Z;
+ const c=cm;if(!c||dt<=0){if(!c)for(const n of s.eq)n.P.g.visible=false;return}if(s.f>=2&&s.f<=4&&modo==='uscita')dt*=mol('recupero');s.t+=dt;const J=c.J,gom=c.k==='gom',cd=camera.position.distanceTo(boat.position),usc=modo==='uscita',Z=c.cf.Z;
  // chi e' piu' vicino, da che lato
  if(usc&&(!s.d||s.d.st==='perso'||s.f<=1)){const d=libero()?DIS.vicino(B.p.x,B.p.z,110):null;s.d=d;if(d){loc(d);const lt=d.lx>=0?1:-1;if(s.f===0&&d.D_<55){s.f=1;s.lato=lt}else if(s.f===1&&lt!==s.lato&&Math.abs(d.lx)>c.cf.hw+.4)s.lato=lt}else if(s.f===1)s.f=0}
  const d=s.d,v=Math.abs(B.spd);if(d&&d.st==='acqua')loc(d);

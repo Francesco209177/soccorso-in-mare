@@ -1,6 +1,6 @@
 # Guida tecnica
 
-> Aggiornata con la Tappa 1: elicottero, motovedetta, verricello, recupero dal fianco, due chiamate, pagina di prova. Le parti nuove stanno nella sezione 5 bis.
+> Aggiornata alla versione 3. Le parti nate per il soccorso stanno nelle sezioni 5 bis (mezzi), 5 ter (base) e 5 quater (persone vere, chiamate composte, officina, ritorno, voci, nebbia, mappe).
 
 Per chi scrive il codice. La base è un gioco 3D in una sola pagina web (WebGL2, three.js r170, nessun framework) ricavato da un gioco di pesca già pubblicato e molto rifinito. Tolta la pesca, resta quello che costa di più rifare: mare, cielo, tempeste, un porto intero, navi che galleggiano, persone animate, suono. Tutto quello che c'è scritto qui è stato provato sulla base così com'è.
 
@@ -61,7 +61,13 @@ python3 -m http.server 8000               # per giocarci in un browser vero: htt
 | `turno.js` | `TURNO`: turno di guardia, allarme in base e corsa al mezzo |
 | `gradi.js` | `GRADI`: gradi, encomi, albo dei soccorsi e base che cresce |
 | `lobby.js`, `lobby.css` | `LOB`: la lobby, con la squadra in 3D davanti al mezzo scelto e le schede Gioca, Mezzi, Squadra, Carriera, Opzioni |
-| `figure.js` | `FIG`: il guardaroba (`equipaggio.json`): giubbotti, caschi, stivali, coda e fascia per i capelli; ruoli già vestiti; soccorritore di chi gioca |
+| `vere.js` | `VERE`: le persone vere. Corpo, volti, capelli e abiti (`vp_*`), pelle, occhi, ciglia, espressioni, stoffa bagnata, freddo, vento nei capelli |
+| `figure.js` | `FIG`: chi è chi. Ruoli già vestiti, naufraghi coi loro abiti, equipaggiamento (`equipaggio_u.json`, `equipaggio_d.json`: giubbotti, gilet, caschi, cinture), soccorritore di chi gioca |
+| `boschi.js` | mescola gli alberi del porto a chiazze, apre i campi coltivati e semina le piante che mancano |
+| `chiamate.js` | `CHIAMATE`: compone ogni chiamata (ora, nebbia, persone, nomi, imprevisti) e fa succedere gli imprevisti in mare |
+| `carriera.js` | `OFFICINA`: punti di ogni uscita e lavori sui mezzi, con i loro effetti |
+| `ritorno.js` | `RITORNO`: la condizione di chi è a bordo, i colpi, le cure |
+| `voci.js` | `VOCI`: la radio che parla (`voci.bin`, `voci.json`) |
 | `scaletta.js` | `SCA`: la scaletta di recupero della motovedetta, una catena di undici pioli che cade, si srotola e segue lo scafo e l'acqua |
 | `soccorso.js` | `DIS` le persone in acqua, `VER` il verricello e il soccorritore |
 | `elicottero.js` | `ELI`: volo, rotori, vento delle pale, faro, piloti, operatore al portellone |
@@ -164,6 +170,24 @@ Il collega del divano (`PIAZ.gente`, ruolo `divano`) corre con `corri()` e `ANDA
 **Luce delle stanze di notte.** Di notte l'occhio del gioco è molto aperto (`pal.exp` arriva a 10): una lampada che di giorno va bene brucerebbe tutta la stanza. In `base.js` la forza delle luci interne segue quindi l'apertura: `ni` vale 0 di giorno e 1 dal crepuscolo in poi, e le lampade si abbassano di conseguenza (`in_`). L'albo dei soccorsi è una tela senza luce propria: prende la luminosità dal colore della lampada del corridoio (`PIAZ.md.userData.lu[0]`), se no di notte sarebbe un rettangolo bianco. Chi aggiunge un oggetto con materiale senza luci (`MeshBasicMaterial`) dentro la base deve fare lo stesso.
 **Mezzi leggeri `LEG`** (`leggeri.js`), **rientro `SBARCO`** (`sbarco.js`), **indizi** (`indizi.js`), **relitti `STORIE`** (`storie.js`), **esercitazione** (`scuola.js`): ognuno ha in testa al file come funziona e cosa espone. Una chiamata nuova si aggiunge a `MIS` in `gioco.js` (ora del giorno, persone, indizi) e, se ha un relitto, a `STORIE`.
 
+## 5 quater. La versione 3
+
+**Persone vere `VERE`** (`vere.js`; programmi in `pipeline/vere/`). `await VERE.serve(['u1','mossi','tuta_u'])` carica volti, capelli e abiti; `VERE.fai({v,cap,ccap,barba,ab,tin,guanti})` ne fa una `Persona` con le stesse ossa e le stesse pose di prima, ma corpo, volto, occhi, denti e abiti sono di MakeHuman portati nella nostra posa di riposo. `P.u` tiene i valori comuni ai suoi materiali (`bagno`, `freddo`, `lucP` luce del posto, `guC` guanti, `capC` capelli), `P.viso` le espressioni (`ride bocca pena sforzo palpebre`), `P.quanto()` sceglie il livello di dettaglio dalla distanza. `VERE.luce(elenco,colore,forza)` illumina chi sta in cabina o in coperta, `VERE.coperta()` dice quanto valgono le luci di coperta, `PIAZ.fuoriL` è la luce dei fari del piazzale per chi sta all'aperto nella base. Gli abiti hanno un foglio dove rosso, verde e blu dicono quale tinta usare (tutte e tre insieme: nastro rifrangente) e la trasparenza è il chiaroscuro.
+Per rifare i dati (servono i pacchetti di makehumancommunity.org e MPFB, cartella `mh/`): `genera_teste.py base`, poi `genera_teste.py volti`, `genera_capelli.py`, `genera_abiti.py tuta,...`, `misure.py`, `equipaggio_vero.py u|d`. Se cambia `base` vanno rifatti **tutti** i volti: devono avere gli stessi vertici.
+**Stature diverse.** Il ragazzo è la figura adulta in scala (`P.taglia`, messa in `P.g.scale`). Le pose di `nauP_` si scrivono sempre in metri veri del posto (panca, scaletta, barella): `nauP_.pt` divide lui per la scala, altrimenti la persona scivola verso l'origine della barca.
+**Vestiti di chi si salva.** Li decide la chiamata: `CHI` in `chiamate.js`, chiave `ab` (`mare terra viaggio muta`), che `FIG.naufrago` traduce in abiti e colori a caso.
+
+**Chiamate `CHIAMATE`** (`chiamate.js`). `MIS` in `gioco.js` è la traccia; `componi(k)` ci scrive sopra ora, nebbia, persone, minuti passati, nome della barca, frasi della radio e imprevisti (`imp`). Tutto dipende da `PG.seme`: resta uguale finché non si torna da un'uscita, non suona un allarme o non si preme «Altre chiamate» (`nuove()`). Gli imprevisti: `pos` prima posizione sbagliata, `motore` avaria per un minuto, `tempo` mare che cresce, `banco` nebbia che arriva, `nave` un mercantile che ha visto qualcosa, `piu` una persona in più che nessuno aveva segnalato (è già pronta in `DIS.att`, `DIS.compare` la mette in mare), `grave` una persona che sta molto peggio, `buia` una lucetta rotta. Prove: `cfg.fisse=1` tiene le chiamate di partenza.
+**Nebbia.** `G.neb` è quella voluta (0-1), `nebV` quella che c'è: allunga la foschia di tutti i materiali (`uFog`), copre il cielo (`neb` nel cielo comune `SKY`), spegne il sole, accorcia la vista della vedetta.
+
+**Officina `OFFICINA`** (`carriera.js`). `conto(u,persone)` calcola i punti di un'uscita, `incassa` li aggiunge a `PG.punti`. I lavori stanno in `PG.off[mezzo][lavoro]` (0-3) e agiscono da `mol(chiave)`, il prodotto di tutti i moltiplicatori iscritti in `G.mol`: `spinta aero faro vista visore recupero cura morbido danno serbatoio`. Un effetto nuovo si aggiunge a `L` e si chiede con `mol('chiave')` dove serve.
+
+**Ritorno `RITORNO`** (`ritorno.js`). Ogni persona a bordo ha `d.cond` (1 bene, 0 gravissima): la abbassano il freddo e i colpi oltre la soglia del mezzo (`SO`), la rialzano il calore e le cure. `sc` è quanto è duro il viaggio adesso (1 = al limite) e si legge a schermo in «Viaggio». Le richieste (`bis`) si esaudiscono con Spazio.
+
+**Voci `VOCI`** (`voci.js`, `pipeline/voci.py`). `radioDi(testo,chi)` cerca la frase registrata: la chiave è la voce di chi parla più il testo ripulito. Tutte le frasi della radio sono contate: chi ne aggiunge una la mette nella funzione `frasi()` del suo modulo, poi `node strumenti/frasi.cjs voci/frasi.json` e `pipeline/voci.py` (registra solo quelle nuove, poi `pacco`). `node strumenti/frasi.cjs` senza argomenti dice se ne manca qualcuna. Senza voce resta la scritta.
+
+**Mappe.** `boschi.js` cambia specie, grandezza e posto degli alberi con conti ripetibili; `MND.campi` in `mondi.js` elenca i campi coltivati (lo stesso conto serve agli alberi e allo shader del terreno). In `porto.js`, `VELO` sono le nuvole basse impigliate ai monti. In `index.src.html` l'acqua di Costa del Corvo e Skarvøy vicino a riva mostra il fondale (`shR`). Le tavolozze delle ore stanno in `PAL` e, per mondo, in `mondi.js`; `faK` abbassa i fari dei mezzi di giorno e al tramonto.
+
 ## 6. Modelli
 
 - Tre formati, tutti JSON con blocchi compressi letti da `unpack()`: **scafo grande** (`boat.json`: ogni pezzo ha nome, perno e livelli di dettaglio, si muove con `PZ.m(nome,matrice)` e si toglie con `PZ.via` + `filtra()`), **flotta** (`barche.json`, `FLOTTA.fai`), **pezzi** (`barchetta.json`, `SBQ`). Per i mezzi nuovi il formato migliore è l'ultimo: pezzi con nome, colori e trame per vertice, occlusione cotta, due livelli, un solo materiale.
@@ -189,7 +213,7 @@ Il collega del divano (`PIAZ.gente`, ruolo `divano`) corre con `corri()` e `ANDA
 ## 9. Suono
 
 Registrazioni libere tagliate in strisce mp3 (`suoni/`, tabella `FETTE` in `suono.js`, fonti in `suoni/FONTI.txt`), più suoni e musica generati. `SU.ok() SU.allarme() SU.sos() SU.radio() SU.campana() SU.urto(k) SU.verricello(v)`, `nota(f,durata,volume)`, `burst(...)`, `horn()`. `SNB` espone gli strumenti interni per un modulo nuovo (esempio: `riferimento/suono2.js`). Per aggiungere registrazioni: `pipeline/suoni.py`. Rotori e turbine: `pipeline/suoni_mezzi.py`, `suoni/mezzi.mp3`, `suono_mezzi.js`.
-Voci: il sistema è in `riferimento/voci.js` (strisce di voce, labbra che si muovono). Le registrazioni non sono incluse perché in parte vengono da un servizio con licenza non commerciale. Si possono fare in locale con modelli liberi: Kokoro (Apache 2.0) e Chatterbox (MIT; richiede `setuptools<81`).
+Voci della radio: `voci.js`, sezione 5 quater. Le registrazioni del gioco di pesca (`riferimento/voci.js`) non sono incluse perché in parte vengono da un servizio con licenza non commerciale.
 
 ## 10. Prove
 
@@ -199,7 +223,8 @@ Voci: il sistema è in `riferimento/voci.js` (strisce di voce, labbra che si muo
 - `strumenti/tremolii.cjs` cerca numeri e scritte che cambiano e tornano indietro di continuo.
 - `strumenti/piedi.cjs` cammina da sola per la base nelle tre mappe: controlla che da dove si parte si arrivi in ogni stanza, all'hangar, alla piazzola e al pontile, senza incastri. Va rifatta dopo ogni modifica al modello della base.
 - `strumenti/turno.cjs` prova il turno di guardia: allarme, corsa del collega verso i quattro mezzi con chi gioca che lo segue (arrivo, scatti, distanza fra i due, blocchi), salita a bordo, tempo dall'allarme nel rapporto, uscita con Esc. Va rifatta dopo ogni modifica alla base, a `turno.js` o a `piedi.js`.
-- `strumenti/gente.cjs` fa i ritratti di tutti i personaggi vestiti, in uno studio senza mare: dieci secondi. Da rifare dopo ogni modifica a `figure.js`, `persone.js` o `equipaggio3d.py`.
+- `strumenti/gente.cjs` fa un foglio con tutti i volti, chi lavora e chi si salva, in uno studio senza mare: mezzo minuto. Da rifare dopo ogni modifica a `vere.js`, `figure.js`, `persone.js` o ai programmi di `pipeline/vere/`. `gente.cjs volti` rifà i ritratti della lobby (`volti.webp`).
+- `strumenti/frasi.cjs` controlla che ogni frase della radio abbia la sua voce, nelle tre mappe.
 - `strumenti/vetrina.cjs` fotografa un modello da solo, senza mare. `ALT=cartella` davanti a qualsiasi prova fa leggere da quella cartella i file che ci sono: serve a provare un modello rapido senza toccare quello buono.
 - `strumenti/vivo.cjs` tiene la pagina aperta e risponde in pochi secondi a `curl`: è il modo più rapido per provare e fotografare. `strumenti/foto.cjs` fa fotografie da un file JSON. Le immagini vanno **guardate**, con occhio severo: lì si vedono i difetti che i controlli non trovano.
 - Nella pagina: `__sim` (avanti con `tick`, `frame`, `settle`, `setCam`) e `G.dev` (tutto quello che i moduli espongono).

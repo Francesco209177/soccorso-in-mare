@@ -64,7 +64,7 @@ function passo(dt){if(!s.on)return;const u=U;if(!u||u!==s.u){zero();return}if(dt
  if(s.f===0){let j=-1;for(let i=s.P.length-1;i>=s.i;i--)if(s.P[i].ok(u)){j=i;break}
   if(j>=0&&s.t>.6){for(let i=s.i;i<=j;i++)s.fatti[i]=1;s.j=j;s.f=1;s.t=0;el.classList.add('ok');tx(nE,'fatto');punti();nota(660,.08,.05);nota(990,.16,.05,.09)}}
  else if(s.f===1){if(s.t>1.15){s.f=2;s.t=0;el.classList.add('via')}}
- else if(s.t>.32){s.i=s.j+1;s.f=0;s.t=0;if(s.i<s.P.length){mostra();el.classList.remove('via');const r=s.P[s.i].r;RAD.q=RAD.q.filter(x=>x[0]!=='Istruttore');if($('radio').firstElementChild.textContent==='Istruttore')RAD.t=Math.min(RAD.t,.35);if(r)radioDi(r,'Istruttore')}else el.hidden=true}}
+ else if(s.t>.32){s.i=s.j+1;s.f=0;s.t=0;if(s.i<s.P.length){mostra();el.classList.remove('via');const r=s.P[s.i].r;RAD.q=RAD.q.filter(x=>x[0]!=='Istruttore');if($('radio').firstElementChild.textContent==='Istruttore'){RAD.t=Math.min(RAD.t,.35);VOCI.zitta(.3)}if(r)radioDi(r,'Istruttore')}else el.hidden=true}}
 /* quello che si legge alla fine: i passi fatti e che cosa viene dopo. Riuscita vuol dire tornati alla base col collega a bordo */
 function esito(u,sa){const L=u.lez||s,ok=!u.rim&&u.fine!==3&&sa>0,cl=u.mez==='eli'?'eli':u.mez==='ved'?'ved':'pic';if(ok){(PG.scuola??={})[u.mez]=1;if(PG.mis==='scuola')PG.mis='kayak'}
  return{ok,t:ok?'Esercitazione riuscita':u.rim?'Esercitazione finita male':'Esercitazione interrotta',
@@ -72,5 +72,5 @@ function esito(u,sa){const L=u.lez||s,ok=!u.rim&&u.fine!==3&&sa>0,cl=u.mez==='el
    :u.rim?'Il collega sta bene, il mezzo un po\' meno. L\'esercitazione non conta nel diario: riprovala con calma.':'Nessun problema: l\'esercitazione non conta nel diario e si può rifare quando vuoi.',
   r:L.P.map((p,i)=>[p.n,L.fatti[i]?'fatto':'da rifare',''])}}
 G.su('entra',zero);G.su('prepara',u=>{try{prepara(u)}catch(e){console.warn('scuola',e)}});G.su('salpa',u=>{if(u.m_.eser&&MZ.t==='eli')ELI.auton=45});G.ogni.push(passo);
-Object.assign(s,{esito,zero,passi:()=>s.P});return s})();
+Object.assign(s,{esito,zero,passi:()=>s.P,frasi:()=>['eli','ved','pic'].flatMap(k=>PASSI[k]()).filter(p=>p.r).map(p=>[p.r,'Istruttore'])});return s})();
 G.dev={...G.dev,SCUOLA};

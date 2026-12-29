@@ -56,7 +56,7 @@
 .zona span{color:var(--dim);font-size:15px;grid-column:1/-1}.zona b+span{grid-column:auto;color:#ffd76a;font-variant-numeric:tabular-nums}.zona:disabled b+span{color:#93a4a7}
 .zona[aria-pressed=true]{background:#20343a;color:inherit;border-color:var(--ink)}
 .zona:disabled{cursor:default;background:#121d21}.zona:disabled b{color:#93a4a7}.zona:disabled:hover{background:#121d21}
-.nota{margin:10px 0 0;color:var(--dim);font-size:15px}.nota.male{color:#ffb3a3}
+.nota{margin:10px 0 0;color:var(--dim);font-size:15px}.nota.male{color:#ffb3a3}#pausa .cred{display:none}
 .go{background:var(--red);font-weight:600;font-size:18px;min-height:52px;padding:0 26px}
 .go:hover{background:#ec5138}.go:disabled{background:#3a4a4f;color:#cbd6d7;cursor:default}
 .pnl footer{display:flex;gap:10px;padding-top:12px;border-top:1px solid #2a3a3f}
@@ -153,4 +153,4 @@
 #turL{position:absolute;inset:0;box-shadow:inset 0 0 150px 26px rgba(255,54,24,.55);opacity:0;transition:opacity .5s}#turL.on{animation:turL 1.24s ease-in-out 8 both}@keyframes turL{0%,100%{opacity:0}50%{opacity:.85}}
 @media(prefers-reduced-motion:reduce){#turL.on{animation:none;opacity:.35}}
 .turno #pieA .noTur{display:none}.turno #pieA{top:auto;bottom:22px}.turno #pieD{bottom:112px}
-.conto li.oro span:last-child{color:#f0c35a;font-weight:600}.conto li.oro{border-bottom-color:rgba(240,195,90,.28)}
+.conto li.pun{padding:4px 0 4px 14px;font-size:.92em;color:#b9c8c9;border-bottom:0}.conto li.tot.oro span:last-child{color:#f0c35a}.conto li.oro span:last-child{color:#f0c35a;font-weight:600}.conto li.oro{border-bottom-color:rgba(240,195,90,.28)}

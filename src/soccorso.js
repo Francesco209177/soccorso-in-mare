@@ -5,15 +5,15 @@ const acquaV=(h,o,dr=.018)=>{const om=Math.sqrt(9.81*6.2832/waves.lp.value),r=cl
 
 /* ── DIS: le persone da salvare ─────────
    d.n figura (Naufrago), d.c corpo che galleggia (CORPI), d.T temperatura, d.st 'acqua' 'preso' 'bordo' 'perso', d.mente 1 lucido .. 0 non risponde ── */
-const DIS=(()=>{const s={l:[],raz:null},a1=V3(),a2=V3(),a3=V3(),q1=new T.Quaternion(),LU=[];
+const DIS=(()=>{const s={l:[],att:[],raz:null},a1=V3(),a2=V3(),a3=V3(),q1=new T.Quaternion(),LU=[];
 const NOMI={uomo:'uomo',donna:'donna',ragazzo:'ragazzo'};
 /* quanto scende la temperatura, in gradi al minuto di gioco: tempo compresso, proporzioni vere */
 const freddo=d=>MAPPE[MO].f*(.40+.42*cur+.10*SKU.rain.value)*(d.k==='ragazzo'?1.22:d.k==='donna'?1.02:1)*(d.st==='preso'?.55:1)*(d.vest||1);
 const stato=d=>d.T>33?'lucido':d.T>30.2?'confuso':'non risponde';
-function zero(){for(const d of s.l){d.n.P.g.visible=false;d.n.cop.visible=false;d.c?.via();if(d.luce)d.luce.visible=false}s.l.length=0;s.raz=null;s.fatto=0;if(ZAT){for(const o of[ZAT.rz,ZAT.rn,ZAT.par])o.visible=false}SKU.raz.value.w=0;LGT.tor.value.w=0}
+function zero(){for(const d of s.l.concat(s.att)){d.n.P.g.visible=false;d.n.cop.visible=false;d.c?.via();if(d.luce)d.luce.visible=false}s.l.length=0;s.att.length=0;s.raz=null;s.fatto=0;if(ZAT){for(const o of[ZAT.rz,ZAT.rn,ZAT.par])o.visible=false}SKU.raz.value.w=0;LGT.tor.value.w=0}
 /* chi: 'uomo' 'donna' 'ragazzo'; o: T temperatura di partenza, vest quanto lo protegge il vestito, nome */
-function nuovo(k,x,z,o={}){const n=ZAT.p.find(p=>p.k===k);if(!n)return null;const gg=new T.Group(),c=CORPI.nuovo({g:gg,L:.6,B:.5,dr:.55,bordo:.35,punti:[[0,0,1]],segue:0,deriva:0,c1:3.2});if(!c)return null;c.metti(x,z,rnd(6.28));scene.add(n.P.g);n.P.g.visible=true;n.P.g.scale.setScalar(1);n.T.fill(0);n.st='h';n.om=7;n.omM=9;n.cop.visible=false;n.taz.visible=false;n.u.bagno.value=1;n.boc=0;n.soc=0;
- const i=s.l.length,d={k,n,c,T:o.T??35,vest:o.vest||1,st:'acqua',mente:1,nome:o.nome||NOMI[k],w:rnd(6.28),v:V3(),t:rnd(9),visto:0,luce:LU[i]??=(()=>{const q=MEZ.bagliore(0xf4f8ff,1,scene);return q})(),lp:rnd(1),ch:0,fi:rnd(9,3),rip:0};d.luce.visible=true;s.l.push(d);posaAcqua(d,0);n.subito();return d}
+function nuovo(k,x,z,o={}){const lib=p=>!s.l.concat(s.att).some(d=>d.n===p),n=ZAT.p.find(p=>p.k===k&&lib(p))||ZAT.p.find(lib);if(!n)return null;{const P=FIG.naufrago(k,{ab:o.ab,salv:o.salv,no:s.l.concat(s.att).map(d=>d.n.P.o.v)});n.k=k;n.cambia(P)}const gg=new T.Group(),c=CORPI.nuovo({g:gg,L:.6,B:.5,dr:.55,bordo:.35,punti:[[0,0,1]],segue:0,deriva:0,c1:3.2});if(!c)return null;c.metti(x,z,rnd(6.28));scene.add(n.P.g);n.P.g.visible=true;n.P.g.scale.setScalar(n.P.taglia||1);n.P.u.freddo.value=0;n.T.fill(0);n.st='h';n.om=7;n.omM=9;n.cop.visible=false;n.taz.visible=false;n.u.bagno.value=1;n.boc=0;n.soc=0;
+ const i=s.l.length+s.att.length,d={buia:o.buia||0,grave:o.grave||0,k,n,c,T:o.T??35,vest:o.vest||1,st:'acqua',mente:1,nome:o.nome||NOMI[k],w:rnd(6.28),v:V3(),t:rnd(9),visto:0,luce:LU[i]??=(()=>{const q=MEZ.bagliore(0xf4f8ff,1,scene);return q})(),lp:rnd(1),ch:0,fi:rnd(9,3),rip:0};d.luce.visible=true;s.l.push(d);posaAcqua(d,0);n.subito();return d}
 /* in acqua: il giubbotto tiene il petto a galla. m quanto e' lucido, v quanto sono vicini i soccorsi, o onda addosso */
 const posaT=new Float32Array(NQ.n);
 function posaAcqua(d,dt){d.ti=clamp((d.ti||0)+(d.tirato?dt/.9:-dt/.7),0,1);const n=d.n,t=time+d.t,m=d.mente,H=n.g.gi.bacino.y,h=H/.94,Q=nauP_.base(n,0,0,0,0),v=d.vic||0,o=d.ond||0,s1=Math.sin(t*2.1),s2=Math.sin(t*2.1+2.2),ba=.05*Math.sin(t*1.3);
@@ -37,7 +37,7 @@ function razzoStep(dt){const r=s.raz,z=ZAT,Rz=SKU.raz.value;if(!z)return;if(!r){
 function fischia(d){G.di('fischio',d);if(!AC)return;const p=d.c.p,D=SNB.ascolta(p.x,p.y,p.z);if(D>260)return;const v=.05*SNB.lonta(26)*(MZ.t==='eli'?.5:1);if(v<.0015)return;for(let i=0;i<3;i++)for(let j=0;j<5;j++)nota(2850+(j%2)*240,.075,v,i*.52+j*.066,'triangle',0,A.eff)}
 /* un fotogramma */
 function passo(dt){razzoStep(dt);if(dt<=0||!s.l.length)return;const m=MZ.pos(),L=LGT.tor.value;let tw=0;
- for(const d of s.l){const n=d.n,P=n.P,c=d.c;d.T+=(d.st==='acqua'||d.st==='preso'?-freddo(d)*dt/60:d.st==='bordo'?(.35*dt/60)*(d.T<36?1:0):0);d.mente=clamp((d.T-30.2)/2.8,0,1);
+ for(const d of s.l){const n=d.n,P=n.P,c=d.c;d.T+=(d.st==='acqua'||d.st==='preso'?-freddo(d)*dt/60:d.st==='bordo'?(.35*dt/60)*(d.T<36?1:0):0);d.mente=clamp((d.T-30.2)/2.8,0,1);{const f=clamp((36.2-d.T)/5.2,0,1),vi=P.viso;P.u.freddo.value=f;vi.pena=(.35+.45*f)*(d.st==='bordo'?.5:1)*(.6+.4*d.mente);vi.sforzo=d.ond?d.ond*.6:0}
   if(d.st==='perso'){P.g.visible=false;d.luce.visible=false;continue}
   if(d.st==='acqua'){const h=waterAt(c.pt[0].s),D=Math.hypot(m.x-c.p.x,m.z-c.p.z);d.D=D;
    // trascinato da onda, vento e corrente
@@ -57,14 +57,17 @@ function passo(dt){razzoStep(dt);if(dt<=0||!s.l.length)return;const m=MZ.pos(),L
    if(!s.fatto&&U&&U.m_.raz&&d.mente>.4&&D<520&&U.t>(U.razT||22)&&!d.raz){d.raz=1;s.fatto=1;razzo_(c.p)}
    if(d.T<26.8)perduto(d)}
   // lucetta stroboscopica sul giubbotto: un lampo ogni secondo e mezzo; il lampo illumina l'acqua attorno
-  const ac=(d.st==='acqua'||d.st==='preso')&&S.tod!=='day',fa=(time*.66+d.lp)%1,b=ac&&(fa<.05||fa>.11&&fa<.14)?1:0;P.g.updateMatrixWorld();a2.copy(P.mp[P.i('collo')]);a2.x+=.13;a2.z+=.10;a2.applyMatrix4(P.g.matrixWorld);d.luce.visible=ac;d.luce.position.copy(a2);const D2=camera.position.distanceTo(a2);d.luce.material.opacity=b*Math.min(1,.2+nkS*6)*Math.exp(-D2*uFog.value*.6);d.luce.scale.setScalar(.45+D2*.020);if(MZ.termo&&d.st==='acqua'){d.luce.visible=true;d.luce.position.y+=.2;d.luce.material.opacity=clamp((d.T-20)/12,.35,1);d.luce.scale.setScalar(1+D2*.017)}{const m=d.luce.material,q=m.userData;q.c??=m.color.clone();m.color.copy(q.c);if(MZ.termo&&d.st==='acqua')m.color.setScalar(34/Math.max(pal.exp,.4))}if(b&&(!tw||D2<tw)){tw=D2;L.set(a2.x,a2.y+.12,a2.z,1.1*nkS*4);LGT.torC.value.setRGB(.92,.97,1)}
+  const ac=(d.st==='acqua'||d.st==='preso')&&S.tod!=='day'&&!d.buia,fa=(time*.66+d.lp)%1,b=ac&&(fa<.05||fa>.11&&fa<.14)?1:0;P.g.updateMatrixWorld();a2.copy(P.mp[P.i('collo')]);a2.x+=.13;a2.z+=.10;a2.applyMatrix4(P.g.matrixWorld);d.luce.visible=ac;d.luce.position.copy(a2);const D2=camera.position.distanceTo(a2);d.luce.material.opacity=b*Math.min(1,.2+nkS*6)*Math.exp(-D2*uFog.value*.6);d.luce.scale.setScalar(.45+D2*.020);if(MZ.termo&&d.st==='acqua'){d.luce.visible=true;d.luce.position.y+=.2;d.luce.material.opacity=clamp((d.T-20)/12,.35,1);d.luce.scale.setScalar(1+D2*.017)}{const m=d.luce.material,q=m.userData;q.c??=m.color.clone();m.color.copy(q.c);if(MZ.termo&&d.st==='acqua')m.color.setScalar(34/Math.max(pal.exp,.4))}if(b&&(!tw||D2<tw)){tw=D2;L.set(a2.x,a2.y+.12,a2.z,1.1*nkS*4);LGT.torC.value.setRGB(.92,.97,1)}
   // termocamera: il calore del corpo
   const ca=MZ.termo?clamp((d.T-22)/14,.25,1)*11/Math.max(pal.exp,.4):0;P.mat.emissive.setScalar(ca)}
  if(!tw&&!REC.lampada)L.w=0}
 const pzE_=new T.Euler();
 function perduto(d){d.st='perso';d.c.fermo=1;U.persi=(U.persi||0)+1;G.di('perso',d)}
 G.ogni.push(passo);
-Object.assign(s,{zero,nuovo,stato,razzo:razzo_,posaAcqua,fischia,
+/* chi c'e' ma nessuno lo sa ancora: pronto e invisibile, finche' una notizia non lo mette in mare (chiamate.js). Prepararlo prima evita lo scatto */
+function nascosto(k,x,z,o){const d=nuovo(k,x,z,o);if(!d)return null;s.l.splice(s.l.indexOf(d),1);s.att.push(d);d.n.P.g.visible=false;d.luce.visible=false;d.c.fermo=1;return d}
+function compare(d,x,z){const i=s.att.indexOf(d);if(i<0)return;s.att.splice(i,1);d.c.fermo=0;d.c.metti(x,z,rnd(6.28));d.v.set(0,0,0);d.n.P.g.visible=true;s.l.push(d)}
+Object.assign(s,{zero,nuovo,nascosto,compare,stato,razzo:razzo_,posaAcqua,fischia,
  inAcqua:()=>s.l.filter(d=>d.st==='acqua'),vicino:(x,z,r=1e9)=>{let b=null,m=r;for(const d of s.l)if(d.st==='acqua'){const e=Math.hypot(d.c.p.x-x,d.c.p.z-z);if(e<m){m=e;b=d}}return b}});return s})();
 
 /* ── VER: cavo, gancio, soccorritore ─────────
@@ -79,7 +82,7 @@ function zero(){s.on=0;s.st='dentro';s.L=1;s.d=null;s.k=0;s.c=0;s.ten=0;s.ass=0;
 const PB=V3(),QB=new T.Quaternion(),bordoP=()=>PB.set(-.92,ELI.J.pav+.62,.62),trasla=(N,x,y,z)=>{const T_=N.T;for(const o of[0,NQ.S,NQ.D,NQ.pS,NQ.pD]){T_[o]+=x;T_[o+1]+=y;T_[o+2]+=z}};QB.setFromAxisAngle(SU_,-Math.PI/2);
 /* fine del lavoro: si chiude, e il soccorritore resta in cabina, in ginocchio accanto alla barella */
 function riponi(){const S_=s.S;s.on=0;s.st='dentro';s.L=1;s.d=null;s.k=0;s.c=0;s.ten=0;s.nuoto=s.vn=s.mv=0;ELI.verr=0;ELI.tiro=null;ELI.carico=0;ELI.manoCavo=ELI.manoAiuto=null;ELI.porT=0;for(const g of[ca.g,gan,bra])g.visible=false;S_.cornice(ELI.g,a1.set(-.14,ELI.J.pav,.34),q1.setFromAxisAngle(SU_,Math.PI/2));S_.om=2.8;S_.omM=3.2;s.ass=1}
-function poseAssiste(){const Q=nauP_.base(s.S,0,0,0,0),t=time,b=.02*Math.sin(t*1.1);Q.bacino(0,.50,-.10,.16+b,0,0).schiena(.10+b,.06*Math.sin(t*.5),0,.14,.05*Math.sin(t*.5),0);Q.piede('S',.17,.09,-.47,.1,-1,.8,.12,2.4).piede('D',-.17,.09,-.44,-.1,-1,.8,-.12,2.4);Q.mano('S',.16,.50+.012*Math.sin(t*1.9),.50,-.2,-.25,1,0,-1,-.2,.8,-.2,-.5,.4,.45,.25).mano('D',-.18,.50+.012*Math.sin(t*1.9+.7),.48,.2,-.25,1,0,-1,-.2,-.8,-.2,-.5,.4,.45,.25);s.S.gu.set(-.25,.55,1)}
+function poseAssiste(){const Q=nauP_.base(s.S,0,0,0,0),t=time,b=.02*Math.sin(t*1.1);Q.bacino(0,.452,-.10,.16+b,0,0).schiena(.10+b,.06*Math.sin(t*.5),0,.14,.05*Math.sin(t*.5),0);Q.piede('S',.17,.075,-.50,.1,-1,.8,.12,2.35).piede('D',-.17,.075,-.47,-.1,-1,.8,-.12,2.35);Q.mano('S',.16,.50+.012*Math.sin(t*1.9),.50,-.2,-.25,1,0,-1,-.2,.8,-.2,-.5,.4,.45,.25).mano('D',-.18,.50+.012*Math.sin(t*1.9+.7),.48,.2,-.25,1,0,-1,-.2,-.8,-.2,-.5,.4,.45,.25);s.S.gu.set(-.25,.55,1)}
 /* apre il portellone e manda giu' il soccorritore */
 function cala(){if(s.on)return;s.on=1;s.st='bordo';s.t=0;s.L=1.05;s.d=null;s.k=0;ELI.porT=1;ELI.verr=1;SU.tonfo&&via_('cassetto',.5);const P=s.S.P;if(s.ass&&P.g.visible){s.S.cornice(ELI.g,bordoP(),QB);poseBordo(0)}else{P.g.visible=true;s.S.T.fill(0);poseBordo(0);ELI.g.add(P.g);P.g.position.copy(bordoP());P.g.quaternion.copy(QB);s.S.subito()}s.ass=0;s.S.om=4;s.S.omM=4.6;P.g.updateWorldMatrix(true,false);s.p.setFromMatrixPosition(P.g.matrixWorld);s.pu=0;s.nuoto=s.vn=s.mv=s.man=0;s.sub=0;s.bag=0;s.avN=0}
 const via_=(f,g,o)=>{if(AC)SNB.via(f,g,0,o)};
@@ -104,7 +107,7 @@ function poseBraca(d){const N=d.n,h=N.g.gi.bacino.y/.94,Q=nauP_.base(N,0,0,0,0),
 /* in cabina: 0 sulla barella, 1 sul sedile, 2 seduto a terra */
 const POSTI=[[.56,1.245,-.02,0],[-.30,.95,-1.36,0],[-.42,.95,-.62,.5]];
 function poseCabina(d){const N=d.n,h=N.g.gi.bacino.y/.94,i=d.posto,Q=nauP_.base(N,0,0,0,0),t=time,tr=.006*Math.sin(t*24)*sstep(.2,.8,Math.sin(t*.7)*.5+.5);
- if(!i){Q.bacino(tr,.115,.04,-1.5708+.10,0,0).schiena(.12,0,0,.12,0,0);N.T[13]=.10;Q.piede('S',.10,.09,.84*h,.1,1,.2,.1,-1.2).piede('D',-.10,.09,.84*h,-.1,1,.2,-.1,-1.2);Q.mano('S',.10,.26,-.18,-.8,.1,.4,0,-1,0,.9,-.2,.1,.5,.5,.3).mano('D',-.12,.27,-.10,.8,.1,.4,0,-1,0,-.9,-.2,.1,.5,.5,.3)}
+ if(!i){Q.bacino(tr,.115,.04,-1.5708+.10,0,0).schiena(.12,0,0,.12,0,0);N.T[13]=.10;Q.piede('S',.10,.09,.84*h,.1,1,.2,.1,-1.2).piede('D',-.10,.09,.84*h,-.1,1,.2,-.1,-1.2);Q.mano('S',.07,.27,-.17,-.85,.05,.35,0,-1,0,.34,-.95,.05,.5,.5,.3).mano('D',-.08,.29,-.09,.85,.05,.35,0,-1,0,-.34,-.95,.05,.5,.5,.3)}
  else if(i===1){Q.bacino(tr,.44,-.02,-.02,0,0).schiena(.12,0,0,.14,0,0);N.T[13]=.16;Q.piede('S',.13,N.an,.42,.1,.8,1,.1).piede('D',-.13,N.an,.40,-.1,.8,1,-.1);Q.mano('S',.05,.72,.24,-.8,.2,.3,0,-.2,-1,.8,-.7,0,.9,.9,.5).mano('D',-.05,.66,.25,.8,.2,.3,0,-.2,-1,-.8,-.7,0,.9,.9,.5)}
  else{Q.bacino(tr,.11,-.10,.02,0,0).schiena(.16,0,0,.18,0,0);N.T[13]=.16;Q.piede('S',.11,N.an,.36,.1,1,.3,.1,-.05).piede('D',-.11,N.an,.33,-.1,1,.3,-.1,-.05);Q.mano('S',-.02,.33,.36,-1,-.1,.2,0,0,-1,.8,-.5,.1,.7,.7,.4).mano('D',.03,.37,.39,1,-.1,.2,0,0,-1,-.8,-.5,.1,.7,.7,.4)}
  N.gu.set(0,i?.9:1.4,i?3:-.3)}
@@ -120,7 +123,7 @@ function passo(dt){if(!s.S)return;for(const d of DIS.l)if(d.st==='bordo'&&d.post
  if(s.st==='dentro_'){rientro(dt);return}
  // comando del cavo: c -1 alza, 1 cala
  let cc=s.c,au=0;if(s.nuoto&&!cc){const e=s.p.distanceTo(a0)*1.05+2.0-s.L;cc=e>.25?clamp(e*1.5,0,2.2):e<-1.1?clamp((e+1.1)*.5,-.45,0):0;au=cc>0?1:0}   /* in acqua l'operatore da' cavo subito quando l'onda scende e lo riprende piano: resta sempre del bando, che il soccorritore non venga strappato fuori dall'acqua */
- const rate=cc>0?lerp(1.0,2.6,sstep(1.5,5,s.L)):cc<0?lerp(.8,2.3,sstep(1.4,5,s.L)):0;s.r=(s.r||0)+(cc*rate-(s.r||0))*(1-Math.exp(-dt*(au?14:5)));s.L=clamp(s.L+s.r*dt,.95,LM);const lib=s.nuoto&&s.c>=0?1:0;   /* lib: a nuoto il cavo non tira mai, se chi gioca non lo sta alzando */
+ const rate=(cc>0?lerp(1.0,2.6,sstep(1.5,5,s.L)):cc<0?lerp(.8,2.3,sstep(1.4,5,s.L)):0)*mol('recupero');s.r=(s.r||0)+(cc*rate-(s.r||0))*(1-Math.exp(-dt*(au?14:5)));s.L=clamp(s.L+s.r*dt,.95,LM);const lib=s.nuoto&&s.c>=0?1:0;   /* lib: a nuoto il cavo non tira mai, se chi gioca non lo sta alzando */
  const du=s.d&&s.st==='su',m=du?172:92,w=uWind.value,N=Math.max(1,Math.ceil(dt/.008)),h=dt/N;probeD[PR*4]=s.p.x+s.v.x*.016;probeD[PR*4+1]=s.p.z+s.v.z*.016;const acq=waterAt(PR),vA=pV[PR];s.acq=acq;acquaV(acq,a3,.012);const gal=.16;let ten=0,str=0;const sub0=s.p.y<acq+gal+.25,sub=s.bag=sub0?1:s.bag&&s.p.y<acq+.85?1:0;   /* sub: in acqua, e ci resta finche' non e' uscito di un metro buono */
  // verso chi nuota
  const T_=s.d&&s.d.st!=='perso'?s.d:null;let nu=0;if(!s.d||s.d.st==='acqua'&&!s.k)s.d=du?s.d:DIS.vicino(s.p.x,s.p.z,42);const d=s.d;let D=99;if(d&&!du){a4.copy(d.c.p).sub(s.p).setY(0);D=a4.length()||.01;a4.divideScalar(D);if(sub&&D>.72)nu=1}s.D=D;

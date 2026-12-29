@@ -5,6 +5,8 @@ const TURNO=(()=>{const s={st:'',t:0,tA:0,mis:'',mare:1,mez:'',giri:0},C=.1,OX=-
 const AN={uomo:'Uomo a mare a sud ovest: un marinaio caduto da un peschereccio.',aereo:'Aereo da turismo ammarato, tre persone a bordo.',kayak:'Kayak rovesciato poco fuori dal porto, un ragazzo in acqua.',fuoco:'Barca a vela in fiamme al largo, due persone in acqua.',affonda:'Peschereccio che affonda, tre persone hanno lasciato la barca.'},
  EQ={eli:'Equipaggio dell’Albatro alla piazzola.',ved:'Equipaggio della Procella al pontile.',gom:'Equipaggio della Sterna al pontile, al gommone.',moto:'Il Guizzo in acqua: alla moto, in fondo al pontile.'},
  VAI={eli:'Corri all’elicottero',ved:'Corri alla motovedetta',gom:'Corri al gommone',moto:'Corri alla moto d’acqua'},NOME={eli:'Elicottero',ved:'Motovedetta',gom:'Gommone',moto:'Moto d’acqua'};
+/* quello che si sente davvero: l'altoparlante dice poche parole, il resto si legge */
+const VA={uomo:'Allarme, allarme. Uomo a mare.',aereo:'Allarme, allarme. Aereo in mare.',kayak:'Allarme, allarme. Kayak rovesciato.',fuoco:'Allarme, allarme. Barca in fiamme.',affonda:'Allarme, allarme. Peschereccio che affonda.'},SOL='Ogni minuto in acqua conta. Al mezzo, subito.',PRO='Io sono pronto. Sali, che si parte.';
 /* ── la strada ── */
 const cel=(u,v)=>{const i=Math.floor((u-OX)/C),j=Math.floor((v-OZ)/C);return i<0||j<0||i>=NX||j>=NZ?-1:i*NZ+j},cu=k=>OX+(Math.floor(k/NZ)+.5)*C,cv=k=>OZ+(k%NZ+.5)*C,D8=[[1,0,10],[-1,0,10],[0,1,10],[0,-1,10],[1,1,14],[1,-1,14],[-1,1,14],[-1,-1,14]];
 const vicina=(u,v,n=12)=>{let m=-1,e=1e9;for(let a=-n;a<=n;a++)for(let b=-n;b<=n;b++){const k=cel(u+a*C,v+b*C);if(k>=0&&PA[k]>=0){const d=a*a+b*b;if(d<e){e=d;m=k}}}return m};
@@ -54,7 +56,7 @@ function corri(dt,P){const r=run;if(!r||r.P!==P){P.corsa=null;return}const g=P.g
  else{/* arrivato: si gira verso chi arriva e fa segno col braccio; quando gli si e' vicini smette */const du=PIEDI.u-g.position.x,dv=PIEDI.v-g.position.z,D=Math.hypot(du,dv);r.a+=wrapA(Math.atan2(du,dv)-r.a)*(1-Math.exp(-h*3.5));g.rotation.y=r.a;{const q=PIEDI.suolo(g.position.x,g.position.z,r.y);if(q!==null){r.y=q;g.position.y=q}}
   r.on+=((D>4.5&&PIEDI.on?1:0)-r.on)*(1-Math.exp(-h*3));const e=r.on,t=time,k=Math.sin(t*.43);PIAZ.inPiedi(P,k,0);PIAZ.braccio(P,'S',.25,.86+.01*k,.06,.9,-.2,-.6,[.04,-1,.12],[0,.12,1]);
   PIAZ.braccio(P,'D',lerp(.25,.42+.16*Math.sin(t*5.2),e),lerp(.86,1.86,e),lerp(.06,.16,e)+.20*Math.sin(e*Math.PI),.9,-.4,-.5,[lerp(.04,.25*Math.sin(t*5.2),e),lerp(-1,1,e),.12+.9*Math.sin(e*Math.PI)],[lerp(0,-1,e),.12*(1-e),1-e]);P.dita('S',.4,.5,.3);P.dita('D',lerp(.4,.05,e),lerp(.5,.05,e),.15);
-  if(D<4.2&&!r.detto&&PIEDI.on){r.detto=1;PIEDI.dire('Soccorritore','Io sono pronto. Sali, che si parte.',4)}}
+  if(D<4.2&&!r.detto&&PIEDI.on){r.detto=1;PIEDI.dire('Soccorritore',PRO,4);VOCI.parla(PRO,'Soccorritore','base')}}
  r.c.u=g.position.x;r.c.v=g.position.z;r.c.y=g.position.y;PIAZ.apri=Math.hypot(g.position.x+12.9,g.position.z+25.14)<3.4?1:0;P.luK=sstep(-24.3,-25.8,g.position.z);P.fine()}
 function zero(){prox=null;PIEDI.corpi=null;if(run){const P=run.P;P.corsa=null;P.luK=1;P.g.position.copy(run.p0);P.g.rotation.y=run.a0;run=null}if(PIAZ.pronta)PIAZ.apri=0}
 /* ── la freccia: segue la strada vera (porte, rampa, passerella), non la linea d'aria ── */
@@ -70,23 +72,24 @@ function mostra(){for(const k of['T','F','D','G','L'])el[k]=$('tur'+(k==='T'?'':
 function chiudi(){document.body.classList.remove('turno');if(el.T){el.T.hidden=true;el.G.hidden=true;el.L.classList.remove('on')}s.st='';G.allarme=0;PIEDI.prima=PIEDI.esce=PIEDI.fretta=null}
 /* ── il turno ── */
 async function vai(o={}){if(s.st||occupato||modo!=='porto'||!PIAZ.pronta||PIEDI.on)return;occupato=1;await buio(1,'Comincia il turno di guardia…');
- const K=Object.keys(MIS).filter(k=>!MIS[k].eser),K2=K.filter(k=>k!==PG.ultT),mis=o.mis||K2[Math.floor(Math.random()*K2.length)]||K[0],M=MIS[mis],mare=PG.mare,Cz=['eli','ved','gom','moto'].filter(k=>!mezzoNo(k,mis,mare)),pesi={eli:5,ved:4,gom:1.6,moto:1};
+ CHIAMATE.nuove();const K=Object.keys(MIS).filter(k=>!MIS[k].eser),K2=K.filter(k=>k!==PG.ultT),mis=o.mis||K2[Math.floor(Math.random()*K2.length)]||K[0];/* mezzo scelto da fuori (prove): la chiamata si ricompone finche' quel mezzo basta per tutti */for(let i=0;o.mez&&i<25&&mezzoNo(o.mez,mis,PG.mare);i++)CHIAMATE.nuove();const M=MIS[mis],mare=PG.mare,Cz=['eli','ved','gom','moto'].filter(k=>!mezzoNo(k,mis,mare)),pesi={eli:5,ved:4,gom:1.6,moto:1};
  let mez=o.mez;if(!mez){let t=Cz.reduce((a,k)=>a+pesi[k],0)*Math.random();for(const k of Cz){t-=pesi[k];if(t<=0){mez=k;break}}mez||=Cz[0]||'ved'}
- Object.assign(s,{st:'attesa',t:o.t??rnd(19,10),tA:0,sn:0,mis,mare,mez,partito:0,sol:0,giri:0});const m=M.mare||MARI_[mare]||MARI_[1];S.storm=m.t*.82;S.rain=m.t*.8;S.tod=M.tod;prevSky=null;
+ Object.assign(s,{st:'attesa',t:o.t??rnd(19,10),tA:0,sn:0,mis,mare,mez,partito:0,sol:0,giri:0});const m=M.mare||MARI_[mare]||MARI_[1];S.storm=m.t*.82;S.rain=m.t*.8;S.tod=M.tod;G.neb=(M.neb||0)*.6;prevSky=null;
  PIEDI.prima=prima;PIEDI.esce=esce;{const a=PIAZ.mondo(-8.2,0,-26.3),b=PIAZ.mondo(-8.5,0,-28.6);PIEDI.vai({u:-8.2,v:-26.3,ya:Math.atan2(b.x-a.x,b.z-a.z)});PIEDI.pi=-.13}asciutto(1);
  try{macchia(...meta(mez))}catch(e){console.warn(e);PA=null}scatto(26);await quadri(3);mostra();await buio(0);occupato=0;
  PIEDI.dire('Turno di guardia','Sei in sala pronti con la squadra. Quando suona l’allarme, la sala operativa dice dove correre.',7)}
 function suona(){s.st='allarme';s.tA=0;s.sn=0;G.allarme=1;PG.ultT=s.mis;el.T.classList.add('all');tx('turA','Allarme');tx('turN',MIS[s.mis].n);tx('turM',VAI[s.mez]);tx('turT','0:00');el.L.classList.add('on');el.G.hidden=false;fr=0;
- PIEDI.dire('Sala operativa',AN[s.mis]+' '+EQ[s.mez],9.5);PIEDI.fretta=s.mez;if(s.mez==='eli')ELI.ac=1}
+ PIEDI.dire('Sala operativa',(MIS[s.mis].breve||AN[s.mis])+' '+EQ[s.mez],9.5);s.vo=[[VA[s.mis],2.0],[EQ[s.mez],5.6]];PIEDI.fretta=s.mez;if(s.mez==='eli')ELI.ac=1}
 /* salire su un mezzo durante il turno: prima dell'allarme non si esce; dopo, la chiamata e' quella dell'allarme */
 function prima(m){if(s.st==='attesa'){PIEDI.dire('Turno di guardia','Senza chiamata non si esce. Quando suona l’allarme si corre.');return 0}const no=mezzoNo(m,s.mis,s.mare);if(no){PIEDI.dire(MEZZI[m].n,no);return 0}
  PG.mis=s.mis;PG.mare=s.mare;G.turno={t:s.tA,mez:s.mez,scelto:m,giri:ELI.giri};if(m!=='eli')ELI.ac=0;chiudi();return 1}
-async function esce(){if(occupato)return;occupato=1;await buio(1,'');ELI.ac=0;ELI.giri=0;chiudi();zero();CAB_.cbH.value.w=0;S.storm=.09;S.rain=0;S.tod=MND.ora||'sunset';prevSky=null;PIEDI.esci();scatto(26);await quadri(3);await buio(0);occupato=0}
+async function esce(){if(occupato)return;occupato=1;await buio(1,'');ELI.ac=0;ELI.giri=0;chiudi();zero();CAB_.cbH.value.w=0;S.storm=.09;S.rain=0;G.neb=0;S.tod=MND.ora||'sunset';prevSky=null;PIEDI.esci();scatto(26);await quadri(3);await buio(0);occupato=0}
 G.su('entra',()=>{zero();if(s.st)chiudi()});G.su('prepara',u=>{if(G.turno){u.all=G.turno;G.turno=null;if(MZ.t==='eli'&&u.all.giri>.22)ELI.giri=Math.min(.85,u.all.giri)}});
 G.ogni.push(dt=>{G.chiuso=PIEDI.on&&PIAZ.zona?1:0;if(!s.st||!PIEDI.on||!el.T)return;asciutto(PIAZ.zona||0);if(s.st==='attesa'){if((s.t-=dt)<=0)suona();return}s.tA+=dt;
  /* la sirena a due note: una nota alla volta, cosi' tace appena si sale a bordo */if(s.tA<9.6&&s.tA>=s.sn){const i=Math.round(s.sn/.62),f=i%2?392:523;nota(f,.60,.026,0,'sawtooth',f*.985);nota(f*1.006,.60,.015,0,'square',f*.99);s.sn+=.62}
  if(!s.partito&&s.tA>.4){try{s.partito=parte()}catch(e){s.partito=1;console.warn(e)}}tx('turT',ora(s.tA));guida(dt);
- if(s.tA>55&&!s.sol){s.sol=1;PIEDI.dire('Sala operativa','Ogni minuto in acqua conta. Al mezzo, subito.',5)}});
-Object.assign(s,{vai,suona,zero,strada,macchia,meta,run:()=>run,campo:()=>({PA,YY,DI,cel,cu,cv,vicina})});return s})();
+ if(s.vo?.length&&s.tA>=s.vo[0][1]){const[t]=s.vo.shift();VOCI.parla(t,'Sala operativa','base')}
+ if(s.tA>55&&!s.sol){s.sol=1;PIEDI.dire('Sala operativa',SOL,5);VOCI.parla(SOL,'Sala operativa','base')}});
+Object.assign(s,{frasi:()=>[...Object.values(VA),...Object.values(EQ),SOL].map(t=>[t,'Sala operativa']).concat([[PRO,'Soccorritore']]),vai,suona,zero,strada,macchia,meta,run:()=>run,campo:()=>({PA,YY,DI,cel,cu,cv,vicina})});return s})();
 $('aTur').onclick=()=>TURNO.vai();
 G.dev={...G.dev,TURNO};

@@ -4,7 +4,9 @@
    affonda il peschereccio che imbarca acqua da poppa e dopo qualche minuto va sotto.
    Una chiamata sceglie il suo relitto con MIS.xxx.rel. Qui lo si mette in mare al 'prepara' (dopo che gioco.js ha deciso dove sta davvero chi si cerca) e lo si muove a ogni fotogramma.
    Il relitto e' anche un indizio: quando lo si vede finisce sulla carta e stringe la zona da battere, come il salvagente o i rottami. ───────── */
-const STORIE=(()=>{const s={c:null,k:'',q:null,t:0,rv:60,rad:'',f:0},a1=V3(),NF=112,NS=104;
+const STORIE=(()=>{const RAD_=['Lo scafo del kayak, capovolto e vuoto. Il vento lo porta via più in fretta di una persona: chi cerchiamo è rimasto sopravvento.',
+ 'La barca che brucia, a vista. A bordo non c\'è più nessuno. Il rogo scarroccia più di loro: sono sopravvento, cercate le lucette dei giubbotti.',
+ 'Il peschereccio, appoppato e senza nessuno a bordo. Si sono buttati da poco: sono in acqua qui vicino, sottovento. Avanti piano.'];const s={c:null,k:'',q:null,t:0,rv:60,rad:'',f:0},a1=V3(),NF=112,NS=104;
 let kay=null,F=null;
 /* ── kayak: una sezione a goccia che si assottiglia verso le punte, che si alzano appena. a0..a1: l'arco della sezione (sotto la carena, sopra la coperta) ── */
 function kayakParte(a0,a1_,n){const P=[],I=[],N=30,L=2.12;for(let i=0;i<=N;i++){const t=i/N*2-1,e=Math.pow(Math.max(0,1-Math.pow(Math.abs(t),2.3)),.72),w=.012+.288*e,d=.02+.185*Math.pow(Math.max(0,1-Math.pow(Math.abs(t),3)),.62),al=.012+.115*e,ro=.10*t*t*t*t;
@@ -56,11 +58,11 @@ function fuocoVia(){if(!F)return;F.fg.visible=F.sg.visible=F.ch.visible=false;F.
 /* ── il relitto della chiamata, sottovento (o sopravvento, se e' pesante e sta andando giu') a chi si cerca ── */
 function prepara(u){zero();const k=u.m_.rel;if(!k)return;const w=uWind.value,wl=Math.hypot(w.x,w.z)||1,wx=w.x/wl,wz=w.z/wl,la=rnd(9,-9);let c=null,d=0,n='';
  if(k==='kayak'){if(!NAU)return;kayakFai();d=rnd(34,22);c=CORPI.nuovo({g:kay.g,L:2.95,B:.62,dr:.10,bordo:.14,punti:[[0,1.55,1],[0,-1.55,1],[0,0,1.2]],segue:.9,deriva:.028,traverso:.25,ip:1.3,ir:.12});kay.g.visible=true;n='Kayak rovesciato';s.rv=70;
-   s.rad='Lo scafo del kayak, capovolto e vuoto. Il vento lo porta via più in fretta di una persona: lui è rimasto sopravvento.'}
+   s.rad=RAD_[0]}
  else if(k==='fuoco'){if(!FLOTTA.pronta)return;fuocoFai();d=rnd(80,56);c=CORPI.barca('sloop',{t:'bianco',n:1,gr:['chiuse','cose'],deriva:.025});n='Barca in fiamme';s.rv=300;
-   s.rad='La barca che brucia, a vista. A bordo non c\'è più nessuno. Il rogo scarroccia più di loro: sono sopravvento, cercate le lucette dei giubbotti.'}
+   s.rad=RAD_[1]}
  else if(k==='affonda'){if(!FLOTTA.pronta)return;d=-rnd(50,40);c=CORPI.barca('pesca',{t:'blu',n:0,gr:['cose','rete'],luci:1,acqua:.42,deriva:.016});n='Peschereccio che affonda';s.rv=170;
-   s.rad='Il peschereccio, appoppato e senza nessuno a bordo. Si sono buttati da poco: sono in acqua qui vicino, sottovento. Avanti piano.'}
+   s.rad=RAD_[2]}
  if(!c)return;c.metti(u.vx+wx*d-wz*la,u.vz+wz*d+wx*la,Math.atan2(wx,wz)+1.2+rnd(.5,-.5));c.storia=k;s.c=RELITTO=c;s.k=k;s.t=0;s.f=0;s.q={k:'relitto',n,p:c.p,tr:0,t:{}};u.zona.ind.push(s.q);if(k==='fuoco'){F.k=1;F.fg.visible=F.sg.visible=true}}
 function passo(dt){const u=U,c=s.c;if(!u||!c||dt<=0)return;s.t+=dt;if(!c.giu){c.p.x+=u.cor.x*dt*.8;c.p.z+=u.cor.z*dt*.8}const m=MZ.pos(),D=Math.hypot(m.x-c.p.x,m.z-c.p.z),q=s.q,fuori=u.fine||!DIS.inAcqua().length;
  if(s.k==='fuoco'){/* brucia per cinque minuti, poi imbarca acqua, sbanda e va sotto: il rogo si spegne in una nuvola di vapore */
@@ -74,5 +76,5 @@ function passo(dt){const u=U,c=s.c;if(!u||!c||dt<=0)return;s.t+=dt;if(!c.giu){c.
   if(ok){q.tr=1;say(q.n+' a vista','bene',3.4);nota(880,.09,.05);nota(1175,.12,.05,.11);radioDi(s.rad,MZ.t==='eli'?'Verricellista':'Vedetta');if(!u.visti)stringi(.6,.6);G.di('indizio',q)}}}
 function zero(){fuocoVia();s.c=null;s.k='';s.q=null;s.f=0}
 G.su('entra',zero);G.su('prepara',u=>{try{prepara(u)}catch(e){console.warn('storie',e)}});(G.prima??=[]).push(()=>{const r=MIS[PG.mis]?.rel;return r&&r!=='kayak'?FLOTTA.carica():0});G.ogni.push(dt=>{try{passo(dt)}catch(e){if(!s.err){s.err=1;console.warn('storie',e)}}});
-return Object.assign(s,{zero,prepara,fuoco:()=>F,kayak:()=>kay})})();
+return Object.assign(s,{frasi:()=>RAD_.map(t=>[t,'Vedetta']),zero,prepara,fuoco:()=>F,kayak:()=>kay})})();
 G.dev={...G.dev,STORIE};

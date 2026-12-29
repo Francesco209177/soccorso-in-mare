@@ -1,37 +1,15 @@
 
-/* ───────── Naufraghi: tre persone vere (naufraghi.json/.webp, src/naufraghi.py), zattera autogonfiabile, segnali, soccorso ───────── */
+/* ───────── Naufraghi: persone vere (vere.js, figure.js), zattera autogonfiabile, segnali, soccorso ───────── */
 let NAU=null,nauP=null;
 const nauU={tor:LGT.tor,torC:LGT.torC,raz:SKU.raz,lam:{value:0}}; // torcia: posizione nel mondo e forza; lucine
-const loadNau=()=>nauP??=(async()=>{await loadGente();const[J,im]=await Promise.all([fetch('naufraghi.json').then(r=>{if(!r.ok)throw Error('naufraghi.json '+r.status);return r.json()}),new T.TextureLoader().loadAsync('naufraghi.webp')]);im.flipY=false;im.colorSpace=T.SRGBColorSpace;im.anisotropy=8;const o={J,im};
- for(const k of['uomo','donna','ragazzo']){const d=J[k],[P,Q,U_,C,b,w,M,I,L]=await Promise.all([unpack(d.p,1/16383),unpack(d.q,1),unpack(d.u),unpack(d.c),unpack(d.b),unpack(d.w),unpack(d.m,1),unpack(d.i),unpack(d.l)]),n=d.n,q=new Int8Array(n*4),m1=new Int8Array(n*4),m2=new Int8Array(n*4),u=new Uint16Array(n*2),c=new Uint8Array(n*4),ix=new Uint16Array(I.length+L.length);
-  for(let i=0;i<n;i++){for(let j=0;j<3;j++){P[i*3+j]=d.lo[j]+(d.hi[j]-d.lo[j])*P[i*3+j];q[i*4+j]=Q[i*3+j]*2;m1[i*4+j]=M[i*6+j];m2[i*4+j]=M[i*6+3+j]}u[i*2]=U_[i*2]*65535/8191;u[i*2+1]=U_[i*2+1]*65535/4095;c[i*4]=C[i*2];c[i*4+1]=C[i*2+1]}
-  ix.set(I);ix.set(L,I.length);const A=(a,k,z)=>new T.BufferAttribute(a,k,z);
-  o[k]={at:{position:A(P,3),normal:A(q,4,true),uv:A(u,2,true),tin:A(c,4),m1:A(m1,4,true),m2:A(m2,4,true),skinIndex:A(new Uint8Array(b),4),skinWeight:A(new Uint8Array(w),4,true)},I:ix,gr:{tutto:[0,ix.length]},n0:I.length,n1:L.length,sm:d.sm,gi:Object.fromEntries(Object.entries(d.giunti).map(([a,b])=>[a,V3(...b)])),gruppi:d.gruppi}}
- return NAU=o})();
+/* chi viene salvato e' una persona vera (VERE) in abiti da tutti i giorni: qui si caricano volti e vestiti */
+const loadNau=()=>nauP??=(async()=>{await loadGente();await FIG.carica();await VERE.serve(FIG.CIVILI);return NAU={}})().catch(e=>{nauP=null;throw e});
 /* luce della torcia e nastri rifrangenti: uguali per persone, zattera e coperte. N normale, V verso la camera (mondo) */
 const nauLuci=`uniform vec4 flash,raz;uniform float lam;
 `+LIGHTS+`
 vec3 torcia(vec3 P,vec3 N){vec3 L=tor.xyz-P;float d2=dot(L,L);L*=inversesqrt(d2+1e-4);return torC*tor.w*max(dot(N,L)*.8+.2,0.)/(d2+.12)+vec3(1.,.12,.05)*raz.w*max(dot(N,raz.xyz)*.75+.25,0.)*.55;}
 vec3 rifrange(vec3 P,vec3 V){vec3 s=vec3(0),L;for(int i=0;i<3;i++){vec3 c=lampAt(i,P,L);s+=c*pow(max(dot(L,V),0.),7.);}L=tor.xyz-P;float d=dot(L,L);return s*5.+torC*tor.w*.35/(d+.5)+vec3(.9,.95,1.)*flash.w*.55;}
 `;
-function nauM(g){const u={...nauU,...LGT,flash:SKU.flash,rain:SKU.rain,bagno:{value:.8},viso:{value:new T.Vector4(0,0,0,0)},oS:{value:g.gi.ocS},oD:{value:g.gi.ocD},sm:{value:g.sm},scal:{value:0},sop:{value:new T.Vector4(...(g===NAU.donna?[.055,.032,.020,.62]:g===NAU.ragazzo?[.085,.050,.028,.62]:[.050,.036,.026,1.]))}},m=new T.MeshStandardMaterial({map:NAU.im,roughness:.7,envMapIntensity:1,side:T.DoubleSide});m.userData.u=u;
- m.customProgramCacheKey=()=>'nau';m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);
-  s.vertexShader='attribute vec4 tin,m1,m2;uniform vec4 viso;uniform vec3 oS,oD;uniform float sm;varying vec3 vWp,vTe;varying float vAo;flat varying float vMt;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
-  vAo=tin.x/255.;vMt=tin.y;{vec3 c=position.x>0.?oS:oD;vTe=vec3(abs(position.x)/abs(c.x),(position.y-c.y)/abs(c.x),(position.z-c.z)/abs(c.x));}transformed+=(m1.xyz*viso.x+m2.xyz*viso.y)*sm;if(tin.y>.5&&tin.y<1.5){vec3 c=position.x>0.?oS:oD,q=transformed-c;float a=viso.z,b=viso.w;q.xz=vec2(q.x*cos(a)+q.z*sin(a),q.z*cos(a)-q.x*sin(a));q.yz=vec2(q.y*cos(b)+q.z*sin(b),q.z*cos(b)-q.y*sin(b));transformed=c+q;}`)
-  .replace('#include <project_vertex>','#include <project_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;');
-  s.fragmentShader='varying vec3 vWp,vTe;varying float vAo;flat varying float vMt;uniform float bagno,rain,scal;uniform vec4 sop;float gH,ruv,tap;\n'+nauLuci+s.fragmentShader.replace('#include <map_fragment>',`int mi=int(vMt+.5);vec4 tx=texture2D(map,vMapUv);if(mi==2&&tx.a<.42)discard;float bg=max(bagno,rain*.9),pd=length(vViewPosition),vi=smoothstep(7.,1.2,pd),lu=dot(tx.rgb,vec3(.33));tap=mi==7?1.-smoothstep(.35,.65,tx.a):0.;
-   vec3 pc=tx.rgb;gH=lu*vi*(mi==3?.0075:mi==4?.0035:mi==5?.0030:mi==7?.0040:mi==2?.0030:mi==0?.0016:mi==8?.0012:.0);
-   float sc=mi==2?.50:mi==3?.66:mi==4?.58:mi==9?.75:mi==7?.90:mi==8?.8:1.;pc*=mix(1.,sc,bg);ruv=mi==0?mix(.55,.33,bg):mi==1?.05:mi==2?mix(.55,.30,bg):mi==3?mix(.95,.70,bg):mi==4?mix(.90,.58,bg):mi==5?mix(.42,.16,bg):mi==6?mix(.40,.18,bg):mi==7?mix(.62,.34,bg):mi==8?mix(.85,.6,bg):mi==9?mix(.55,.28,bg):mi==10?.18:.32;if(tap>.5)ruv=.3;
-   if(mi==0){pc=mix(pc,pc*vec3(1.04,.93,.93),bg); // sopracciglia: peli sottili inclinati lungo l'arco (unita': mezza distanza fra gli occhi)
-    float t=(vTe.x-.36)/1.42;if(t>-.06&&t<1.06&&vTe.z>-.4){float yc=.46+.20*sin(min(max(t,0.)/.62,1.)*1.5708)-.30*pow(max(0.,(t-.55)/.45),1.4),sp=.155*sop.w*(1.-.60*t)*smoothstep(-.06,.10,t),dy=(vTe.y-yc)/max(sp,.01),an=mix(1.25,.0,smoothstep(-.05,.6,t))-.42*smoothstep(.6,1.,t);
-     vec2 q=mat2(cos(an),sin(an),-sin(an),cos(an))*vec2(vTe.x,vTe.y);float c=q.y/.026,k=floor(c),r=fract(sin(k*12.9898)*43758.5453),l=q.x/.26+r,e=fract(sin(k*7.13+floor(l)*78.233)*43758.5453),fw=fwidth(c),pe=mix(smoothstep(.5,.18,abs(fract(c)-.5)*(.8+.7*abs(fract(l)-.5))),.62,smoothstep(.5,1.4,fw));
-     float w=smoothstep(1.,.35,abs(dy)+(e-.5)*.55)*smoothstep(1.06,.86,t+(e-.5)*.12);pc=mix(pc,sop.rgb*(.6+.8*e),clamp(w*(.35+.65*pe),0.,.93));}}diffuseColor.rgb*=pc*mix(1.,vAo,.92)*(mi==1?1.:mix(1.,vAo,.35));`)
-  .replace('#include <roughnessmap_fragment>','float roughnessFactor=ruv;')
-  .replace('#include <normal_fragment_maps>',`if(gH>0.){vec3 X=dFdx(-vViewPosition),Y=dFdy(-vViewPosition),r1=cross(Y,normal),r2=cross(normal,X);float dt=dot(X,r1);vec2 dh=vec2(dFdx(gH),dFdy(gH));vec3 g=sign(dt)*(dh.x*r1+dh.y*r2);normal=normalize(abs(dt)*normal-g);}`)
-  .replace('#include <opaque_fragment>',`{vec3 Nw=inverseTransformDirection(normal,viewMatrix),Vw=normalize(cameraPosition-vWp);outgoingLight+=diffuseColor.rgb*torcia(vWp,Nw)*vAo;
-   if(mi==0)outgoingLight+=diffuseColor.rgb*vec3(.10,.018,.006)*(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)*2.; // la pelle lascia passare un po' di luce calda
-   outgoingLight*=mix(1.,.55+.45*vAo,.5);if(tap>.5)outgoingLight+=rifrange(vWp,Vw)*.8;if(mi==12)outgoingLight+=vec3(1.,.96,.88)*lam;}
-  #include <opaque_fragment>`)};return m}
 /* ── zattera autogonfiabile: due camere d'aria a dieci lati, arco gonfiabile, tenda, fondo, cime ── */
 const ZR=1.28,ZT=.165,ZN=10,ZP=Math.PI/ZN,ZL=2*ZR*Math.tan(ZP),ZY=[-.03,.268],ZA=[1.30,1.02,-.22,.415]; // apotema, raggio dei tubi, lati, mezzo angolo, lunghezza del lato, altezze dei tubi, arco: mezza luce, freccia, z, base
 const zatR=(a,o=0)=>{const k=a/(2*ZP),f=(k-Math.round(k))*2*ZP;return(ZR+o)/Math.cos(f)};
@@ -123,8 +101,8 @@ function zatM(){const u={...nauU,...LGT,...zatU,flash:SKU.flash,rain:SKU.rain,su
 const NQ={bac:3,vita:6,tor:9,tes:12,S:15,D:30,pS:45,pD:53,n:61},nA=V3(),nB=V3(),nC=V3(),nD=V3(),nE=V3(),nqA=new T.Quaternion(),nqB=new T.Quaternion(),neA=new T.Euler();
 /* penna: scrive una posa in un sistema con origine e verso propri */
 const nauP_={T:null,X:null,x:0,y:0,z:0,c:1,s:0,w:0,h:.085,
- base(n,x,y,z,w=0){this.n=n;this.T=n.T;this.X=n.X;this.h=n.hl;this.x=x;this.y=y;this.z=z;this.w=w;this.c=Math.cos(w);this.s=Math.sin(w);return this},
- pt(o,x,y,z){const T=this.T;T[o]=this.x+x*this.c+z*this.s;T[o+1]=this.y+y;T[o+2]=this.z-x*this.s+z*this.c},
+ base(n,x,y,z,w=0){this.n=n;this.T=n.T;this.X=n.X;this.h=n.hl;this.k=1/(n.P.g.scale.x||1);/* la figura del ragazzo e' in scala: i punti si danno in metri veri, se no si spostano verso l'origine (la panca, la scaletta) */this.x=x;this.y=y;this.z=z;this.w=w;this.c=Math.cos(w);this.s=Math.sin(w);return this},
+ pt(o,x,y,z){const T=this.T,k=this.k;T[o]=(this.x+x*this.c+z*this.s)*k;T[o+1]=(this.y+y)*k;T[o+2]=(this.z-x*this.s+z*this.c)*k},
  dr(o,x,y,z){const T=this.T,l=Math.hypot(x,y,z)||1;T[o]=(x*this.c+z*this.s)/l;T[o+1]=y/l;T[o+2]=(z*this.c-x*this.s)/l},
  giro(o,a){const d=a-this.X[o];this.T[o]=a-Math.round(d/6.28319)*6.28319}, // angolo piu' vicino a quello di adesso
  bacino(x,y,z,a=0,b=0,c=0){this.pt(0,x,y,z);this.T[3]=a;this.giro(4,this.w+b);this.T[5]=c;return this},
@@ -134,10 +112,12 @@ const nauP_={T:null,X:null,x:0,y:0,z:0,c:1,s:0,w:0,h:.085,
   T[o+6]=k*(n1*f2-n2*f1);T[o+7]=k*(n2*f0-n0*f2);T[o+8]=k*(n0*f1-n1*f0);T[o+12]=a;T[o+13]=b;T[o+14]=p;return this},
  piede(s,x,y,z,px,py,pz,w=0,a=0){const o=NQ['p'+s];this.pt(o,x,y,z);this.dr(o+3,px,py,pz);this.giro(o+6,this.w+w);this.T[o+7]=a;return this}};
 class Naufrago{
- constructor(k,Pp){this.k=k;const g=this.g=Pp?Pp.donna?GENTE.donna:GENTE.uomo:NAU[k];this.P=Pp||new Persona({geo:g,mat:nauM(g)});this.u=Pp?{viso:{value:new T.Vector4()}}:this.P.mat.userData.u;this.T=new Float32Array(NQ.n);this.X=new Float32Array(NQ.n);this.V=new Float32Array(NQ.n);this.om=9;this.omM=11;this.gu=V3(0,1,9);this.occ=0;this.bt=rnd(3,1);this.sg=[0,0];this.sgT=1;this.f=Math.random()*9;this.hl=g.gi.punta.distanceTo(g.gi.manS)*.5;this.H=g.gi.bacino.y;this.an=g.gi.pieS.y;this.boc=0;this.f0={};for(const q of['S','D']){const f=g.gi.punta.clone();if(q==='D')f.x*=-1;this.f0[q]=f.sub(g.gi['man'+q]).normalize()}this.l=0;this.pos=V3();this.w=0;this.fa=0;this.pas=[];this.ip=0;this.st='z';this.ts=0;this.sor=rnd(9,4);if(Pp)return;this.lod(0);const m=this.P.m,G=m.geometry;m.onBeforeShadow=()=>{G.setDrawRange(g.n0,g.n1)};m.onAfterShadow=()=>this.lod(this.l)}
+ constructor(k,Pp){this.k=k;const g=this.g={gi:Pp.gi};this.P=Pp;this.lega();this.T=new Float32Array(NQ.n);this.X=new Float32Array(NQ.n);this.V=new Float32Array(NQ.n);this.om=9;this.omM=11;this.gu=V3(0,1,9);this.occ=0;this.bt=rnd(3,1);this.sg=[0,0];this.sgT=1;this.f=Math.random()*9;this.hl=g.gi.punta.distanceTo(g.gi.manS)*.5;this.H=g.gi.bacino.y;this.an=g.gi.pieS.y;this.boc=0;this.f0={};for(const q of['S','D']){const f=g.gi.punta.clone();if(q==='D')f.x*=-1;this.f0[q]=f.sub(g.gi['man'+q]).normalize()}this.l=0;this.pos=V3();this.w=0;this.fa=0;this.pas=[];this.ip=0;this.st='z';this.ts=0;this.sor=rnd(9,4)}
+ /* viso e acqua addosso stanno nella persona: qui si tengono sotto mano */
+ lega(){const P=this.P,u=P.mat.userData.u;P.guidato=1;this.u={viso:{value:this.u?.viso.value||new T.Vector4()},bagno:u.bagno,scal:{value:0}}}
  /* la stessa figura con un altro corpo addosso (cambiato nella lobby): posto, cornice e posa restano */
- cambia(P){const o=this.P,q=o.g,g=this.g=P.donna?GENTE.donna:GENTE.uomo;P.g.position.copy(q.position);P.g.quaternion.copy(q.quaternion);P.g.scale.copy(q.scale);P.g.visible=q.visible;q.parent?.add(P.g);this.P=P;this.hl=g.gi.punta.distanceTo(g.gi.manS)*.5;this.H=g.gi.bacino.y;this.an=g.gi.pieS.y;for(const s of['S','D']){const f=g.gi.punta.clone();if(s==='D')f.x*=-1;this.f0[s]=f.sub(g.gi['man'+s]).normalize()}o.butta();return this}
- lod(l){this.l=l;this.P.m.geometry.setDrawRange(l?this.g.n0:0,l?this.g.n1:this.g.n0)}
+ cambia(P){const o=this.P,q=o.g,g=this.g={gi:P.gi};if(P.u&&o.u){P.u.bagno.value=o.u.bagno.value;P.u.freddo.value=o.u.freddo.value}P.g.position.copy(q.position);P.g.quaternion.copy(q.quaternion);P.g.scale.copy(q.scale);P.g.visible=q.visible;q.parent?.add(P.g);this.P=P;this.lega();const c=this.cop;if(c){c.geometry=copDi(P);c.bind(P.m.skeleton,P.m.bindMatrix);P.g.add(c)}if(this.taz)P.g.add(this.taz);this.hl=g.gi.punta.distanceTo(g.gi.manS)*.5;this.H=g.gi.bacino.y;this.an=g.gi.pieS.y;for(const s of['S','D']){const f=g.gi.punta.clone();if(s==='D')f.x*=-1;this.f0[s]=f.sub(g.gi['man'+s]).normalize()}o.butta();return this}
+ lod(l){this.l=l}
  subito(){this.X.set(this.T);this.V.fill(0);return this}
  /* passa a un altro sistema (zattera, barca): M porta dal vecchio al nuovo */
  porta(M,padre){const q=nqA.setFromRotationMatrix(M),A=[this.X,this.T];for(const X of A){for(const o of[0,NQ.S,NQ.D,NQ.pS,NQ.pD]){nA.fromArray(X,o).applyMatrix4(M).toArray(X,o)}for(const o of[NQ.S+3,NQ.S+6,NQ.S+9,NQ.D+3,NQ.D+6,NQ.D+9,NQ.pS+3,NQ.pD+3])nA.fromArray(X,o).applyQuaternion(q).toArray(X,o);
@@ -156,7 +136,7 @@ class Naufrago{
   for(const s of['S','D']){const o=NQ['p'+s];P.piede(s,nA.fromArray(X,o),nB.fromArray(X,o+3),X[o+6],X[o+7])}
   P.fine();
   // occhi: battito e piccoli scatti dello sguardo
-  if((this.bt-=dt)<0)this.bt=rnd(5,1.2);if((this.sgT-=dt)<0){this.sgT=rnd(2.2,.4);this.sg=[rnd(.10,-.10),rnd(.05,-.05)]}const v=u.viso.value;v.y=this.bt<.16?sstep(0,.05,this.bt)*sstep(.16,.10,this.bt):this.soc||0;v.x=lerp(v.x,this.boc,1-Math.exp(-dt*12));v.z=clamp(ya-this.hy+this.sg[0],-.5,.5);v.w=clamp(-(pi-this.hp)+this.sg[1],-.35,.35)}
+  if((this.bt-=dt)<0)this.bt=rnd(5,1.2);if((this.sgT-=dt)<0){this.sgT=rnd(2.2,.4);this.sg=[rnd(.10,-.10),rnd(.05,-.05)]}const v=u.viso.value;v.y=this.bt<.16?sstep(0,.05,this.bt)*sstep(.16,.10,this.bt):this.soc||0;v.x=lerp(v.x,this.boc,1-Math.exp(-dt*12));v.z=clamp(ya-this.hy+this.sg[0],-.5,.5);v.w=clamp(-(pi-this.hp)+this.sg[1],-.35,.35);P.u?.sgu.value.set(v.z,v.w,.12+.88*v.y);if(P.viso)P.viso.bocca=v.x}
 }
 /* in zattera: a = onda addosso 0..1, v = quanto la barca e' vicina 0..1 */
 const zatPose={
@@ -202,9 +182,9 @@ function nauCol(o={},tel=0){const m=new T.MeshStandardMaterial({vertexColors:!te
   if(tel)s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb=gl_FrontFacing?oro:arg;').replace('#include <normal_fragment_maps>',`{float pd=length(vViewPosition);vec3 g0=grinza(vFi*vec2(12.,9.)+3.1),a=grinza(vFi*vec2(29.,24.)),b=grinza(vFi*vec2(67.,55.)+7.3);normal=normalize(normal+g0*.20+a*mix(.44,.30,smoothstep(3.,14.,pd))+b*mix(.34,.0,smoothstep(1.5,7.,pd)));}`).replace('#include <common>','#include <common>\n'+GRINZA)};return m}
 /* coperta: guscio sulle ossa della schiena, aperto davanti, che scende dalle spalle alla seduta */
 function copGeo(gi){const g=new NauGeo(),yB=gi.bacino.y,h=gi.collo.y-yB,k=h/.56,z0=(gi.collo.z+gi.torace.z)*.5+.02,
-  K=[[0,.125,.135,1.17,.01],[.07,.200,.195,1.14,.005],[.16,.305,.255,1.05,.0],[.29,.365,.288,.84,.01],[.48,.372,.292,.50,.03],[.72,.385,.300,.17,.05],[1,.430,.340,-.13,.07]],
+  K=[[0,.120,.130,1.17,.01],[.07,.185,.182,1.14,.005],[.16,.268,.232,1.05,.0],[.29,.318,.260,.84,.01],[.48,.332,.268,.50,.03],[.72,.350,.284,.17,.05],[1,.392,.322,-.13,.07]],
   R=v=>{let i=0;while(i<K.length-2&&v>K[i+1][0])i++;const a=K[i],b=K[i+1],t=clamp((v-a[0])/(b[0]-a[0]),0,1);return[1,2,3,4].map(j=>lerp(a[j],b[j],t))},
-  f=(u,v)=>{const[W,D,Y,F]=R(v),q=u*lerp(2.62,2.28,sstep(.05,.5,v)),p=1+sstep(.12,.55,v)*(.050*Math.sin(q*7+v*3)+.040*Math.sin(q*12-v*5+1)+.022*Math.sin(q*21+v*8))+.02*Math.sin(q*23+v*9)*sstep(.1,.4,v);return[W*k*p*Math.sin(q),yB+Y*h+.02*Math.sin(q*5+2)*v,z0+F*k-D*k*p*Math.cos(q)]};
+  f=(u,v)=>{const[W,D,Y,F]=R(v),q=u*lerp(2.70,2.28,sstep(.20,.62,v)),p=1+sstep(.12,.55,v)*(.050*Math.sin(q*7+v*3)+.040*Math.sin(q*12-v*5+1)+.022*Math.sin(q*21+v*8))+.02*Math.sin(q*23+v*9)*sstep(.1,.4,v);return[W*k*p*Math.sin(q),yB+Y*h+.02*Math.sin(q*5+2)*v,z0+F*k-D*k*p*Math.cos(q)]};
  g.gr(nauDiv(-1,1,58).reverse(),nauDiv(0,1,24),f,{fib:(u,v)=>[u,v]});const G=g.fai(),n=g.p.length/3,p0=new Float32Array(n*3),si=new Uint8Array(n*4),sw=new Float32Array(n*4),B_=GENTE.B;
  for(let i=0;i<n;i++){const u=g.f[i*2],v=g.f[i*2+1],q=f(u*.9,v*.14);p0.set(q,i*3);const t=(g.p[i*3+1]-yB)/h,a=sstep(.30,.72,t),c=1-sstep(-.02,.34,t);si.set([B_.torace,B_.vita,B_.bacino,0],i*4);sw.set([a,Math.max(0,1-a-c),c,0],i*4)}
  G.setAttribute('p0',new T.BufferAttribute(p0,3));G.setAttribute('skinIndex',new T.BufferAttribute(si,4));G.setAttribute('skinWeight',new T.BufferAttribute(sw,4));return G}
@@ -221,13 +201,14 @@ void main(){float a=ip.w;u=position.xy;if(a>=1.){gl_Position=vec4(2,2,2,1);retur
 const NORD=['ragazzo','donna','uomo'],STZ=-8.75,NZX=4.16; // chi sale per primo; punto della murata dove si sale; distanza della zattera
 const NAS={on:0,s:null,f:0,t:0,i:0,u:0,sg:1,v:0,beep:0,att:0,q:new T.Quaternion(),y:0,vy:0,nx:0,nz:0,wx:0,wz:0,g:0,k:0,sc:0,raz:null,cr:0,tr:0,cam:0,spe:0,fa:0};
 let ZAT=null;const nM=new T.Matrix4(),nMi=new T.Matrix4(),nQ=new T.Quaternion(),nQ2=new T.Quaternion(),vR=V3(),vR2=V3(),vR3=V3(),vR4=V3();
+const copG={},copDi=P=>copG[P.donna?1:0]??=copGeo(P.gi);
 function nauFai(){if(ZAT)return;const z={};z.m=[zatGeo(1),zatGeo(0)].map((g,i)=>{const m=new T.Mesh(g,z.mt??=zatM());m.castShadow=m.receiveShadow=true;m.layers.enable(1);m.frustumCulled=false;m.visible=!i;raft.add(m);return m});
- z.ncol=nauCol();z.p=[];if(NAU)for(const k of NORD){const n=new Naufrago(k);n.P.g.visible=false;n.u.bagno.value=1;raft.add(n.P.g);z.p.push(n);
-   const c=n.cop=new T.SkinnedMesh(copGeo(n.g.gi),nauCol({metalness:.94,roughness:.27,envMapIntensity:1.45},1));c.material.userData.u.oro.value.set(k==='donna'?'#c3cbd2':'#d99a2b');c.bind(n.P.m.skeleton,n.P.m.bindMatrix);c.frustumCulled=false;c.castShadow=c.receiveShadow=true;c.layers.enable(1);c.visible=false;n.P.g.add(c);
+ z.ncol=nauCol();z.p=[];if(NAU)for(const k of[...NORD,'uomo','donna']){const n=new Naufrago(k,FIG.naufrago(k,{i:z.p.length}));n.P.g.visible=false;n.u.bagno.value=1;raft.add(n.P.g);z.p.push(n);
+   const c=n.cop=new T.SkinnedMesh(copDi(n.P),nauCol({metalness:.94,roughness:.27,envMapIntensity:1.45},1));c.material.userData.u.oro.value.set(k==='donna'?'#c3cbd2':'#d99a2b');c.bind(n.P.m.skeleton,n.P.m.bindMatrix);c.frustumCulled=false;c.castShadow=c.receiveShadow=true;c.layers.enable(1);c.visible=false;n.P.g.add(c);
    const t=n.taz=new T.Mesh(z.tg??=nauPz([[new T.CylinderGeometry(.040,.034,.088,14,1,true),{c:'#c9d3cf'}],[new T.CylinderGeometry(.0385,.0385,.004,14),{p:[0,.030,0],c:'#3a2114'}],[new T.CylinderGeometry(.034,.034,.003,14),{p:[0,-.043,0],c:'#aeb8b4'}],[new T.TorusGeometry(.0405,.003,5,16),{r:[1.5708,0,0],p:[0,.044,0],c:'#1d3557'}],[new T.TorusGeometry(.022,.0055,6,12,3.3),{p:[.040,0,0],r:[0,0,-1.65],c:'#1d3557'}]]),z.tzM??=nauCol({roughness:.32,side:T.DoubleSide}));t.castShadow=true;t.visible=false;n.P.g.add(t)}
  else{z.fb=new T.Mesh(mb([...person(.44,.46,.25,'#c99a18'),...person(-.50,.40,-.3,'#24567a',0),...person(-.02,-.30,0,'#8f1f16')]),landMat(1));z.fb.position.y=-.25;raft.add(z.fb)}
  // chi aiuta da bordo: cerata gialla, guanti arancioni
- if(GENTE){z.mar=new Naufrago('marinaio',new Persona({col:{maglia:'#c99512',calzoni:'#b98a12',mano:'#c2500f',stivali:'#1f2a30',berretto:'#7d1f1a',cinghie:'#2b2f31'},gu:1,cerata:1}));z.mar.P.g.visible=false;nave.add(z.mar.P.g)}
+ {z.mar=new Naufrago('marinaio',FIG.crea('mozzo',1));z.mar.P.g.visible=false;nave.add(z.mar.P.g)}
  // scaletta di corda, un pezzo solo che si srotola
  {const scaG=()=>{const l=[],x=y=>halfW(tAt(STZ,y),y)+.045;for(const e of[-.2,.2])for(let i=0;i<9;i++){const y0=1.95-i*.19,y1=y0-.19,a=x(y0),b=x(y1),dx=b-a;l.push([cyg(.012,.012,Math.hypot(dx,.19)+.01,6),{p:[(a+b)/2,(y0+y1)/2,e],r:[0,0,Math.atan2(dx,.19)],c:'#cdbf98'}])}for(let i=0;i<6;i++){const y=1.66-i*.27;l.push([bxg(.085,.030,.47),{p:[x(y)+.03,y,0],c:i===4?'#c8501a':'#8a6239'}])}for(const e of[-.2,.2])l.push([cyg(.013,.013,.34,6),{p:[x(1.9)-.16,1.965,e],r:[0,0,1.5708],c:'#cdbf98'}]);return nauPz(l)};G.su('barca',()=>{const v=z.sca.geometry;z.sca.geometry=scaG();v.dispose()});z.sca=new T.Mesh(scaG(),z.ncol);z.sca.castShadow=z.sca.receiveShadow=true;z.sca.layers.enable(1);z.sca.visible=false;nave.add(z.sca)}
  // cima di soccorso: tubo aggiornato punto per punto, col galleggiante in testa
@@ -241,7 +222,7 @@ function nauFai(){if(ZAT)return;const z={};z.m=[zatGeo(1),zatGeo(0)].map((g,i)=>
  ZAT=z}
 const CIN=30;
 /* rimette tutto a posto: in porto, a ogni partenza, in mare libero */
-function nauVia(){NAS.on=0;NAS.f=0;NAS.raz=null;NAS.v=NAS.k=NAS.cr=NAS.fa=0;NAS.cam=0;if(G.cam===camSalva)G.cam=null;SKU.raz.value.w=0;LGT.tor.value.w=0;oceanM.uniforms.zat.value.w=0;raft.visible=false;fuN=0;if(fuG)fuG.visible=false;if(!ZAT)return;const z=ZAT;for(const n of z.p){n.P.g.visible=n.cop.visible=n.taz.visible=false;n.st='z';n.P.m.castShadow=true}if(z.mar){z.mar.P.g.visible=false;z.mar.st='z'}for(const o of[z.sca,z.cim,z.gal,z.tor,z.par])o.visible=false;for(const o of[z.fi,z.al,z.lu,z.rz,z.rn]){o.material.opacity=0;o.visible=false}}
+function nauVia(){NAS.on=0;NAS.f=0;NAS.raz=null;NAS.v=NAS.k=NAS.cr=NAS.fa=0;NAS.cam=0;if(G.cam===camSalva)G.cam=null;SKU.raz.value.w=0;LGT.tor.value.w=0;oceanM.uniforms.zat.value.w=0;raft.visible=false;fuN=0;if(fuG)fuG.visible=false;if(!ZAT)return;const z=ZAT;for(const n of z.p){n.P.g.visible=n.cop.visible=n.taz.visible=false;n.st='z';n.P.ombra=true}if(z.mar){z.mar.P.g.visible=false;z.mar.st='z'}for(const o of[z.sca,z.cim,z.gal,z.tor,z.par])o.visible=false;for(const o of[z.fi,z.al,z.lu,z.rz,z.rn]){o.material.opacity=0;o.visible=false}}
 for(const e of['porto','libero'])G.su(e,nauVia);
 G.su('salpa',u=>{nauVia();if(u.sos.t<1e8)try{nauFai()}catch(e){console.error(e)}});
 /* prima di partire: tutto visibile per tre fotogrammi, cosi' la scheda prepara i programmi */
